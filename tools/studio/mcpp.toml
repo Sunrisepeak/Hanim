@@ -34,14 +34,14 @@ cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
 # `agent`: the stage as an agent's subject — this package's tests hold it to the agent contract (stage_test).
 sunrisepeak.hanim = { path = "../../modules/hanim", features = ["render-vector", "control", "agent"] }
 # The hanim command writes frames as SVG (mrender.vector.svg).
-mrender.vector = { git = "https://github.com/meng-engine/mrender", rev = "d4cd0feda3f0e414e8ccee3308a9d337f58c3e41" }
-mrender.raster = { git = "https://github.com/meng-engine/mrender", rev = "d4cd0feda3f0e414e8ccee3308a9d337f58c3e41" }
-mlibs.control = { git = "https://github.com/meng-engine/mlibs", rev = "0433e07942620d68d9b214a51577725ea76a798d" }
+mrender.vector = { git = "https://github.com/meng-engine/mrender", rev = "2097eabccb1e747d9432685074154e83e9d4cba0" }
+mrender.raster = { git = "https://github.com/meng-engine/mrender", rev = "2097eabccb1e747d9432685074154e83e9d4cba0" }
+mlibs.control = { git = "https://github.com/meng-engine/mlibs", rev = "4b8b08a29287d721593454affc4a50c509df74eb" }
 # The command is the subject `document` behind the tool kernel's entries (mlibs.agent:host, T0).
-mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "0433e07942620d68d9b214a51577725ea76a798d" }
-mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "0433e07942620d68d9b214a51577725ea76a798d" }
-mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "0433e07942620d68d9b214a51577725ea76a798d" }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "0433e07942620d68d9b214a51577725ea76a798d" }
+mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "4b8b08a29287d721593454affc4a50c509df74eb" }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "4b8b08a29287d721593454affc4a50c509df74eb" }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "4b8b08a29287d721593454affc4a50c509df74eb" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "4b8b08a29287d721593454affc4a50c509df74eb" }
 openlifa.openas = "0.2.1"
 mcpplibs.os    = "0.4.14"
 nlohmann.json  = "3.12.0"
@@ -50,15 +50,15 @@ nlohmann.json  = "3.12.0"
 # Tests are mtest's (D-147).
 mcpplibs.mtest = "0.11.6"
 # stage_test: the agent contract's suite on hanim's stage.
-mlibs.agent.cts = { git = "https://github.com/meng-engine/mlibs", rev = "0433e07942620d68d9b214a51577725ea76a798d" }
-mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "0433e07942620d68d9b214a51577725ea76a798d" }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "0433e07942620d68d9b214a51577725ea76a798d" }
-mlibs.rhi = { git = "https://github.com/meng-engine/mlibs", rev = "0433e07942620d68d9b214a51577725ea76a798d" }
-mrender.rhi.sdl = { git = "https://github.com/meng-engine/mrender", rev = "d4cd0feda3f0e414e8ccee3308a9d337f58c3e41" }
+mlibs.agent.cts = { git = "https://github.com/meng-engine/mlibs", rev = "4b8b08a29287d721593454affc4a50c509df74eb" }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "4b8b08a29287d721593454affc4a50c509df74eb" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "4b8b08a29287d721593454affc4a50c509df74eb" }
+mlibs.rhi = { git = "https://github.com/meng-engine/mlibs", rev = "4b8b08a29287d721593454affc4a50c509df74eb" }
+mrender.rhi.sdl = { git = "https://github.com/meng-engine/mrender", rev = "2097eabccb1e747d9432685074154e83e9d4cba0" }
 # rhi_sdl_test: hanim.rhi's suite on SDL_GPU. The owner runs its suite against a backend (D-161);
 # here, because hanim.rhi runs on the Web too and this backend does not.
 sunrisepeak.hanim.rhi = { path = "../../modules/rhi" }
-mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "0433e07942620d68d9b214a51577725ea76a798d" }
+mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "4b8b08a29287d721593454affc4a50c509df74eb" }
 mcpplibs.os = "0.4.14"
 
 

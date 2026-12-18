@@ -88,4 +88,5 @@ jobs:
       - name: The repositories below, checked out beside it (a test reads a lower repository's files there)
         run: mcpp run hanim-devtools -p tools/devtools --profile ci -- lower
       - name: Every member's tests
-        run: mcpp test --workspace --profile ci
+        run: |
+          mcpp test --workspace --profile ci

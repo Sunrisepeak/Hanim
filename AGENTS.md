@@ -23,6 +23,7 @@ Run through the governor (90% of the machine at most): `hanim-devtools govern --
 
 | What | Command |
 |---|---|
+| The repositories below, beside it (after a clone, and when its manifests take new commits) | `mcpp run hanim-devtools -p tools/devtools -- lower` |
 | Lint (last line `lint: 0 problem(s)`) | `mcpp run hanim-devtools -p tools/devtools -- lint`; `lint --self-test` |
 | The engine's tests | `hanim-devtools govern -- mcpp test -p sunrisepeak.hanim` |
 | Core on the Web | `mcpp test -p sunrisepeak.hanim.core --target wasm32-emscripten --profile wasm-test` |
