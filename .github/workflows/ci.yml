@@ -1,0 +1,91 @@
+name: CI
+
+# hanim (design 2026-12-17 §4.3): a push runs the lint; the workspace's tests
+# run on main, by hand, and when a commit's last paragraph says `CI: test` (D-254). Its lower repositories are git
+# dependencies at the commits its manifests name; mcpp builds them, and runs only this repository's tests (D-307); `lower`
+# checks them out beside it, where the lint reads their packages.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.event.pull_request.head.sha || github.ref }}-${{ github.event_name }}
+  cancel-in-progress: false
+
+env:
+  XLINGS_VERSION: v2026.12.5.2
+  XLINGS_NON_INTERACTIVE: '1'
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    outputs:
+      test: ${{ steps.asked.outputs.test }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Install xlings
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/openxlings/xlings/main/tools/other/quick_install.sh \
+            | bash -s "$XLINGS_VERSION"
+          echo "$HOME/.xlings/subos/current/bin" >> "$GITHUB_PATH"
+      - name: Install mcpp
+        run: |
+          MCPP_VERSION="$(sed -n 's/.*"mcpp": *"\([^"]*\)".*/\1/p' .xlings.json)"
+          for attempt in 1 2 3 4 5 6; do
+            xlings update > /dev/null 2>&1 || true
+            if xlings install "mcpp@$MCPP_VERSION" -y -g; then break; fi
+            [ "$attempt" = 6 ] && { echo "::error::mcpp could not be installed"; exit 1; }
+            sleep 60
+          done
+          mcpp --version
+          mcpp self config --mirror GLOBAL
+      - name: Whether the tests run (main, by hand, or a `CI` trailer that names test)
+        id: asked
+        run: |
+          message="$(git log -1 --format=%B '${{ github.event.pull_request.head.sha || github.sha }}')"
+          case "${{ github.event_name }}:$(printf '%s\n' "$message" | sed -n 's/^CI: *//p' | tail -1)" in
+            push:*|workflow_dispatch:*|*:*test*|*:*all*) echo "test=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "test=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+      - name: The repositories below, checked out beside it at the train's commits
+        run: mcpp run hanim-devtools -p tools/devtools --profile ci -- lower
+      - name: Repository rules
+        run: mcpp run hanim-devtools -p tools/devtools --profile ci -- lint
+      - name: Each rule catches a planted violation
+        run: mcpp run hanim-devtools -p tools/devtools --profile ci -- lint --self-test
+
+  test:
+    needs: lint
+    if: ${{ needs.lint.outputs.test == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install xlings
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/openxlings/xlings/main/tools/other/quick_install.sh \
+            | bash -s "$XLINGS_VERSION"
+          echo "$HOME/.xlings/subos/current/bin" >> "$GITHUB_PATH"
+      - name: Install mcpp
+        run: |
+          MCPP_VERSION="$(sed -n 's/.*"mcpp": *"\([^"]*\)".*/\1/p' .xlings.json)"
+          for attempt in 1 2 3 4 5 6; do
+            xlings update > /dev/null 2>&1 || true
+            if xlings install "mcpp@$MCPP_VERSION" -y -g; then break; fi
+            [ "$attempt" = 6 ] && { echo "::error::mcpp could not be installed"; exit 1; }
+            sleep 60
+          done
+          mcpp --version
+          mcpp self config --mirror GLOBAL
+      - name: SDL's offscreen video driver (a host's tests open windows)
+        run: echo "SDL_VIDEO_DRIVER=offscreen" >> "$GITHUB_ENV"
+      - name: A GPU for the device tests (lavapipe)
+        run: mcpp run hanim-devtools -p tools/devtools --profile ci -- gpu
+      - name: The repositories below, checked out beside it (a test reads a lower repository's files there)
+        run: mcpp run hanim-devtools -p tools/devtools --profile ci -- lower
+      - name: Every member's tests
+        run: mcpp test --workspace --profile ci

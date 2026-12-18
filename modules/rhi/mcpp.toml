@@ -1,0 +1,45 @@
+# hanim.rhi — hanim's shape morphs evaluated in batches on a device (convergence
+# plan §6.8 ⑧): the same prepared plans the CPU samples, interpolated by one
+# Slang compute kernel through mlibs.rhi (SPIR-V natively, WGSL in browsers).
+# A separate package so hanim itself never imports a device interface.
+[package]
+namespace   = "sunrisepeak.hanim"
+name        = "rhi"
+version     = "0.1.0"
+description = "Batch evaluation of hanim's prepared shape morphs on an mlibs.rhi device"
+license     = "Apache-2.0"
+platforms   = ["linux", "macos", "windows", "emscripten"]
+repo        = "https://github.com/Sunrisepeak/hanim"
+
+[package.metadata.openmui]
+primary-module = "hanim.rhi"  # the package is sunrisepeak.hanim.rhi; its module keeps the name (D-292)
+maturity = "preview"  # release plan §2.1: stable, preview or experimental (lint maturity)
+separate = "dependency: the device (mlibs.rhi), kept from hanim's CPU users"
+reexports = ["mlibs.cts"]  # what its interface re-exports (lint module-closure)
+kind = "backend"
+agent = { part = "sunrisepeak.hanim" }
+
+[targets.hanim-rhi]
+kind = "lib"
+
+[build]
+sources  = ["src/*.cppm", "src/*.cpp"]
+cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
+
+[build-dependencies]
+mlibs.shader.rules = { git = "https://github.com/meng-engine/mlibs", rev = "c2c1cb45ef8c40e201b21603bba858907fcc660a", host-module = true }
+
+[dependencies]
+sunrisepeak.hanim.core = { path = "../core" }
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "c2c1cb45ef8c40e201b21603bba858907fcc660a" }
+mlibs.rhi = { git = "https://github.com/meng-engine/mlibs", rev = "c2c1cb45ef8c40e201b21603bba858907fcc660a" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "c2c1cb45ef8c40e201b21603bba858907fcc660a" }
+mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "c2c1cb45ef8c40e201b21603bba858907fcc660a" }
+
+# The suite on the page's WebGPU (tests/*_webgpu_test.cpp; omui-devtools check browser runs it in a
+# browser): the owner takes a backend for its tests, never a backend its consumers (D-161).
+# Its run on SDL_GPU is in a native-only package: this one runs on the Web too.
+[dev-dependencies]
+mcpplibs.mtest     = "0.11.6"
+mrender.rhi.webgpu = { git = "https://github.com/meng-engine/mrender", rev = "5f215988ec1d154039e839f9f827d9695df27da9" }
+mcpplibs.os        = "0.4.14"

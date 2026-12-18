@@ -1,0 +1,22 @@
+# STATUS — hanim
+
+This repository's open tasks and reds, at most 200 lines; a row a task (at most 600 characters, with its evidence). Dated facts; what is done is in the commits. Started 2026-12-18 from the system's record of the same tasks.
+
+## Tasks
+
+| Task | State | Evidence and what is left |
+|---|---|---|
+| FE4 Lottie playback; a show's direction | Lottie done (ThorVG; ledger owed); the director steps 1–2 | Lottie 0.879 ms a frame, ThorVG 0.925 (2026-11-27). Director: `hanim::timeline::direct` — beats to states, camera, captions, markers; rules `direction@1`; the same text hash on GCC and Wasm. Next: the show measured by its consumers (Meng Studio's `design.show`) |
+| A cold start's finding | owed | an agent's `fade_in` beside `move_to` on one object is refused with no way out: the refusal names no alternative (found by the cold-start evaluation, 2026-11-27) |
+| Closure item 9, independent use | owed | the probes (`tests/consumers/`) build from paths; from published packages once the channel publishes them (closure page, 2026-11-18) |
+| Turns between two drawings | open (foundation) | a matched morph interpolates along lines; an arc path between two drawings is owed (also omui's tree chevron) |
+| Skeletons' later stages | open (part) | blend spaces, inertialised transitions, IK and motion matching: interfaces reserved in `hanim.skeleton` |
+| The repository's place | to do at the switch | hanim is in `Sunrisepeak/hanim`, outside the organisation: its merges and train upgrades are a manual step; the 2024 tree is kept as the tag `legacy-2024` and replaced by a pull request |
+
+## Reds
+
+Kind: R regression, E environment, F flaky or time, T test expectation.
+
+| # | Failure | Where; since | Kind | State |
+|---|---|---|---|---|
+| 2 | `hanim.render.vector.pcm` has no rule (a consumer's `hanim` feature) | Web build | E (mcpp) | the workaround left with its site on 2026-11-21; to see at the next Web build whether mcpp still needs it |

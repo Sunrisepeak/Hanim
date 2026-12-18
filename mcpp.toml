@@ -1,0 +1,149 @@
+# hanim: a repository of the meng engine; its members below (design 2026-12-17 §4.3).
+
+[workspace]
+members = [
+    "modules/core",
+    "modules/hanim",
+    "modules/timeline",
+    "modules/timeline/tool",
+    "modules/visual",
+    "modules/rhi",
+    "tools/studio",
+    "modules/skeleton",
+    "modules/skeleton/cts",
+    "tools/devtools",
+]
+
+[workspace.xlings.workspace]
+"xim:esbuild" = { version = "0.25.12", when = "run" }
+"xim:typescript" = { version = "7.0.2", when = "run" }
+"xim:playwright-chromium-headless-shell" = { version = "159.0.8154.6", when = "run" }
+
+[workspace.profile.ci]
+opt   = 0
+debug = false
+strip = true
+
+# Sanitizers (plan §19.1 "内存"): AddressSanitizer and UndefinedBehavior-
+# Sanitizer over every unit of the graph, the first finding fatal. CI runs
+# `mcpp test --workspace --profile sanitize` nightly on Linux.
+[workspace.profile.sanitize]
+opt      = 1
+debug    = true
+cflags   = ["-fsanitize=address,undefined", "-fno-omit-frame-pointer", "-fno-sanitize-recover=all"]
+cxxflags = ["-fsanitize=address,undefined", "-fno-omit-frame-pointer", "-fno-sanitize-recover=all"]
+ldflags  = ["-fsanitize=address,undefined"]
+
+# The Web (D-84): wasm32-emscripten. Exceptions, as the libraries that throw
+# need them (JSON, TOML; the native units that catch); memory that grows; a
+# stack of 1 MiB (Emscripten's default, 64 KiB, is one buffer of
+# mcpplibs.os's reads).
+[workspace.target.'cfg(os = "emscripten")'.abi]
+exceptions = true
+
+#
+# Single-threaded (D-84: no SharedArrayBuffer on Pages or Toy): some index
+# packages' `linux` link flags (taskflow's -pthread, harfbuzz's and libwebp's
+# -lpthread) reach the emscripten row too, and -pthread would make the
+# program's memory shared — which these objects, built without atomics,
+# cannot link into. USE_PTHREADS=0 (applied after the flags) undoes it.
+#
+# A symbol map beside each program (<program>.js.symbols: a function's index, its
+# name): a release's stack named, and a split page's first half said by owner
+# (site-devtools site split --names). The program itself is unchanged.
+# No RTTI on the Web: the code uses none (no dynamic_cast, typeid or std::any anywhere; mtest and the libraries are
+# the same), and every polymorphic class and class template instance carried a type_info with its mangled name —
+# 132 KiB of the site's data, 25,387 B sent before its first frame (the Web-program size design §14). A dialect
+# flag: the `import std` BMI is built with it too.
+[workspace.target.'cfg(os = "emscripten")'.build]
+dialect_cxxflags = ["-fno-rtti"]
+ldflags = ["-sALLOW_MEMORY_GROWTH=1", "-sSTACK_SIZE=1048576", "-sUSE_PTHREADS=0", "--emit-symbol-map"]
+
+# The test programs on the Web row run under node and read their fixtures
+# beside their sources, as on every other row: node's file system, not the
+# in-memory one a page has. CI's wasm row: `mcpp test --target
+# wasm32-emscripten --profile wasm-test`.
+[workspace.profile.wasm-test]
+opt     = 1
+debug   = false
+ldflags = ["-sNODERAWFS=1"]
+
+# The test programs that need a browser (omui-devtools check browser runs them in
+# headless Chromium): linked to suspend for the page's promises — what
+# waiting for WebGPU and reading its textures back take — and to say their
+# exit code to the page. Asyncify, not JSPI: JSPI makes the exceptions'
+# invoke_ imports suspending, and a static constructor that reaches a try
+# block then fails outside WebAssembly.promising.
+# Its stack for what is unwound while waiting: 64 KiB — mtest's runner sits
+# above a waiting case, more than the default 4 KiB holds (it trapped,
+# `unreachable`, red list 45).
+[workspace.profile.wasm-browser]
+opt     = 1
+debug   = false
+ldflags = ["-sASYNCIFY=1", "-sASYNCIFY_STACK_SIZE=65536", "-sEXIT_RUNTIME=1"]
+
+# The Web's bytes, looked into (W8; check size, mlibs.devtools): the release
+# build's code (-O2) with its functions' names kept in a name section, for
+# mlibs.size to say where they go.
+[workspace.profile.wasm-size]
+opt     = 2
+debug   = false
+ldflags = ["--profiling-funcs"]
+
+# A program's bytes, looked into (B3; check size --native, mlibs.devtools): dist's code (-O3, NDEBUG, trimmed paths)
+# with its symbol table kept, for mlibs.size to say which owner each byte is; dist strips it.
+[workspace.profile.size]
+opt        = 3
+debug      = false
+strip      = false
+ndebug     = true
+trim_paths = true
+
+# A program built for the fewest bytes, looked into (check size --native, for a budget whose rows say
+# `"profile": "small"`): the terminal's two tiers are compiled size-optimised (terminal design §5) — -Oz, NDEBUG, trimmed
+# paths, its symbol table kept for mlibs.size as the size profile's is.
+[workspace.profile.small]
+opt        = "z"
+debug      = false
+strip      = false
+ndebug     = true
+trim_paths = true
+
+# The Web's release (omui build --web uses it where it is defined): LLVM -Oz, the
+# smallest code, since a page is downloaded before it runs. Measured on the site
+# (2026-11-21, split by its first screen): before the first frame 1.57 MB to
+# 1.35, in all 3.51 to 2.38; first frame and frames the same (Chromium). The
+# native release profile stays the one for performance.
+# Linked with LTO: the site's first half sends 25,415 B less, its second half 132,890 B less (§14). The documents reader
+# states its own web profile without it (modules/projects/oweb/reader/mcpp.toml: its parts' cut does not follow
+# indirect calls yet, §14.8).
+[workspace.profile.web]
+opt        = "z"
+lto        = true
+debug      = false
+ndebug     = true
+trim_paths = true
+
+# What a program does not reach is not linked (implementation plan B1): mcpp compiles every unit one section per
+# function and per object, and links tests with the collection already; programs too, every profile, each platform's
+# way (wasm-ld collects by default). Measured: example 01 in dist, 26.7 MB to 18.5 MB on Linux x64, its pixels the same.
+[workspace.target.'cfg(os = "linux")'.build]
+ldflags = ["-Wl,--gc-sections", "-Wl,--as-needed"]
+
+[workspace.target.'cfg(os = "macos")'.build]
+ldflags = ["-Wl,-dead_strip"]
+
+[workspace.package]
+standard = "c++23"
+mcpp     = ">=2026.10.26.1"
+
+# MinGW GCC 16 emits the function-local statics of inline standard-library
+# functions instantiated in module units (std::variant's __reasons,
+# make_shared's type tag) as strong symbols, so two units of one program define
+# them twice. The definitions are identical; the linker keeps one.
+[workspace.target.x86_64-windows-gnu.build]
+ldflags = ["-Wl,--allow-multiple-definition", "-Wl,--gc-sections"]
+# HarfBuzz's amalgamated unit exceeds COFF's 2^15 sections under GCC; the big
+# object format lifts the limit. Graph-wide, so it reaches that dependency.
+dialect_cxxflags = ["-Wa,-mbig-obj"]
+

@@ -1,0 +1,45 @@
+# hanim.core — deterministic time, values, curves and prepared geometry.
+#
+# The standard library, mlibs.math, mlibs.utils, mlibs.memory and mlibs.geom only
+# (D-49, D-55, D-87: its deterministic functions moved to mlibs.math; D-110: its
+# time is mlibs.time; D-113: its handles are mlibs.memory's; D-131: its contour
+# measures are mlibs.geom's), each an independent
+# component: they can leave this repository unchanged. Every animation is a pure function of time, and its
+# results are the same bits on every platform (A-level conformance), which is
+# why the floating-point flags below are not optional.
+[package]
+namespace   = "sunrisepeak.hanim"
+name        = "core"
+version     = "0.1.0"
+description = "A general animation engine: tweens, keyframes, analytic springs and decay, timelines, OKLab colour; seekable and deterministic"
+license     = "Apache-2.0"
+platforms   = ["linux", "macos", "windows", "emscripten"]
+repo        = "https://github.com/Sunrisepeak/hanim"
+
+[package.metadata.openmui]
+primary-module = "hanim.core"  # the package is sunrisepeak.hanim.core; its module keeps the name (D-292)
+maturity = "stable"  # release plan §2.1: stable, preview or experimental (lint maturity)
+separate = "library: animation values, curves and channels, below every layer that animates"
+reexports = ["mlibs.math", "mlibs.utils"]  # what its interface re-exports (lint module-closure)
+kind = "runtime"
+agent = { part = "sunrisepeak.hanim" }
+
+[targets.hanim-core]
+kind = "lib"
+
+[build]
+sources = ["src/*.cppm", "src/*.cpp"]
+# No fused multiply-add the source did not write: GCC fuses by default outside
+# ISO mode and Clang fuses within an expression, either of which changes the
+# last bit of a spring or a colour on one platform and not another.
+cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
+
+[dependencies]
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "c2c1cb45ef8c40e201b21603bba858907fcc660a" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "c2c1cb45ef8c40e201b21603bba858907fcc660a" }
+mlibs.memory = { git = "https://github.com/meng-engine/mlibs", rev = "c2c1cb45ef8c40e201b21603bba858907fcc660a" }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "c2c1cb45ef8c40e201b21603bba858907fcc660a" }
+
+[dev-dependencies]
+mcpplibs.mtest = "0.11.6"
+mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "c2c1cb45ef8c40e201b21603bba858907fcc660a" }
