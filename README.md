@@ -40,7 +40,7 @@ expect(near(take(engine.frame(played, 0)).geometry.parts[0].local.tx, 300) && ne
 
 ## Agent surface
 
-The stage is a subject `animation` of the agent kernel (feature `agent`): `animation.list`, `inspect`, `plan`, `prepare` to observe; `play`, `pause`, `resume`, `reverse`, `rate`, `cancel`, `release` to control; `seek` and `seek-progress` for time — a playback sought is that position's pose, the same bits. Catalog [hanim.ops.xdef.ts](modules/hanim/hanim.ops.xdef.ts), skill [skill.omui.md](modules/hanim/skill.omui.md); the stage is tested where the feature is on, in [studio](tools/studio). Preview, causes and source are said unsupported. The whole table: [docs/agent.md](docs/agent.md).
+The stage is a subject `animation` of the agent kernel (feature `agent`): `animation.list`, `inspect`, `plan`, `prepare` to observe; `play`, `pause`, `resume`, `reverse`, `rate`, `cancel`, `release` to control; `seek` and `seek-progress` for time — a playback sought is that position's pose, the same bits. Catalog [hanim.ops.xdef.ts](modules/hanim/hanim.ops.xdef.ts), tasks [hanim.ops.md](modules/hanim/src/control/hanim.ops.md); the stage is tested where the feature is on, in [studio](tools/studio). Preview, causes and source are said unsupported. The whole table: [docs/agent.md](docs/agent.md).
 
 ## Packages
 

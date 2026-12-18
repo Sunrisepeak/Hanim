@@ -13,7 +13,7 @@ hanim document.render --file examples/bounce.animation.xdef.json --out /tmp/boun
                                                                    # /tmp/bounce-000.png …, .strip.png, .webp, .report.xdef.json
 ```
 
-Its operations are a catalog ([`studio.ops.xdef.ts`](studio.ops.xdef.ts), listed in [`src/catalog`](src/catalog)); how an Agent authors with it is [hanim's skill](../../modules/hanim/skill.omui.md). The command is the subject `document` behind the tool kernel's entries (mlibs.agent:host): every answer is records, a line each, the data first and the result last; exit 0 done, 1 the document or the work failed (its problems listed, with the ways out), 2 arguments that make no request. `hanim mcp` offers the same operations to an MCP client.
+Its operations are a catalog ([`studio.ops.xdef.ts`](studio.ops.xdef.ts), listed in [`src/catalog`](src/catalog)); how an Agent authors with it is its tasks, [studio.ops.md](src/catalog/studio.ops.md). The command is the subject `document` behind the tool kernel's entries (mlibs.agent:host): every answer is records, a line each, the data first and the result last; exit 0 done, 1 the document or the work failed (its problems listed, with the ways out), 2 arguments that make no request. `hanim mcp` offers the same operations to an MCP client.
 
 ## The document (`<name>.animation.xdef.json`, version 1)
 

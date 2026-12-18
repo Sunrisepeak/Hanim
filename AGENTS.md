@@ -14,7 +14,7 @@ The rules of the whole system (layers, single owners, agent-native design, deter
 - **No fast-math, no floating-point contraction**, no libm transcendental in deterministic code (`mlibs.math`'s `det` functions instead).
 - **One Engine per host**; interactive channels and seekable programs share one arbitration. A new effect or recipe is a value composed of the existing kinds, checked at preparation.
 - **Animations are verified over their whole course**: ends, several middles, interruption and reversal, not two endpoints. A recipe's pictures in `docs/recipes.md` are drawn by its test.
-- **Agents operate it without a GUI**: a new operation goes into the catalog (`hanim.ops.xdef.ts`) with its skill, refusals name their way out.
+- **Agents operate it without a GUI**: a new operation goes into the catalog (`hanim.ops.xdef.ts`) with the tasks that use it, refusals name their way out.
 - **Dependencies stay opt-in**: the default product closure has no renderer, device or window; each feature's closure is held by the `features` probe.
 
 ## Checks

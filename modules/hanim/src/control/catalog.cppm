@@ -87,7 +87,7 @@ inline constexpr std::array<std::string_view, 1> examples_animation_release{{
     "{\"op\":\"animation.release\",\"playback\":{\"slot\":0,\"generation\":1}}",
 }};
 
-// Prepare, play, inspect and steer animations on a host's one Engine.
+// Prepare, play, inspect and steer animations on a host's one Engine. Authoring in code (writing a Program) is hanim's C++ and script API; documents, which cover shapes and the common steps, are hanim.studio's catalog. Rendering is mrender's; permission is the person's (mlibs.control and openas).
 inline constexpr std::array<mlibs::control::CatalogEntry, 13> catalog{{
     {{"animation.prepare", openas::Effect::read, false}, "Prepare an immutable animation plan", parameters_animation_prepare, "plan", mlibs::control::Cost::bounded, "", false, false, false, examples_animation_prepare},
     {{"animation.play", openas::Effect::reversible, false}, "Start an authored or prepared animation", parameters_animation_play, "playback", mlibs::control::Cost::bounded, "animation.cancel with restore puts its objects back", false, false, false, examples_animation_play},
@@ -121,23 +121,44 @@ inline constexpr std::array<std::string_view, 3> steps_pause_a_playback{{
     "{\"op\":\"animation.pause\",\"playback\":{\"$last\":\"/playbacks/0/playback\"}}",
     "{\"op\":\"animation.list\"}",
 }};
-inline constexpr std::array<mlibs::control::Task, 4> guide_tasks{{
-    {"see-what-is-playing", "List the playbacks here: each one's handle (what every other operation takes as `playback`), its program and where its transport is", steps_see_what_is_playing},
+inline constexpr std::array<std::string_view, 3> steps_prepare_and_play{{
+    "{\"op\":\"animation.prepare\",\"program\":\"rise\"}",
+    "{\"op\":\"animation.play\",\"program\":\"rise\"}",
+    "{\"op\":\"animation.plan\",\"playback\":{\"$last\":\"/playback\"}}",
+}};
+inline constexpr std::array<std::string_view, 7> steps_look_at_the_whole_course{{
+    "{\"op\":\"animation.list\"}",
+    "{\"op\":\"animation.seek-progress\",\"playback\":{\"$last\":\"/playbacks/0/playback\"},\"progress\":0}",
+    "{\"op\":\"animation.inspect\",\"playback\":{\"$last\":\"/playback\"}}",
+    "{\"op\":\"animation.seek-progress\",\"playback\":{\"$last\":\"/playback\"},\"progress\":0.5}",
+    "{\"op\":\"animation.inspect\",\"playback\":{\"$last\":\"/playback\"}}",
+    "{\"op\":\"animation.seek-progress\",\"playback\":{\"$last\":\"/playback\"},\"progress\":1}",
+    "{\"op\":\"animation.inspect\",\"playback\":{\"$last\":\"/playback\"}}",
+}};
+inline constexpr std::array<std::string_view, 2> steps_finish_a_playback{{
+    "{\"op\":\"animation.list\"}",
+    "{\"op\":\"animation.cancel\",\"playback\":{\"$last\":\"/playbacks/0/playback\"},\"restore\":true}",
+}};
+inline constexpr std::array<mlibs::control::Task, 7> guide_tasks{{
+    {"see-what-is-playing", "List the playbacks here: each one's handle (what every other operation takes as `playback`), its program and where its transport is", steps_see_what_is_playing, "Read the catalog listing first: `read` operations change nothing, `reversible` ones say their undo, `irreversible` ones (`animation.cancel`, `animation.release`) cannot be taken back. A host admits each call through `mlibs.control`: development sessions are pre-authorized, release profiles ask the person, and a refusal is an answer, not an error to retry around. Everything after names a playback by the handle `animation.list` or `animation.play` gives."},
     {"inspect-a-playback", "List the playbacks and read the first one whole: its transport, tracks and segments (`$last` takes its handle from the list's answer)", steps_inspect_a_playback},
     {"scrub-to-the-middle", "Put the first playback at half its length and see where its transport is", steps_scrub_to_the_middle},
-    {"pause-a-playback", "Pause the first playback and see its state", steps_pause_a_playback},
+    {"pause-a-playback", "Pause the first playback and see its state", steps_pause_a_playback, "Steer with `animation.pause`, `resume`, `reverse` and `rate`; each says its undo."},
+    {"prepare-and-play", "Prepare a program to see its plan before anything moves, then play it and read the plan back", steps_prepare_and_play, "Prepare first (`animation.prepare`, a read): the plan's tracks, segments, channels and duration come back before anything moves, so the duration and the channels meant can be checked. `animation.play` gives a playback: note its handle, as everything after names it. The plan read back (`animation.plan`) is the plan that was prepared: its tracks, channels and duration. Keep a record of what was done: the operations, their arguments and receipts, the frames' hashes."},
+    {"look-at-the-whole-course", "Seek to the start, a middle and the end of a playback and read it at each", steps_look_at_the_whole_course, "A motion is judged by its intermediate frames, not its ends: `animation.seek` (or `animation.seek-progress`) to the start, several middles and the end, reading `animation.inspect` and drawing each with the shared renderer (hanim.render.vector into mrender's CPU raster). Seeking is exact and repeatable: the same time gives the same frame, frames sampled at the same time twice are bit-identical, and out-of-order seeks give the same frames. At the end the objects are where the program says: `animation.inspect`, and a drawn frame, show it."},
+    {"finish-a-playback", "Cancel a playback that is no longer needed and put its objects back", steps_finish_a_playback, "Finish with `animation.cancel` (with `restore` to put the objects back to their first pose) or `animation.release` when the playback is no longer needed. Both are irreversible."},
 }};
-inline constexpr mlibs::control::Guide guide{"Prepare, play, inspect and steer animations on a host's one Engine.", guide_tasks};
+inline constexpr mlibs::control::Guide guide{"Prepare, play, inspect and steer animations on a host's one Engine. Authoring in code (writing a Program) is hanim's C++ and script API; documents, which cover shapes and the common steps, are hanim.studio's catalog. Rendering is mrender's; permission is the person's (mlibs.control and openas).", guide_tasks};
 }  // namespace hanim::control
 
 // The listing (hanim.ops.json), as written beside this file, after its mark (mlibs.apart: data a page
 // carries apart until it is first read — a reader asks for it through mlibs::apart::present).
 namespace hanim::control::carried {
-inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "8053\0" "" R"listing({
+inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "11287\0" "" R"listing({
   "kind": "omui.ops",
-  "version": 1,
+  "version": 2,
   "product": "hanim",
-  "doc": "Prepare, play, inspect and steer animations on a host's one Engine.",
+  "doc": "Prepare, play, inspect and steer animations on a host's one Engine. Authoring in code (writing a Program) is hanim's C++ and script API; documents, which cover shapes and the common steps, are hanim.studio's catalog. Rendering is mrender's; permission is the person's (mlibs.control and openas).",
   "tools": [
     {"name": "animation.prepare", "description": "Prepare an immutable animation plan", "effect": "read", "person": false, "delegated": false, "cost": "bounded", "undo": "", "undoable": false, "cancellable": false, "result": "plan",
      "examples": [{"op":"animation.prepare","program":"rise"}],
@@ -181,7 +202,7 @@ inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "8053\0" "" R"lis
   ],
   "tiers": [],
   "tasks": [
-    {"name": "see-what-is-playing", "summary": "List the playbacks here: each one's handle (what every other operation takes as `playback`), its program and where its transport is", "steps": [
+    {"name": "see-what-is-playing", "summary": "List the playbacks here: each one's handle (what every other operation takes as `playback`), its program and where its transport is", "doc": "Read the catalog listing first: `read` operations change nothing, `reversible` ones say their undo, `irreversible` ones (`animation.cancel`, `animation.release`) cannot be taken back. A host admits each call through `mlibs.control`: development sessions are pre-authorized, release profiles ask the person, and a refusal is an answer, not an error to retry around. Everything after names a playback by the handle `animation.list` or `animation.play` gives.", "steps": [
       {"op":"animation.list"}
     ]},
     {"name": "inspect-a-playback", "summary": "List the playbacks and read the first one whole: its transport, tracks and segments (`$last` takes its handle from the list's answer)", "steps": [
@@ -193,10 +214,28 @@ inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "8053\0" "" R"lis
       {"op":"animation.seek-progress","playback":{"$last":"/playbacks/0/playback"},"progress":0.5},
       {"op":"animation.list"}
     ]},
-    {"name": "pause-a-playback", "summary": "Pause the first playback and see its state", "steps": [
+    {"name": "pause-a-playback", "summary": "Pause the first playback and see its state", "doc": "Steer with `animation.pause`, `resume`, `reverse` and `rate`; each says its undo.", "steps": [
       {"op":"animation.list"},
       {"op":"animation.pause","playback":{"$last":"/playbacks/0/playback"}},
       {"op":"animation.list"}
+    ]},
+    {"name": "prepare-and-play", "summary": "Prepare a program to see its plan before anything moves, then play it and read the plan back", "doc": "Prepare first (`animation.prepare`, a read): the plan's tracks, segments, channels and duration come back before anything moves, so the duration and the channels meant can be checked. `animation.play` gives a playback: note its handle, as everything after names it. The plan read back (`animation.plan`) is the plan that was prepared: its tracks, channels and duration. Keep a record of what was done: the operations, their arguments and receipts, the frames' hashes.", "steps": [
+      {"op":"animation.prepare","program":"rise"},
+      {"op":"animation.play","program":"rise"},
+      {"op":"animation.plan","playback":{"$last":"/playback"}}
+    ]},
+    {"name": "look-at-the-whole-course", "summary": "Seek to the start, a middle and the end of a playback and read it at each", "doc": "A motion is judged by its intermediate frames, not its ends: `animation.seek` (or `animation.seek-progress`) to the start, several middles and the end, reading `animation.inspect` and drawing each with the shared renderer (hanim.render.vector into mrender's CPU raster). Seeking is exact and repeatable: the same time gives the same frame, frames sampled at the same time twice are bit-identical, and out-of-order seeks give the same frames. At the end the objects are where the program says: `animation.inspect`, and a drawn frame, show it.", "steps": [
+      {"op":"animation.list"},
+      {"op":"animation.seek-progress","playback":{"$last":"/playbacks/0/playback"},"progress":0},
+      {"op":"animation.inspect","playback":{"$last":"/playback"}},
+      {"op":"animation.seek-progress","playback":{"$last":"/playback"},"progress":0.5},
+      {"op":"animation.inspect","playback":{"$last":"/playback"}},
+      {"op":"animation.seek-progress","playback":{"$last":"/playback"},"progress":1},
+      {"op":"animation.inspect","playback":{"$last":"/playback"}}
+    ]},
+    {"name": "finish-a-playback", "summary": "Cancel a playback that is no longer needed and put its objects back", "doc": "Finish with `animation.cancel` (with `restore` to put the objects back to their first pose) or `animation.release` when the playback is no longer needed. Both are irreversible.", "steps": [
+      {"op":"animation.list"},
+      {"op":"animation.cancel","playback":{"$last":"/playbacks/0/playback"},"restore":true}
     ]}
   ]
 }
@@ -204,5 +243,5 @@ inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "8053\0" "" R"lis
 }  // namespace hanim::control::carried
 
 export namespace hanim::control {
-inline constexpr std::string_view listing{carried::listing + 22, 8053};
+inline constexpr std::string_view listing{carried::listing + 23, 11287};
 }  // namespace hanim::control

@@ -19,7 +19,15 @@ namespace hanim::timeline::tool {
   inline constexpr std::array<mlibs::control::Parameter, 2> parameters_timeline_at{…};
   inline constexpr std::array<mlibs::control::Parameter, 8> parameters_timeline_edit{…};
   inline constexpr std::array<mlibs::control::Parameter, 1> parameters_timeline_undo{…};
+  inline constexpr std::array<std::string_view, 1> examples_timeline_check{…};
+  inline constexpr std::array<std::string_view, 1> examples_timeline_at{…};
+  inline constexpr std::array<std::string_view, 1> examples_timeline_edit{…};
+  inline constexpr std::array<std::string_view, 1> examples_timeline_undo{…};
   inline constexpr std::array<mlibs::control::CatalogEntry, 4> catalog{…};
+  inline constexpr std::array<std::string_view, 3> steps_cut_a_clip{…};
+  inline constexpr std::array<std::string_view, 1> steps_check_a_timeline{…};
+  inline constexpr std::array<std::string_view, 2> steps_take_an_edit_back{…};
+  inline constexpr std::array<mlibs::control::Task, 3> guide_tasks{…};
   inline constexpr mlibs::control::Guide guide{…};
 }
 namespace hanim::timeline::tool {

@@ -202,11 +202,7 @@ void undo(Answer& answer, const std::filesystem::path& file) {
 }  // namespace
 
 mlibs::control::Guide Timelines::guide() const noexcept {
-    static constexpr std::array<std::string_view, 3> cut{R"({"op":"timeline.at","file":"short.timeline.xdef.json","time":"1s"})",
-                                                         R"({"op":"timeline.edit","file":"short.timeline.xdef.json","edit":"split","track":0,"clip":0,"at":"15f","dry_run":true})",
-                                                         R"({"op":"timeline.edit","file":"short.timeline.xdef.json","edit":"split","track":0,"clip":0,"at":"15f"})"};
-    static constexpr std::array<mlibs::control::Task, 1> tasks{{{"cut-a-clip", "See what plays, try a split, then make it (timeline.undo takes it back)", cut}}};
-    return {"A timeline every editor shares (*.timeline.xdef.json; xdef snapshot makes one from its .ts): checked, read at a time, edited, an edit taken back.", tasks};
+    return ::hanim::timeline::tool::guide;  // the catalog's: its doc and its tasks
 }
 
 void Timelines::operate(std::string_view operation, const Request& request, Answer& answer) {

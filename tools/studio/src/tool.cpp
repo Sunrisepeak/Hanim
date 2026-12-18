@@ -242,10 +242,7 @@ void render(Answer& answer, const std::string& file, Studio& opened, const Docum
 }  // namespace
 
 mlibs::control::Guide Documents::guide() const noexcept {
-    static constexpr std::array<std::string_view, 2> look{R"({"op":"document.check","file":"studio/examples/01-rise.animation.xdef.json"})",
-                                                          R"({"op":"document.render","file":"studio/examples/01-rise.animation.xdef.json","out":"rise","frames":5})"};
-    static constexpr std::array<mlibs::control::Task, 1> tasks{{{"check-and-look", "Check a document, then look at five of its frames", look}}};
-    return {"hanim animation documents (<name>.animation.xdef.json), checked, read at moments, varied and rendered without a GUI.", tasks};
+    return ::hanim::studio::guide;  // the catalog's: its doc and its tasks
 }
 
 void Documents::operate(std::string_view operation, const Request& request, Answer& answer) {

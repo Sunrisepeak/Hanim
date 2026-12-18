@@ -77,26 +77,26 @@ inline constexpr std::array<std::string_view, 1> examples_skeleton_seek{{
 inline constexpr std::array<std::string_view, 1> examples_skeleton_branch{{
     "{\"op\":\"skeleton.branch\",\"steps\":60,\"character\":0,\"state\":\"run\"}",
 }};
-inline constexpr std::array<mlibs::control::Way, 1> then_skeleton_play{{
+inline constexpr std::array<mlibs::control::Way, 1> next_skeleton_play{{
     {"see the fade begin", "{\"op\":\"skeleton.observe\"}"},
 }};
-inline constexpr std::array<mlibs::control::Way, 1> then_skeleton_step{{
+inline constexpr std::array<mlibs::control::Way, 1> next_skeleton_step{{
     {"see where the characters got to", "{\"op\":\"skeleton.observe\"}"},
 }};
-inline constexpr std::array<mlibs::control::Way, 1> then_skeleton_seek{{
+inline constexpr std::array<mlibs::control::Way, 1> next_skeleton_seek{{
     {"read the characters at the frame returned to", "{\"op\":\"skeleton.observe\"}"},
 }};
 
-// Play skeletal characters: read the rig and each character's state, send one to a state or set its parameters, layer a clip on part of it, ask where a joint is, sample any clip at any time, step, return to a frame, and ask what would be.
+// Play skeletal characters: read the rig and each character's state, send one to a state or set its parameters, layer a clip on part of it, ask where a joint is, sample any clip at any time, step, return to a frame, and ask what would be. A character does not see the world: what it stands on and walks into are its owner's (a character controller, a navigation crowd), which places it. Why a parameter changed, which agent or game set it, as a record comes with the kernels' record of causes; `skeleton.observe` gives the last transition and its conditions.
 inline constexpr std::array<mlibs::control::CatalogEntry, 9> catalog{{
     {{"skeleton.observe", openas::Effect::read, false}, "The frame, the state's hash, the rig (joints; clips with their length, raw and compressed bytes and compression error; the machine's states and parameters) and each character: its state, how far its fade is, the last transition and why, its parameters, layers and where it stands", parameters_skeleton_observe, "json", mlibs::control::Cost::instant, "", false, false, false, examples_skeleton_observe},
-    {{"skeleton.play", openas::Effect::reversible, false}, "Sends a character to a state of its machine now, fading over some seconds (no condition asked)", parameters_skeleton_play, "json", mlibs::control::Cost::bounded, "skeleton.seek to the frame it was given at", false, false, false, examples_skeleton_play, "", then_skeleton_play},
+    {{"skeleton.play", openas::Effect::reversible, false}, "Sends a character to a state of its machine now, fading over some seconds (no condition asked)", parameters_skeleton_play, "json", mlibs::control::Cost::bounded, "skeleton.seek to the frame it was given at", false, false, false, examples_skeleton_play, "", next_skeleton_play},
     {{"skeleton.set", openas::Effect::reversible, false}, "Sets a parameter of a character's machine (a trigger: 1); its transitions read it from the next step", parameters_skeleton_set, "json", mlibs::control::Cost::bounded, "skeleton.seek to the frame it was given at", false, false, false, examples_skeleton_set},
     {{"skeleton.blend", openas::Effect::reversible, false}, "Layers a clip over what the machine plays: mixed in by a weight (on a joint's subtree when a mask is given) or added (its difference from its own start); a weight of 0 takes the layer away", parameters_skeleton_blend, "json", mlibs::control::Cost::bounded, "skeleton.blend with weight 0, or skeleton.seek", false, false, false, examples_skeleton_blend},
     {{"skeleton.joint", openas::Effect::read, false}, "Where a joint is: in the world (the character's place, then the joint in the model's space), its turn and its place relative to the model", parameters_skeleton_joint, "json", mlibs::control::Cost::instant, "", false, false, false, examples_skeleton_joint},
     {{"skeleton.sample", openas::Effect::read, false}, "Any clip at any time, as a pure function of it: a joint's place in the model (or every joint's, within a budget), the root motion from the clip's start, and the error compression left there", parameters_skeleton_sample, "json", mlibs::control::Cost::instant, "", false, false, false, examples_skeleton_sample},
-    {{"skeleton.step", openas::Effect::reversible, false}, "Steps every character (1/60 s a step): machines choose, clips play, root motion carries them", parameters_skeleton_step, "json", mlibs::control::Cost::bounded, "skeleton.seek to the frame it began at", false, false, false, examples_skeleton_step, "", then_skeleton_step},
-    {{"skeleton.seek", openas::Effect::reversible, false}, "Returns to a frame within the history kept, bit for bit (a checkpoint and the inputs since, given again); what is stepped from there is a new branch", parameters_skeleton_seek, "json", mlibs::control::Cost::bounded, "none within the world: what came after the frame is another branch's", false, false, false, examples_skeleton_seek, "", then_skeleton_seek},
+    {{"skeleton.step", openas::Effect::reversible, false}, "Steps every character (1/60 s a step): machines choose, clips play, root motion carries them", parameters_skeleton_step, "json", mlibs::control::Cost::bounded, "skeleton.seek to the frame it began at", false, false, false, examples_skeleton_step, "", next_skeleton_step},
+    {{"skeleton.seek", openas::Effect::reversible, false}, "Returns to a frame within the history kept, bit for bit (a checkpoint and the inputs since, given again); what is stepped from there is a new branch", parameters_skeleton_seek, "json", mlibs::control::Cost::bounded, "none within the world: what came after the frame is another branch's", false, false, false, examples_skeleton_seek, "", next_skeleton_seek},
     {{"skeleton.branch", openas::Effect::read, false}, "What would be: the characters some steps ahead, one sent to a state first if one is given, observed as skeleton.observe does; the characters themselves untouched", parameters_skeleton_branch, "json", mlibs::control::Cost::bounded, "", false, false, false, examples_skeleton_branch},
 }};
 
@@ -116,28 +116,42 @@ inline constexpr std::array<std::string_view, 4> steps_wave_while_walking{{
     "{\"op\":\"skeleton.step\",\"steps\":30}",
     "{\"op\":\"skeleton.joint\",\"character\":1,\"joint\":\"hand_r\"}",
 }};
-inline constexpr std::array<mlibs::control::Task, 3> guide_tasks{{
-    {"read-the-rig", "Read the rig and the characters, then sample a clip where a foot lands", steps_read_the_rig},
-    {"make-one-run", "Set a character's speed, step through the fade, and check where its hand is and that it moved forward", steps_make_one_run},
-    {"wave-while-walking", "Ask what a wave on the upper body would look like before giving it: a branch ahead, then the layer and a step", steps_wave_while_walking},
+inline constexpr std::array<std::string_view, 3> steps_send_to_a_state{{
+    "{\"op\":\"skeleton.play\",\"character\":0,\"state\":\"run\",\"fade\":0.3}",
+    "{\"op\":\"skeleton.step\",\"steps\":30}",
+    "{\"op\":\"skeleton.observe\"}",
 }};
-inline constexpr mlibs::control::Guide guide{"Play skeletal characters: read the rig and each character's state, send one to a state or set its parameters, layer a clip on part of it, ask where a joint is, sample any clip at any time, step, return to a frame, and ask what would be.", guide_tasks};
+inline constexpr std::array<std::string_view, 5> steps_go_back_and_compare{{
+    "{\"op\":\"skeleton.step\",\"steps\":30}",
+    "{\"op\":\"skeleton.observe\"}",
+    "{\"op\":\"skeleton.seek\",\"frame\":30}",
+    "{\"op\":\"skeleton.step\",\"steps\":30}",
+    "{\"op\":\"skeleton.observe\"}",
+}};
+inline constexpr std::array<mlibs::control::Task, 5> guide_tasks{{
+    {"read-the-rig", "Read the rig and the characters, then sample a clip where a foot lands", steps_read_the_rig, "Ask `subjects` first: the subject `skeleton` says what it can do (observation within a budget, control, time, preview) and what it cannot yet (causes as a record, the source of what it puts out, history). `skeleton.observe` gives the frame, the rig (its joints, its clips with length, raw and compressed bytes, the error compression left and whether the clip carries root motion, the machine's states and parameters) and each character: its state, how far the fade into it is, what plays with which weights, the last transition and the conditions it asked, its parameters, layers and where it stands. A place is metres, `[x, y, z]` with y up; a character is its index from 0. To see a clip without playing it, `skeleton.sample` any clip at any time: a joint's place in the model (or every joint's within a `budget`), the root motion from the clip's start, and the distance compression left there."},
+    {"make-one-run", "Set a character's speed, step through the fade, and check where its hand is and that it moved forward", steps_make_one_run, "Let the machine choose: `skeleton.set` a parameter (`speed`; a trigger such as `halt` is set to 1 and taken by the transition that reads it); its transitions are read from the next step. `skeleton.step` plays every character on, 1/60 s a step, and root motion carries them; `skeleton.joint` says where a joint is in the world and in the model. Through a fade the weights of what plays sum to 1, and a joint moves no further in a step than the clips move it. A refusal says why and what to ask instead (a character, clip, state, parameter or joint that is not there, steps out of range): do not repeat it."},
+    {"wave-while-walking", "Ask what a wave on the upper body would look like before giving it: a branch ahead, then the layer and a step", steps_wave_while_walking, "Before changing anything, `skeleton.branch` says what would be some steps ahead (a character sent to a state first if one is given), the characters themselves untouched. `skeleton.blend` then layers a clip over what the machine plays: mixed in on a joint's subtree (`mask`, e.g. `upper_chest` for a wave while walking) or `additive` (its difference from its own start, e.g. a lean). A `weight` of 0 takes the layer away."},
+    {"send-to-a-state", "Choose for the machine: send a character to a state with a fade, then read how it stands", steps_send_to_a_state, "`skeleton.play` sends a character to a state with a `fade` in seconds; what was playing fades out keeping its shares, and a fade interrupted carries on from where it was."},
+    {"go-back-and-compare", "Return to an earlier frame, play the same steps again and compare the hashes", steps_go_back_and_compare, "To try otherwise after the fact, `skeleton.seek` back to a frame within the history kept. The same requests give the same hash: run a sequence twice and compare; a branch's hash is the hash of the same steps played."},
+}};
+inline constexpr mlibs::control::Guide guide{"Play skeletal characters: read the rig and each character's state, send one to a state or set its parameters, layer a clip on part of it, ask where a joint is, sample any clip at any time, step, return to a frame, and ask what would be. A character does not see the world: what it stands on and walks into are its owner's (a character controller, a navigation crowd), which places it. Why a parameter changed, which agent or game set it, as a record comes with the kernels' record of causes; `skeleton.observe` gives the last transition and its conditions.", guide_tasks};
 }  // namespace hanim::skeleton::agent
 
 // The listing (skeleton.ops.json), as written beside this file, after its mark (mlibs.apart: data a page
 // carries apart until it is first read — a reader asks for it through mlibs::apart::present).
 namespace hanim::skeleton::agent::carried {
-inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "8157\0" "" R"listing({
+inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "11467\0" "" R"listing({
   "kind": "omui.ops",
-  "version": 1,
+  "version": 2,
   "product": "skeleton",
-  "doc": "Play skeletal characters: read the rig and each character's state, send one to a state or set its parameters, layer a clip on part of it, ask where a joint is, sample any clip at any time, step, return to a frame, and ask what would be.",
+  "doc": "Play skeletal characters: read the rig and each character's state, send one to a state or set its parameters, layer a clip on part of it, ask where a joint is, sample any clip at any time, step, return to a frame, and ask what would be. A character does not see the world: what it stands on and walks into are its owner's (a character controller, a navigation crowd), which places it. Why a parameter changed, which agent or game set it, as a record comes with the kernels' record of causes; `skeleton.observe` gives the last transition and its conditions.",
   "tools": [
     {"name": "skeleton.observe", "description": "The frame, the state's hash, the rig (joints; clips with their length, raw and compressed bytes and compression error; the machine's states and parameters) and each character: its state, how far its fade is, the last transition and why, its parameters, layers and where it stands", "effect": "read", "person": false, "delegated": false, "cost": "instant", "undo": "", "undoable": false, "cancellable": false, "result": "json",
      "examples": [{"op":"skeleton.observe"}],
      "inputSchema": {"type": "object", "properties": {"budget": {"type": "integer", "description": "the most bytes of answer; characters are left out from the last, and `more` says how many"}}, "required": []}},
     {"name": "skeleton.play", "description": "Sends a character to a state of its machine now, fading over some seconds (no condition asked)", "effect": "reversible", "person": false, "delegated": false, "cost": "bounded", "undo": "skeleton.seek to the frame it was given at", "undoable": false, "cancellable": false, "result": "json",
-     "then": [{"why": "see the fade begin", "request": {"op":"skeleton.observe"}}],
+     "next": [{"why": "see the fade begin", "request": {"op":"skeleton.observe"}}],
      "examples": [{"op":"skeleton.play","character":0,"state":"run","fade":0.3}],
      "inputSchema": {"type": "object", "properties": {"character": {"type": "integer"}, "state": {"type": "string", "description": "a state of the machine (skeleton.observe lists them)"}, "fade": {"type": "number", "description": "seconds (0.2 when none is given)"}}, "required": ["character", "state"]}},
     {"name": "skeleton.set", "description": "Sets a parameter of a character's machine (a trigger: 1); its transitions read it from the next step", "effect": "reversible", "person": false, "delegated": false, "cost": "bounded", "undo": "skeleton.seek to the frame it was given at", "undoable": false, "cancellable": false, "result": "json",
@@ -153,11 +167,11 @@ inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "8157\0" "" R"lis
      "examples": [{"op":"skeleton.sample","clip":"walk","time":0.5,"joint":"foot_l"}],
      "inputSchema": {"type": "object", "properties": {"clip": {"type": "string"}, "time": {"type": "number", "description": "seconds (clamped to the clip)"}, "joint": {"type": "string", "description": "every joint when none is given"}, "budget": {"type": "integer", "description": "every joint: the most bytes of answer"}}, "required": ["clip", "time"]}},
     {"name": "skeleton.step", "description": "Steps every character (1/60 s a step): machines choose, clips play, root motion carries them", "effect": "reversible", "person": false, "delegated": false, "cost": "bounded", "undo": "skeleton.seek to the frame it began at", "undoable": false, "cancellable": false, "result": "json",
-     "then": [{"why": "see where the characters got to", "request": {"op":"skeleton.observe"}}],
+     "next": [{"why": "see where the characters got to", "request": {"op":"skeleton.observe"}}],
      "examples": [{"op":"skeleton.step","steps":60}],
      "inputSchema": {"type": "object", "properties": {"steps": {"type": "integer", "description": "1 when none is given"}}, "required": []}},
     {"name": "skeleton.seek", "description": "Returns to a frame within the history kept, bit for bit (a checkpoint and the inputs since, given again); what is stepped from there is a new branch", "effect": "reversible", "person": false, "delegated": false, "cost": "bounded", "undo": "none within the world: what came after the frame is another branch's", "undoable": false, "cancellable": false, "result": "json",
-     "then": [{"why": "read the characters at the frame returned to", "request": {"op":"skeleton.observe"}}],
+     "next": [{"why": "read the characters at the frame returned to", "request": {"op":"skeleton.observe"}}],
      "examples": [{"op":"skeleton.seek","frame":60}],
      "inputSchema": {"type": "object", "properties": {"frame": {"type": "integer", "description": "the frame to return to"}}, "required": ["frame"]}},
     {"name": "skeleton.branch", "description": "What would be: the characters some steps ahead, one sent to a state first if one is given, observed as skeleton.observe does; the characters themselves untouched", "effect": "read", "person": false, "delegated": false, "cost": "bounded", "undo": "", "undoable": false, "cancellable": false, "result": "json",
@@ -166,21 +180,33 @@ inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "8157\0" "" R"lis
   ],
   "tiers": [],
   "tasks": [
-    {"name": "read-the-rig", "summary": "Read the rig and the characters, then sample a clip where a foot lands", "steps": [
+    {"name": "read-the-rig", "summary": "Read the rig and the characters, then sample a clip where a foot lands", "doc": "Ask `subjects` first: the subject `skeleton` says what it can do (observation within a budget, control, time, preview) and what it cannot yet (causes as a record, the source of what it puts out, history). `skeleton.observe` gives the frame, the rig (its joints, its clips with length, raw and compressed bytes, the error compression left and whether the clip carries root motion, the machine's states and parameters) and each character: its state, how far the fade into it is, what plays with which weights, the last transition and the conditions it asked, its parameters, layers and where it stands. A place is metres, `[x, y, z]` with y up; a character is its index from 0. To see a clip without playing it, `skeleton.sample` any clip at any time: a joint's place in the model (or every joint's within a `budget`), the root motion from the clip's start, and the distance compression left there.", "steps": [
       {"op":"skeleton.observe"},
       {"op":"skeleton.sample","clip":"walk","time":0.5,"joint":"foot_r"}
     ]},
-    {"name": "make-one-run", "summary": "Set a character's speed, step through the fade, and check where its hand is and that it moved forward", "steps": [
+    {"name": "make-one-run", "summary": "Set a character's speed, step through the fade, and check where its hand is and that it moved forward", "doc": "Let the machine choose: `skeleton.set` a parameter (`speed`; a trigger such as `halt` is set to 1 and taken by the transition that reads it); its transitions are read from the next step. `skeleton.step` plays every character on, 1/60 s a step, and root motion carries them; `skeleton.joint` says where a joint is in the world and in the model. Through a fade the weights of what plays sum to 1, and a joint moves no further in a step than the clips move it. A refusal says why and what to ask instead (a character, clip, state, parameter or joint that is not there, steps out of range): do not repeat it.", "steps": [
       {"op":"skeleton.set","character":0,"parameter":"speed","value":3},
       {"op":"skeleton.step","steps":60},
       {"op":"skeleton.observe"},
       {"op":"skeleton.joint","character":0,"joint":"hand_r"}
     ]},
-    {"name": "wave-while-walking", "summary": "Ask what a wave on the upper body would look like before giving it: a branch ahead, then the layer and a step", "steps": [
+    {"name": "wave-while-walking", "summary": "Ask what a wave on the upper body would look like before giving it: a branch ahead, then the layer and a step", "doc": "Before changing anything, `skeleton.branch` says what would be some steps ahead (a character sent to a state first if one is given), the characters themselves untouched. `skeleton.blend` then layers a clip over what the machine plays: mixed in on a joint's subtree (`mask`, e.g. `upper_chest` for a wave while walking) or `additive` (its difference from its own start, e.g. a lean). A `weight` of 0 takes the layer away.", "steps": [
       {"op":"skeleton.branch","steps":30},
       {"op":"skeleton.blend","character":1,"layer":0,"clip":"wave","weight":1,"mask":"upper_chest"},
       {"op":"skeleton.step","steps":30},
       {"op":"skeleton.joint","character":1,"joint":"hand_r"}
+    ]},
+    {"name": "send-to-a-state", "summary": "Choose for the machine: send a character to a state with a fade, then read how it stands", "doc": "`skeleton.play` sends a character to a state with a `fade` in seconds; what was playing fades out keeping its shares, and a fade interrupted carries on from where it was.", "steps": [
+      {"op":"skeleton.play","character":0,"state":"run","fade":0.3},
+      {"op":"skeleton.step","steps":30},
+      {"op":"skeleton.observe"}
+    ]},
+    {"name": "go-back-and-compare", "summary": "Return to an earlier frame, play the same steps again and compare the hashes", "doc": "To try otherwise after the fact, `skeleton.seek` back to a frame within the history kept. The same requests give the same hash: run a sequence twice and compare; a branch's hash is the hash of the same steps played.", "steps": [
+      {"op":"skeleton.step","steps":30},
+      {"op":"skeleton.observe"},
+      {"op":"skeleton.seek","frame":30},
+      {"op":"skeleton.step","steps":30},
+      {"op":"skeleton.observe"}
     ]}
   ]
 }
@@ -188,5 +214,5 @@ inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "8157\0" "" R"lis
 }  // namespace hanim::skeleton::agent::carried
 
 export namespace hanim::skeleton::agent {
-inline constexpr std::string_view listing{carried::listing + 22, 8157};
+inline constexpr std::string_view listing{carried::listing + 23, 11467};
 }  // namespace hanim::skeleton::agent

@@ -42,7 +42,7 @@ expect(near(take(engine.frame(played, 0)).geometry.parts[0].local.tx, 300) && ne
 
 ## Agent 面
 
-舞台是 Agent 内核的主体 `animation`（feature `agent`）：观察用 `animation.list`、`inspect`、`plan`、`prepare`；控制用 `play`、`pause`、`resume`、`reverse`、`rate`、`cancel`、`release`；时间用 `seek` 与 `seek-progress`——求值到的位置就是那个位置的姿态，比特相同。目录 [hanim.ops.xdef.ts](modules/hanim/hanim.ops.xdef.ts)，skill [skill.omui.md](modules/hanim/skill.omui.md)；舞台在打开这个 feature 的 [studio](tools/studio) 里测试。预演、原因与来源如实报告为不支持。完整的表：[docs/agent.md](docs/agent.md)。
+舞台是 Agent 内核的主体 `animation`（feature `agent`）：观察用 `animation.list`、`inspect`、`plan`、`prepare`；控制用 `play`、`pause`、`resume`、`reverse`、`rate`、`cancel`、`release`；时间用 `seek` 与 `seek-progress`——求值到的位置就是那个位置的姿态，比特相同。目录 [hanim.ops.xdef.ts](modules/hanim/hanim.ops.xdef.ts)，任务 [hanim.ops.md](modules/hanim/src/control/hanim.ops.md)；舞台在打开这个 feature 的 [studio](tools/studio) 里测试。预演、原因与来源如实报告为不支持。完整的表：[docs/agent.md](docs/agent.md)。
 
 ## 包
 

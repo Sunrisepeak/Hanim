@@ -89,7 +89,10 @@ namespace hanim::control {
   inline constexpr std::array<std::string_view, 2> steps_inspect_a_playback{…};
   inline constexpr std::array<std::string_view, 3> steps_scrub_to_the_middle{…};
   inline constexpr std::array<std::string_view, 3> steps_pause_a_playback{…};
-  inline constexpr std::array<mlibs::control::Task, 4> guide_tasks{…};
+  inline constexpr std::array<std::string_view, 3> steps_prepare_and_play{…};
+  inline constexpr std::array<std::string_view, 7> steps_look_at_the_whole_course{…};
+  inline constexpr std::array<std::string_view, 2> steps_finish_a_playback{…};
+  inline constexpr std::array<mlibs::control::Task, 7> guide_tasks{…};
   inline constexpr mlibs::control::Guide guide{…};
 }
 namespace hanim::control {
