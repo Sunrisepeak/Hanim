@@ -35,11 +35,11 @@ sources = ["src/*.cppm", "src/*.cpp"]
 cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
 
 [dependencies]
-mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "c2c1cb45ef8c40e201b21603bba858907fcc660a" }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "c2c1cb45ef8c40e201b21603bba858907fcc660a" }
-mlibs.memory = { git = "https://github.com/meng-engine/mlibs", rev = "c2c1cb45ef8c40e201b21603bba858907fcc660a" }
-mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "c2c1cb45ef8c40e201b21603bba858907fcc660a" }
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "6a7ea13e34882a6718c02ef640ceaac50bbb0750" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "6a7ea13e34882a6718c02ef640ceaac50bbb0750" }
+mlibs.memory = { git = "https://github.com/meng-engine/mlibs", rev = "6a7ea13e34882a6718c02ef640ceaac50bbb0750" }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "6a7ea13e34882a6718c02ef640ceaac50bbb0750" }
 
 [dev-dependencies]
 mcpplibs.mtest = "0.11.6"
-mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "c2c1cb45ef8c40e201b21603bba858907fcc660a" }
+mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "6a7ea13e34882a6718c02ef640ceaac50bbb0750" }

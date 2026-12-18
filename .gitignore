@@ -1,7 +1,5 @@
 target/
-build/
-!modules/base/build/
-!mcpp/build/
+/build/
 .cache/
 compile_commands.json
 *.swp
