@@ -22,7 +22,7 @@ mlibs.control = { path = {{control_path}} }
 openlifa.openas = "0.2.1"
 mcpplibs.os = "0.4.14"
 nlohmann.json = "3.12.0"
-mcpplibs.cmdline = "0.6.0"
+mcpplibs.cmdline = "0.7.0"
 
 [dev-dependencies]
 mcpplibs.mtest = "0.11.6"
