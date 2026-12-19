@@ -33,11 +33,11 @@ sources = ["src/*.cppm", "src/*.cpp", "src/catalog/*.cppm"]
 
 [dependencies]
 # The command is the subject `timeline` behind the tool kernel's entries (mlibs.agent:host, T0).
-mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "8d91a5b96cd73ed794bfdadbfaa8b84ae28ec02e" }
-mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "8d91a5b96cd73ed794bfdadbfaa8b84ae28ec02e" }
+mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "ac3f5c5c56bf0e3595360c262e6a805c5454caed" }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "ac3f5c5c56bf0e3595360c262e6a805c5454caed" }
 openlifa.openas  = "0.2.1"
 sunrisepeak.hanim.timeline = { path = ".." }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "8d91a5b96cd73ed794bfdadbfaa8b84ae28ec02e" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "ac3f5c5c56bf0e3595360c262e6a805c5454caed" }
 mcpplibs.os      = "0.4.14"
 nlohmann.json    = "3.12.0"
 
