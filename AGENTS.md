@@ -5,7 +5,7 @@ The rules of the whole system (layers, single owners, agent-native design, deter
 ## What this repository is
 
 - The one owner of general animation, layer 2: values, curves, channels, representations, orchestration, playback and recipes. Nobody else implements them; a gap found elsewhere is filled here.
-- It depends on mlibs and, for drawing (`render-vector`, `hanim.visual`, `hanim.rhi`), on mrender; never on a UI framework, the specification or a game.
+- It depends on mlibs and, for drawing (the bridge `modules/visual`, and `modules/rhi`), on mrender; never on a UI framework, the specification or a game.
 - Packages are `sunrisepeak.hanim.<name>`, modules `hanim.<name>` (D-292): the one stated exception to "the package is its primary module".
 
 ## Rules of this repository
@@ -26,7 +26,7 @@ Run through the governor (90% of the machine at most): `hanim-devtools govern --
 | The repositories below, beside it (after a clone, and when its manifests take new commits) | `mcpp run hanim-devtools -p tools/devtools -- lower` |
 | Lint (last line `lint: 0 problem(s)`) | `mcpp run hanim-devtools -p tools/devtools -- lint`; `lint --self-test` |
 | The engine's tests | `hanim-devtools govern -- mcpp test -p sunrisepeak.hanim` |
-| Core on the Web | `mcpp test -p sunrisepeak.hanim.core --target wasm32-emscripten --profile wasm-test` |
+| Core on the Web | `mcpp test -p sunrisepeak.hanim --target wasm32-emscripten --profile wasm-test` |
 | Device kernels as CI runs them | `hanim-devtools gpu -- mcpp test -p sunrisepeak.hanim.rhi` |
 | Every member | `hanim-devtools govern -- mcpp test --workspace --profile ci` |
 | Consumers outside the tree | `hanim-devtools consumer hanim-features`, `hanim-play` |

@@ -1,6 +1,8 @@
 # hanim's tools
 
-| Package | |
+This repository's own tools (D-327): not given to users, not depended on from outside.
+
+| Directory | |
 |---|---|
-| [studio](studio) | `sunrisepeak.hanim.studio`, the command `hanim`: animation documents an agent writes, checked with every problem where it is, sampled and rendered headless; the stage as an agent's subject |
-| [devtools](devtools) | `hanim-devtools`: the repositories' common commands for this repository |
+| [devtools](devtools) | `hanim-devtools`: the repositories' common commands for this repository (lint, tests through the governor, API listings, CI plans) |
+| `consumers` | Out-of-tree consumer probes, each a fresh project that depends on hanim as a user's does (`hanim-devtools consumer`): `core`, `features`, `play`, `api-probe` |

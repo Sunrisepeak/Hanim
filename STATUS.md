@@ -7,8 +7,9 @@ This repository's open tasks and reds, at most 200 lines; a row a task (at most 
 | Task | State | Evidence and what is left |
 |---|---|---|
 | FE4 Lottie playback; a show's direction | Lottie done (ThorVG; ledger owed); the director steps 1–2 | Lottie 0.879 ms a frame, ThorVG 0.925 (2026-11-27). Director: `hanim::timeline::direct` — beats to states, camera, captions, markers; rules `direction@1`; the same text hash on GCC and Wasm. Next: the show measured by its consumers (Meng Studio's `design.show`) |
+| The layout (D-327) | done | the core at the root (`hanim.core` and `hanim.timeline` into `sunrisepeak.hanim`: `default-features = false` is the core, `timeline` a feature; `control` into `agent`); `modules/`: `visual` (the bridge to mrender, with `hanim.render.vector`), `rhi`, `skeleton`; `apps/hanim`, the `hanim` command with the subjects `document` and `timeline` (`hanim-timeline` merged in); README 49 lines (2026-12-20) |
 | A cold start's finding | owed | an agent's `fade_in` beside `move_to` on one object is refused with no way out: the refusal names no alternative (found by the cold-start evaluation, 2026-11-27) |
-| Closure item 9, independent use | owed | the probes (`tests/consumers/`) build from paths; from published packages once the channel publishes them (closure page, 2026-11-18) |
+| Closure item 9, independent use | owed | the probes (`tools/consumers/`) build from paths; from published packages once the channel publishes them (closure page, 2026-11-18) |
 | Turns between two drawings | open (foundation) | a matched morph interpolates along lines; an arc path between two drawings is owed (also omui's tree chevron) |
 | Skeletons' later stages | open (part) | blend spaces, inertialised transitions, IK and motion matching: interfaces reserved in `hanim.skeleton` |
 | The repository's place | to do at the switch | hanim is in `Sunrisepeak/hanim`, outside the organisation: its merges and train upgrades are a manual step; the 2024 tree is kept as the tag `legacy-2024` and replaced by a pull request |

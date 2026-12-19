@@ -1,0 +1,71 @@
+# The `hanim` command (apps/, D-327: a program for users, its library the command's subjects): animation as a
+# document an Agent or a person writes (`<name>.animation.xdef.json`; module hanim.studio, subject `document`),
+# checked, sampled and rendered without a GUI, and the timeline every editor shares checked, read at a moment, edited
+# and an edit taken back (module hanim.timeline.tool, subject `timeline`). Its own package: the command's
+# dependencies (JSON, image encoding, the CPU raster) stay out of hanim's.
+[package]
+namespace   = "sunrisepeak.hanim"
+name        = "studio"
+version     = "0.1.0"
+description = "The hanim command: animation documents and timelines checked, read, edited and rendered headless"
+license     = "Apache-2.0"
+platforms   = ["linux", "macos", "windows"]
+repo        = "https://github.com/Sunrisepeak/hanim"
+
+[package.metadata.openmui]
+primary-module = "hanim.studio"  # the package is sunrisepeak.hanim.studio; its module keeps the name (D-292)
+maturity = "preview"  # release plan §2.1: stable, preview or experimental (lint maturity)
+separate = "product: the hanim command"
+reexports = ["meng.agent", "meng.agent.control", "mrender.raster"]  # what its interface re-exports (lint module-closure)
+kind = "tool"
+agent = "tool"
+
+[targets.hanim-studio]
+kind = "lib"
+
+[targets.hanim]
+kind = "bin"
+main = "src/main.cpp"
+
+[build]
+sources  = ["src/*.cppm", "src/*.cpp", "src/catalog/*.cppm", "src/timeline/*.cppm", "src/timeline/*.cpp", "src/timeline/catalog/*.cppm"]
+cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
+
+[dependencies]
+# `agent`: the stage as an agent's subject — this package's tests hold it to the agent contract (stage_test);
+# `timeline`: the subject `timeline` edits hanim.timeline's files.
+sunrisepeak.hanim = { path = "../../.", features = ["agent", "timeline"] }
+"sunrisepeak.hanim.visual" = { path = "../../modules/visual" }  # hanim.render.vector, the bridge to mrender (modules/visual)
+# The hanim command writes frames as SVG (mrender.vector.svg).
+mrender.vector = { git = "https://github.com/meng-engine/mrender", rev = "267e2ff1e84530a9ba7a81d193f6d7c4bee8a612" }
+mrender.raster = { git = "https://github.com/meng-engine/mrender", rev = "267e2ff1e84530a9ba7a81d193f6d7c4bee8a612" }
+"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "1b09f44ad8fd2eef8afdce82ed58c25f33e35519" }
+# The command is the subject `document` behind the tool kernel's entries (meng.agent:host, T0).
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "1b09f44ad8fd2eef8afdce82ed58c25f33e35519" }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+openlifa.openas = "0.2.1"
+mcpplibs.os    = "0.4.14"
+nlohmann.json  = "3.12.0"
+
+[dev-dependencies]
+# Tests are mtest's (D-147).
+mcpplibs.mtest = "0.11.6"
+# stage_test: the agent contract's suite on hanim's stage.
+meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "1b09f44ad8fd2eef8afdce82ed58c25f33e35519" }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+mlibs.rhi = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+mrender.rhi.sdl = { git = "https://github.com/meng-engine/mrender", rev = "267e2ff1e84530a9ba7a81d193f6d7c4bee8a612" }
+# rhi_sdl_test: hanim.rhi's suite on SDL_GPU. The owner runs its suite against a backend (D-161);
+# here, because hanim.rhi runs on the Web too and this backend does not.
+sunrisepeak.hanim.rhi = { path = "../../modules/rhi" }
+mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+mcpplibs.os = "0.4.14"
+
+
+# The declared data kinds this package owns (mlibs.xdef registry, D-209): each kind and its major
+# version, and the define module a data module imports each from (none: only tools write it).
+[package.metadata.openmui.xdef]
+kinds = { animation = 1, variants = 1, history = 1 }

@@ -1,3 +1,69 @@
+== hanim.render.vector
+export import hanim.library;
+export import hanim.effect;
+export import hanim.program;
+export import mrender.vector;
+export import mlibs.geom;
+namespace hanim::vector_render {
+  enum class VectorError : std::uint8_t { unprepared, foreign_frame, invalid_geometry, invalid_progress, buffer_too_small, recording_alias, capacity, unknown_effect, unsupported_effect, unknown_parameter, invalid_parameter, stale_effect, unknown_part, duplicate_material, invalid_material, recording_failed };
+  [[nodiscard]] constexpr mlibs::error::Description describe(VectorError e) noexcept;
+  struct VectorWhere {
+    std::size_t entry = 0, detail = 0;
+    std::size_t track = invalid_program_index, segment = invalid_program_index, scope = invalid_program_index;
+  };
+  [[nodiscard]] std::string describe_where(const VectorWhere& where);
+  using VectorFailure = mlibs::error::Error<VectorError, VectorWhere>;
+  struct BoundImageEffect {
+    mrender::EffectRef ref;
+    std::uint64_t generation = 0;
+    std::size_t offset = 0, count = 0;
+  };
+  class PreparedImageEffects {
+    PreparedImageEffects() noexcept = default;
+    [[nodiscard]] static std::expected<PreparedImageEffects, VectorFailure> bind(const PreparedEffects&);
+    [[nodiscard]] std::span<const BoundImageEffect> bindings() const & noexcept;
+    std::span<const BoundImageEffect> bindings() const && = delete;
+    [[nodiscard]] std::size_t parameter_count() const noexcept;
+    [[nodiscard]] std::expected<void, VectorFailure> resolve( std::span<const float> sampled, std::span<float> output) const noexcept;
+  };
+  struct MaterialBinding {
+    std::string part;
+    mrender::Paint from, to;
+  };
+  struct VectorRequirements {
+    std::size_t world_transforms = 0, backend_parameters = 0, effect_layers = 0;
+  };
+  struct VectorScratch {
+    mrender::DisplayList* recording = nullptr;
+    std::span<mlibs::geom::Affine> world;
+    std::span<float> backend_parameters;
+    std::span<mlibs::geom::Rect> effect_layers;
+  };
+  class PreparedVector {
+    PreparedVector() noexcept = default;
+    [[nodiscard]] static std::expected<PreparedVector, VectorFailure> bind( const PreparedObjectAnimation& geometry, const PreparedEffects& effects = {…}, std::span<const MaterialBinding> materials = {…});
+    [[nodiscard]] VectorRequirements requirements() const noexcept;
+    [[nodiscard]] std::expected<void, VectorFailure> record( FrameView frame, std::span<const float> effect_values, mrender::DisplayList& destination, VectorScratch scratch) const;
+  };
+  struct ProgramVectorLimits {
+    std::size_t max_prepared_backend_parameters = 65536, max_prepared_effect_layers = 65536;
+  };
+  struct ProgramVectorRequirements {
+    VectorRequirements buffers;
+    std::size_t tracks = 0, scopes = 0, scope_depth = 0;
+  };
+  struct ProgramVectorScratch {
+    VectorScratch buffers;
+    std::span<mlibs::geom::Rect> bounds;
+    std::span<std::size_t> scope_members, order, scope_stack;
+  };
+  class PreparedVectorProgram {
+    PreparedVectorProgram() noexcept = default;
+    [[nodiscard]] static std::expected<PreparedVectorProgram, VectorFailure> bind( const PreparedProgram&, ProgramVectorLimits limits = {…});
+    [[nodiscard]] ProgramVectorRequirements requirements() const noexcept;
+    [[nodiscard]] std::expected<void, VectorFailure> record( ProgramFrameView frame, mrender::DisplayList& destination, ProgramVectorScratch scratch) const;
+  };
+}
 == hanim.visual
 export import :matter;
 export import :morph;

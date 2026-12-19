@@ -1,12 +1,9 @@
 # modules
 
-hanim's library packages, a directory each; packages are `sunrisepeak.hanim.<name>`, modules `hanim.<name>` (D-292). The command `hanim` is [tools/studio](../tools/studio). In depth: [docs/engine.md](../docs/engine.md).
+hanim's packages beside its core, a directory each, each with the reason it is a package of its own (D-327). Packages are `sunrisepeak.hanim.<name>`, modules `hanim.<name>` (D-292). The core is the repository's root package ([src](../src)); the command is [apps/hanim](../apps/hanim).
 
-| Directory | Package |
-|---|---|
-| [hanim](hanim) | `sunrisepeak.hanim` (`import hanim;`): objects, channels, recipes, effects, programs, the Engine |
-| [core](core) | `sunrisepeak.hanim.core`: deterministic time, values, curves, springs, paths, contour morphs |
-| [timeline](timeline) | `sunrisepeak.hanim.timeline` and its tool `timeline/tool`: the timeline every editor shares |
-| [visual](visual) | `sunrisepeak.hanim.visual`: morphs between two drawings |
-| [rhi](rhi) | `sunrisepeak.hanim.rhi`: shape morphs sampled on a device |
-| [skeleton](skeleton) | `sunrisepeak.hanim.skeleton` and its suite `skeleton/cts` |
+| Directory | Package | Why a package |
+|---|---|---|
+| [visual](visual) | `sunrisepeak.hanim.visual`: morphs between two drawings (`hanim.visual`) and a program's frames recorded (`hanim.render.vector`) | the bridge to mrender: every tie of hanim to the renderer is here, the core knows none |
+| [rhi](rhi) | `sunrisepeak.hanim.rhi`: shape morphs sampled in batches on a device | `mlibs.rhi` and a shader build stage (Slang) |
+| [skeleton](skeleton) | `sunrisepeak.hanim.skeleton` and its suite `skeleton/cts`: skeletal animation as channels | ACL and glTF, third-party libraries |

@@ -1,0 +1,1722 @@
+== hanim
+export import :selected;
+== hanim.agent
+export import hanim.engine;
+export import hanim.control;
+namespace hanim::agent {
+  class Stage : public meng::agent::Subject {
+    explicit Stage(Engine& engine) : engine_(engine);
+    void offer(std::string name, Program program);
+    [[nodiscard]] std::string_view name() const noexcept override;
+    [[nodiscard]] std::string_view interface_name() const noexcept override;
+    [[nodiscard]] meng::agent::Capabilities capabilities() const noexcept override;
+    [[nodiscard]] std::span<const meng::agent::control::CatalogEntry> operations() const noexcept override;
+    [[nodiscard]] std::string_view listing() const noexcept override;
+    [[nodiscard]] meng::agent::control::Guide guide() const noexcept override;
+    [[nodiscard]] std::uint64_t state_hash() const override;
+    void operate(std::string_view operation, const meng::agent::Request& request, meng::agent::Answer& answer) override;
+  };
+}
+== hanim.control
+export import hanim.engine;
+export import meng.agent.control;
+export import :catalog;
+namespace hanim::control {
+  [[nodiscard]] std::span<const meng::agent::control::CatalogEntry> operations() noexcept;
+  enum class Error : std::uint8_t { admission, engine };
+  struct Failure {
+    Error code = Error::admission;
+    openas::Decision decision = openas::Decision::refuse;
+    std::optional<EngineFailure> engine;
+  };
+  template<class T> struct Receipt {
+    bool executed = false;
+    std::optional<T> value;
+  };
+  template<> struct Receipt<void> {
+    bool executed = false;
+  };
+  template<class T> using Reply = std::expected<Receipt<T>,Failure>;
+  class Controller {
+    Controller(Engine& engine,std::shared_ptr<const meng::agent::control::Access> access, meng::agent::control::InvocationContext& context) : engine_(engine),access_(std::move(access)),context_(context);
+    Controller(const Controller&) = delete;
+    Controller& operator=(const Controller&) = delete;
+    [[nodiscard]] Reply<PreparedProgram> prepare(const meng::agent::control::Invocation&,const Program&,ProgramLimits = {…});
+    [[nodiscard]] Reply<PlaybackRef> play(const meng::agent::control::Invocation&,const Program&,ProgramLimits = {…});
+    [[nodiscard]] Reply<PlaybackRef> play(const meng::agent::control::Invocation&,PreparedProgram);
+    [[nodiscard]] Reply<std::vector<PlaybackInfo>> list(const meng::agent::control::Invocation&);
+    [[nodiscard]] Reply<PlaybackInfo> inspect(const meng::agent::control::Invocation&,PlaybackRef);
+    [[nodiscard]] Reply<PreparedProgram> plan(const meng::agent::control::Invocation&,PlaybackRef);
+    [[nodiscard]] Reply<void> seek(const meng::agent::control::Invocation&,PlaybackRef,seconds);
+    [[nodiscard]] Reply<void> seek_progress(const meng::agent::control::Invocation&,PlaybackRef,double);
+    [[nodiscard]] Reply<void> pause(const meng::agent::control::Invocation&,PlaybackRef);
+    [[nodiscard]] Reply<void> resume(const meng::agent::control::Invocation&,PlaybackRef);
+    [[nodiscard]] Reply<void> reverse(const meng::agent::control::Invocation&,PlaybackRef);
+    [[nodiscard]] Reply<void> rate(const meng::agent::control::Invocation&,PlaybackRef,double);
+    [[nodiscard]] Reply<void> cancel(const meng::agent::control::Invocation&,PlaybackRef,CancelMode = CancelMode::hold);
+    [[nodiscard]] Reply<void> release(const meng::agent::control::Invocation&,PlaybackRef);
+  };
+}
+== hanim.control:catalog
+namespace hanim::control {
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_prepare{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_play{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_inspect{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_plan{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_animation_seek{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_animation_seek_progress{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_pause{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_resume{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_reverse{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_animation_rate{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_animation_cancel{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_release{…};
+  inline constexpr std::array<std::string_view, 1> examples_animation_prepare{…};
+  inline constexpr std::array<std::string_view, 1> examples_animation_play{…};
+  inline constexpr std::array<std::string_view, 1> examples_animation_list{…};
+  inline constexpr std::array<std::string_view, 1> examples_animation_inspect{…};
+  inline constexpr std::array<std::string_view, 1> examples_animation_plan{…};
+  inline constexpr std::array<std::string_view, 1> examples_animation_seek{…};
+  inline constexpr std::array<std::string_view, 1> examples_animation_seek_progress{…};
+  inline constexpr std::array<std::string_view, 1> examples_animation_pause{…};
+  inline constexpr std::array<std::string_view, 1> examples_animation_resume{…};
+  inline constexpr std::array<std::string_view, 1> examples_animation_reverse{…};
+  inline constexpr std::array<std::string_view, 1> examples_animation_rate{…};
+  inline constexpr std::array<std::string_view, 1> examples_animation_cancel{…};
+  inline constexpr std::array<std::string_view, 1> examples_animation_release{…};
+  inline constexpr std::array<meng::agent::control::CatalogEntry, 13> catalog{…};
+  inline constexpr std::array<std::string_view, 1> steps_see_what_is_playing{…};
+  inline constexpr std::array<std::string_view, 2> steps_inspect_a_playback{…};
+  inline constexpr std::array<std::string_view, 3> steps_scrub_to_the_middle{…};
+  inline constexpr std::array<std::string_view, 3> steps_pause_a_playback{…};
+  inline constexpr std::array<std::string_view, 3> steps_prepare_and_play{…};
+  inline constexpr std::array<std::string_view, 7> steps_look_at_the_whole_course{…};
+  inline constexpr std::array<std::string_view, 2> steps_finish_a_playback{…};
+  inline constexpr std::array<meng::agent::control::Task, 7> guide_tasks{…};
+  inline constexpr meng::agent::control::Guide guide{…};
+}
+namespace hanim::control {
+  inline constexpr std::string_view listing{…};
+}
+== hanim.core
+export import :math;
+export import :time;
+export import :ease;
+export import :value;
+export import :motion;
+export import :path;
+export import :shape;
+export import :timeline;
+export import :set;
+export import :choreography;
+export import :presence;
+namespace hanim {
+  inline constexpr int version_major = 0;
+  inline constexpr int version_minor = 1;
+  inline constexpr int version_patch = 0;
+}
+== hanim.core:choreography
+namespace hanim {
+  enum class StaggerOrder : std::uint8_t { forward, reverse, center, edges, random };
+  [[nodiscard]] inline std::vector<std::size_t> stagger_slots(std::span<const std::uint64_t> keys, StaggerOrder order, std::uint64_t seed);
+  template <class Course> [[nodiscard]] double repeated(double elapsed, double cycle, std::uint32_t repeat, bool alternate, Course&& course);
+}
+== hanim.core:ease
+namespace hanim {
+  enum class EaseKind : std::uint8_t { linear, in_quad, out_quad, in_out_quad, in_cubic, out_cubic, in_out_cubic, in_quart, out_quart, in_out_quart, in_quint, out_quint, in_out_quint, in_sine, out_sine, in_out_sine, in_expo, out_expo, in_out_expo, in_circ, out_circ, in_out_circ, in_back, out_back, in_out_back, in_elastic, out_elastic, in_out_elastic, in_bounce, out_bounce, in_out_bounce, cubic_bezier, steps, spring, fall, smoothstep, };
+  enum class StepPosition : std::uint8_t { jump_start, jump_end, jump_none, jump_both };
+  struct Ease {
+    EaseKind kind = EaseKind::linear;
+    std::array<double, 4> p{…};
+    [[nodiscard]] static constexpr Ease bezier(double x1, double y1, double x2, double y2) noexcept;
+    [[nodiscard]] static constexpr Ease stepped(int count, StepPosition at = StepPosition::jump_end) noexcept;
+    [[nodiscard]] static Ease spring(double stiffness, double damping, double mass = 1.0) noexcept;
+    [[nodiscard]] double settle() const noexcept;
+    [[nodiscard]] static Ease fall(double restitution = 0.5, int bounces = 3, double contact = 0.1) noexcept;
+    [[nodiscard]] double falls() const noexcept;
+    [[nodiscard]] double contact(double t) const noexcept;
+    [[nodiscard]] double operator()(double t) const noexcept;
+    [[nodiscard]] bool valid() const noexcept;
+    [[nodiscard]] double slope(double t) const noexcept;
+    friend constexpr bool operator==(const Ease& a, const Ease& b) noexcept;
+  };
+  namespace ease {
+    inline constexpr Ease linear{…};
+    inline constexpr Ease in_quad{…};
+    inline constexpr Ease out_quad{…};
+    inline constexpr Ease in_out_quad{…};
+    inline constexpr Ease in_cubic{…};
+    inline constexpr Ease out_cubic{…};
+    inline constexpr Ease in_out_cubic{…};
+    inline constexpr Ease in_quart{…};
+    inline constexpr Ease out_quart{…};
+    inline constexpr Ease in_out_quart{…};
+    inline constexpr Ease in_quint{…};
+    inline constexpr Ease out_quint{…};
+    inline constexpr Ease in_out_quint{…};
+    inline constexpr Ease in_sine{…};
+    inline constexpr Ease out_sine{…};
+    inline constexpr Ease in_out_sine{…};
+    inline constexpr Ease in_expo{…};
+    inline constexpr Ease out_expo{…};
+    inline constexpr Ease in_out_expo{…};
+    inline constexpr Ease in_circ{…};
+    inline constexpr Ease out_circ{…};
+    inline constexpr Ease in_out_circ{…};
+    inline constexpr Ease in_back{…};
+    inline constexpr Ease out_back{…};
+    inline constexpr Ease in_out_back{…};
+    inline constexpr Ease in_elastic{…};
+    inline constexpr Ease out_elastic{…};
+    inline constexpr Ease in_out_elastic{…};
+    inline constexpr Ease in_bounce{…};
+    inline constexpr Ease out_bounce{…};
+    inline constexpr Ease in_out_bounce{…};
+    inline constexpr Ease smoothstep{…};
+    inline constexpr Ease css_ease = Ease::bezier(0.25, 0.1, 0.25, 1.0);
+    inline constexpr Ease css_ease_in = Ease::bezier(0.42, 0.0, 1.0, 1.0);
+    inline constexpr Ease css_ease_out = Ease::bezier(0.0, 0.0, 0.58, 1.0);
+    inline constexpr Ease css_ease_in_out = Ease::bezier(0.42, 0.0, 0.58, 1.0);
+    inline constexpr Ease standard = Ease::bezier(0.2, 0.0, 0.0, 1.0);
+    inline constexpr Ease emphasized = Ease::bezier(0.3, 0.0, 0.0, 1.0);
+  }
+  [[nodiscard]] std::string to_string(const Ease& e);
+  [[nodiscard]] std::optional<Ease> parse_ease(std::string_view text);
+  [[nodiscard]] double window(double time, double from, double to, const Ease& ease = Ease{…}) noexcept;
+}
+== hanim.core:math
+export import mlibs.math;
+namespace hanim {
+  namespace dm = ::mlibs::math::det;
+}
+== hanim.core:motion
+namespace hanim {
+  template <Animatable T> struct Tween {
+    T from{…};
+    T to{…};
+    seconds duration{…};
+    Ease ease = ease::out_cubic;
+    seconds delay{…};
+    [[nodiscard]] seconds total() const noexcept;
+    [[nodiscard]] T value(seconds t) const;
+    [[nodiscard]] lanes_of<T> velocity(seconds t) const;
+  };
+  template <Animatable T> struct Key {
+    seconds time{…};
+    T value{…};
+    Ease ease = ease::linear;
+    bool hold = false;
+  };
+  template <Animatable T> class Track {
+    Track& key(seconds t, T value, Ease to_next = ease::linear);
+    Track& hold(seconds t, T value);
+    [[nodiscard]] bool empty() const noexcept;
+    [[nodiscard]] std::span<const Key<T>> keys() const noexcept;
+    [[nodiscard]] seconds start() const noexcept;
+    [[nodiscard]] seconds end() const noexcept;
+    [[nodiscard]] T value(seconds t) const;
+  };
+  struct SpringParams {
+    double stiffness = 170.0;
+    double damping = 26.0;
+    double mass = 1.0;
+    [[nodiscard]] static SpringParams response(double response_seconds, double bounce = 0.0) noexcept;
+    [[nodiscard]] double natural_frequency() const noexcept;
+    [[nodiscard]] double damping_ratio() const noexcept;
+    friend constexpr bool operator==(const SpringParams& a, const SpringParams& b) noexcept;
+  };
+  namespace springs {
+    inline constexpr SpringParams standard{…};
+    inline constexpr SpringParams gentle{…};
+    inline constexpr SpringParams wobbly{…};
+    inline constexpr SpringParams stiff{…};
+    inline constexpr SpringParams slow{…};
+    inline constexpr SpringParams molasses{…};
+    inline constexpr SpringParams snappy{…};
+  }
+  [[nodiscard]] inline Ease spring_ease(const SpringParams& p) noexcept;
+  struct Rest {
+    double delta = 1e-3;
+    double speed = 1e-3;
+  };
+  class Oscillator {
+    Oscillator() = default;
+    Oscillator(double x0, double v0, double target, SpringParams p, Rest rest = {…}) noexcept;
+    [[nodiscard]] double position(double t) const noexcept;
+    [[nodiscard]] double velocity(double t) const noexcept;
+    [[nodiscard]] double settle_time() const noexcept;
+    [[nodiscard]] double target() const noexcept;
+    [[nodiscard]] double start() const noexcept;
+    [[nodiscard]] double start_velocity() const noexcept;
+  };
+  template <Animatable T> struct Spring {
+    T from{…};
+    T to{…};
+    lanes_of<T> initial_velocity{…};
+    SpringParams params{…};
+    Rest rest{…};
+    seconds start{…};
+    [[nodiscard]] T value(seconds t) const;
+    [[nodiscard]] seconds settle_time() const;
+  };
+  struct DecayParams {
+    double rate = 0.998;
+    Rest rest{…};
+  };
+  class Glide {
+    Glide() = default;
+    Glide(double x0, double v0, DecayParams p) noexcept;
+    [[nodiscard]] double position(double t) const noexcept;
+    [[nodiscard]] double velocity(double t) const noexcept;
+    [[nodiscard]] double settle_time() const noexcept;
+    [[nodiscard]] double destination() const noexcept;
+  };
+  template <Animatable T> struct Decay {
+    T from{…};
+    lanes_of<T> velocity{…};
+    DecayParams params{…};
+    seconds start{…};
+    [[nodiscard]] T value(seconds t) const;
+    [[nodiscard]] T destination() const;
+  };
+  template <Animatable T> class Motion {
+    static constexpr int N = lanes<T>::count;
+    explicit Motion(T initial = T{…}) : initial_(lanes<T>::to(initial));
+    Motion& spring_to(seconds t, const T& target, SpringParams p = springs::standard, Rest rest = {…});
+    Motion& tween_to(seconds t, const T& target, seconds duration, Ease e = ease::out_cubic);
+    Motion& decay(seconds t, const lanes_of<T>& impulse = {…}, DecayParams p = {…});
+    Motion& jump(seconds t, const T& value);
+    [[nodiscard]] T value(seconds t) const;
+    [[nodiscard]] lanes_of<T> velocity(seconds t) const;
+    [[nodiscard]] T target() const;
+    [[nodiscard]] seconds settle_time(seconds t) const;
+    [[nodiscard]] bool settled(seconds t) const;
+    void forget_before(seconds t);
+    [[nodiscard]] std::size_t segments() const noexcept;
+  };
+  template <Animatable T> [[nodiscard]] T sample(const Tween<T>& a, seconds t);
+  template <Animatable T> [[nodiscard]] T sample(const Track<T>& a, seconds t);
+  template <Animatable T> [[nodiscard]] T sample(const Spring<T>& a, seconds t);
+  template <Animatable T> [[nodiscard]] T sample(const Decay<T>& a, seconds t);
+  template <Animatable T> [[nodiscard]] T sample(const Motion<T>& a, seconds t);
+  enum class Extrapolate : std::uint8_t { clamp, extend, identity, };
+  struct InterpolateOptions {
+    Ease ease = ease::linear;
+    Extrapolate left = Extrapolate::clamp;
+    Extrapolate right = Extrapolate::clamp;
+  };
+  [[nodiscard]] double interpolate(double x, std::span<const double> input, std::span<const double> output, InterpolateOptions options = {…}) noexcept;
+  [[nodiscard]] inline double interpolate(double x, std::initializer_list<double> input, std::initializer_list<double> output, InterpolateOptions options = {…}) noexcept;
+}
+== hanim.core:path
+namespace hanim {
+  struct PathNoise {
+    enum class Field : std::uint8_t { gradient, curl };
+    Field field = Field::gradient;
+    double amplitude = 0;
+    double scale = 1;
+    double speed = 1;
+    std::uint64_t seed = 0;
+    friend constexpr bool operator==(const PathNoise&, const PathNoise&) noexcept = default;
+  };
+  struct PointPath {
+    Vec2 control1{…}, control2{…};
+    PathNoise noise{…};
+    friend constexpr bool operator==(const PointPath& a, const PointPath& b) noexcept;
+    [[nodiscard]] bool valid() const noexcept;
+    [[nodiscard]] constexpr bool linear() const noexcept;
+    [[nodiscard]] static constexpr PointPath jitter(double amplitude, double scale, std::uint64_t seed = 0, double speed = 1) noexcept;
+    [[nodiscard]] static constexpr PointPath swirl(double amplitude, double scale, std::uint64_t seed = 0, double speed = 1) noexcept;
+    [[nodiscard]] static constexpr PointPath bend(double amount) noexcept;
+    [[nodiscard]] constexpr PointPath added(PointPath other) const noexcept;
+    [[nodiscard]] Vec2 interpolate(Vec2 from, Vec2 to, double progress) const noexcept;
+  };
+  class MotionPath {
+    MotionPath& move_to(Vec2 p);
+    MotionPath& line_to(Vec2 p);
+    MotionPath& quad_to(Vec2 control, Vec2 p);
+    MotionPath& cubic_to(Vec2 c1, Vec2 c2, Vec2 p);
+    MotionPath& close();
+    [[nodiscard]] double length() const noexcept;
+    [[nodiscard]] bool empty() const noexcept;
+    [[nodiscard]] std::size_t segment_count() const noexcept;
+    [[nodiscard]] bool valid() const noexcept;
+    [[nodiscard]] bool continuous() const noexcept;
+    static constexpr int arc_samples_per_segment = 32;
+    struct Pose {
+      Vec2 position;
+      double angle = 0;
+    };
+    [[nodiscard]] Pose at(double u) const noexcept;
+    [[nodiscard]] Vec2 point(double u) const noexcept;
+  };
+}
+== hanim.core:presence
+namespace hanim {
+  enum class PresenceKind : std::uint8_t { enter, exit };
+  struct PresencePose {
+    Vec2 offset{…};
+    Vec2 scale{…};
+    double rotation = 0;
+    friend constexpr bool operator==(const PresencePose& a, const PresencePose& b) noexcept;
+  };
+  struct Presence {
+    std::string name;
+    PresenceKind kind = PresenceKind::enter;
+    PresencePose away;
+    seconds duration{…};
+    Ease ease;
+    bool fades = true;
+    double fade_from = 0, fade_to = 1;
+    bool writes = false;
+    double drop = 0;
+    Vec2 anchor{…};
+    [[nodiscard]] PresencePose pose(double progress) const noexcept;
+    [[nodiscard]] double opacity(double progress) const noexcept;
+    friend bool operator==(const Presence& a, const Presence& b) noexcept;
+  };
+  struct PresenceOptions {
+    std::optional<double> distance;
+    std::optional<Vec2> offset;
+    std::optional<double> scale;
+    std::optional<double> radians;
+    std::optional<double> height;
+    std::optional<double> fade;
+    std::optional<seconds> duration;
+    std::optional<Ease> ease;
+  };
+  enum class PresenceError : std::uint8_t { unknown_presence, invalid_value, invalid_time, invalid_ease };
+  [[nodiscard]] mlibs::error::Description describe(PresenceError error) noexcept;
+  [[nodiscard]] std::expected<Presence, PresenceError> presence(std::string_view name, const PresenceOptions& options = {…});
+  [[nodiscard]] std::span<const std::string_view> presence_names() noexcept;
+  [[nodiscard]] std::expected<Presence, PresenceError> together(const Presence& first, const Presence& second);
+}
+== hanim.core:set
+namespace hanim {
+  struct Policy {
+    bool reduce_motion = false;
+  };
+  class Set {
+    struct ChannelTag;
+    using Channel = mlibs::memory::Handle<ChannelTag>;
+    [[nodiscard]] Channel hold(double value);
+    [[nodiscard]] Channel tween(double from, double to, seconds start, seconds duration, Ease e = ease::out_cubic);
+    [[nodiscard]] Channel spring(double from, double to, seconds start, SpringParams p = springs::standard, double velocity = 0.0, Rest rest = {…});
+    [[nodiscard]] Channel decay(double from, double velocity, seconds start, DecayParams p = {…});
+    void spring_to(Channel c, seconds now, double target, std::optional<SpringParams> p = std::nullopt);
+    void tween_to(Channel c, seconds now, double target, seconds duration, Ease e = ease::out_cubic);
+    void jump(Channel c, double value);
+    void glide(Channel c, seconds now, double velocity, DecayParams p = {…});
+    void carry(Channel c, seconds now, double position, double velocity, std::optional<SpringParams> p = std::nullopt);
+    void keep_history(seconds window) noexcept;
+    void remove(Channel c);
+    void clear();
+    [[nodiscard]] bool valid(Channel c) const noexcept;
+    [[nodiscard]] double value(Channel c, seconds t, Policy policy = {…}) const noexcept;
+    [[nodiscard]] double velocity(Channel c, seconds t) const noexcept;
+    [[nodiscard]] double target(Channel c) const noexcept;
+    [[nodiscard]] bool settled(Channel c, seconds t) const noexcept;
+    [[nodiscard]] seconds settle_time(Channel c) const noexcept;
+    [[nodiscard]] std::size_t size() const noexcept;
+    [[nodiscard]] std::size_t capacity() const noexcept;
+    friend std::size_t evaluate(const Set& set, seconds t, std::span<double> out, Policy policy);
+  };
+  std::size_t evaluate(const Set& set, seconds t, std::span<double> out, Policy policy = {…});
+}
+== hanim.core:shape
+namespace hanim {
+  enum class ShapeVerb : std::uint8_t { line, quadratic, cubic };
+  struct ShapeSegment {
+    ShapeVerb verb = ShapeVerb::line;
+    Vec2 end{…}, control1{…}, control2{…};
+    [[nodiscard]] static constexpr ShapeSegment line(Vec2 end) noexcept;
+    [[nodiscard]] static constexpr ShapeSegment quadratic(Vec2 control, Vec2 end) noexcept;
+    [[nodiscard]] static constexpr ShapeSegment cubic(Vec2 a, Vec2 b, Vec2 end) noexcept;
+  };
+  struct ShapeContour {
+    Vec2 start{…};
+    std::span<const ShapeSegment> segments{…};
+    bool closed = true;
+  };
+  struct ShapeCubic {
+    Vec2 start{…}, control1{…}, control2{…}, end{…};
+    [[nodiscard]] Vec2 point(double parameter) const noexcept;
+  };
+  enum class ShapeMorphError : std::uint8_t { empty_contour, open_contour, invalid_verb, nonfinite_coordinate, numerical_range, degenerate_contour, segment_budget, invalid_options, invalid_progress, output_too_small, unprepared, invalid_segment };
+  [[nodiscard]] constexpr mlibs::error::Description describe(ShapeMorphError e) noexcept;
+  struct ShapeMorphOptions {
+    std::size_t max_input_segments = 256;
+    std::size_t max_output_segments = 1024;
+    unsigned arc_samples = 64;
+    unsigned alignment_samples = 32;
+    bool align_direction = true;
+    bool align_start = true;
+    PointPath point_path;
+  };
+  struct ShapeMeasure {
+    double area = 0;
+    Vec2 centroid{…};
+  };
+  [[nodiscard]] std::expected<ShapeMeasure, ShapeMorphError> measure(ShapeContour contour, std::size_t max_segments = 4096);
+  struct ContourPin {
+    std::size_t from = 0, to = 0;
+  };
+  struct ContourRules {
+    double distance = 1, size = 0.5;
+    std::span<const ContourPin> pins;
+  };
+  struct ContourPair {
+    static constexpr std::size_t none = std::numeric_limits<std::size_t>::max();
+    std::size_t from = none, to = none;
+    Vec2 point{…};
+  };
+  enum class ContourPairError : std::uint8_t { open_contour, measure, invalid_pin };
+  struct ContourPairFailure {
+    ContourPairError code = ContourPairError::open_contour;
+    bool from_end = true;
+    std::size_t contour = 0;
+    ShapeMorphError cause = ShapeMorphError::invalid_options;
+  };
+  [[nodiscard]] std::expected<std::vector<ContourPair>, ContourPairFailure> pair_contours(std::span<const ShapeContour> from, std::span<const ShapeContour> to, const ContourRules& rules = {…});
+  class PreparedShapeMorph {
+    [[nodiscard]] static std::expected<PreparedShapeMorph, ShapeMorphError> prepare(ShapeContour from, ShapeContour to, ShapeMorphOptions options = {…});
+    [[nodiscard]] static std::expected<PreparedShapeMorph, ShapeMorphError> grow(Vec2 point, ShapeContour to, ShapeMorphOptions options = {…}, bool reverse = false);
+    [[nodiscard]] static std::expected<PreparedShapeMorph, ShapeMorphError> shrink(ShapeContour from, Vec2 point, ShapeMorphOptions options = {…});
+    [[nodiscard]] std::size_t segment_count() const noexcept;
+    [[nodiscard]] bool closed() const noexcept;
+    [[nodiscard]] bool target_reversed() const noexcept;
+    [[nodiscard]] double target_start_fraction() const noexcept;
+    [[nodiscard]] PointPath point_path() const noexcept;
+    [[nodiscard]] std::span<const ShapeCubic> from_cubics() const noexcept;
+    [[nodiscard]] std::span<const ShapeCubic> to_cubics() const noexcept;
+    [[nodiscard]] std::expected<std::size_t, ShapeMorphError> sample(double progress, std::span<ShapeCubic> output) const noexcept;
+    [[nodiscard]] std::expected<ShapeCubic, ShapeMorphError> sample_segment(double progress, std::size_t segment) const noexcept;
+  };
+}
+== hanim.core:time
+export import mlibs.time;
+namespace hanim {
+  using seconds = mlibs::time::seconds;
+  enum class ClockKind : std::uint8_t { interactive, virtual_time, render };
+  class Clock {
+    [[nodiscard]] static Clock interactive();
+    [[nodiscard]] static Clock virtual_time(seconds start = seconds{…});
+    [[nodiscard]] static Clock render(mlibs::time::Rate rate);
+    [[nodiscard]] ClockKind kind() const noexcept;
+    [[nodiscard]] seconds now() const noexcept;
+    void begin_frame(std::chrono::steady_clock::time_point wall) noexcept;
+    void begin_frame() noexcept;
+    void set_rate(double rate) noexcept;
+    [[nodiscard]] double rate() const noexcept;
+    void pause() noexcept;
+    void resume() noexcept;
+    [[nodiscard]] bool paused() const noexcept;
+    void advance(seconds dt) noexcept;
+    void set(seconds t) noexcept;
+    void seek(std::int64_t frame) noexcept;
+    [[nodiscard]] std::int64_t frame() const noexcept;
+    [[nodiscard]] mlibs::time::Rate frame_rate() const noexcept;
+    [[nodiscard]] seconds subframe(int i, int n, double shutter = 0.5) const noexcept;
+  };
+}
+== hanim.core:timeline
+namespace hanim {
+  namespace detail {
+    template <class T> inline constexpr char type_tag = 0;
+  }
+  struct Value {
+    static constexpr std::size_t capacity = 64;
+    const void* type = nullptr;
+    alignas(8) std::array<std::byte, capacity> bytes;
+    template <Animatable T> requires std::is_trivially_copyable_v<T> [[nodiscard]] static Value of(const T& v);
+    template <Animatable T> [[nodiscard]] bool is() const noexcept;
+    template <Animatable T> requires std::is_trivially_copyable_v<T> [[nodiscard]] std::optional<T> as() const;
+  };
+  class Clip {
+    template <Animatable T> Clip(Tween<T> a) : length_(a.total()), fn_([a](seconds t) {…});
+    template <Animatable T> Clip(Track<T> a) : length_(a.end()), fn_([a = std::move(a)](seconds t) {…});
+    template <Animatable T> Clip(Spring<T> a) : length_(a.settle_time()), fn_([a](seconds t) {…});
+    template <Animatable T> Clip(Decay<T> a) : length_(seconds{…}), fn_([a](seconds t) {…});
+    template <class F> requires std::invocable<const F&, seconds> && Animatable<std::invoke_result_t<const F&, seconds>> static Clip function(seconds length, F f);
+    [[nodiscard]] seconds length() const noexcept;
+    [[nodiscard]] Value sample(seconds local) const;
+  };
+  enum class Fill : std::uint8_t { none, forwards, backwards, both };
+  struct TimeMap {
+    double rate = 1.0;
+    seconds trim{…};
+    std::optional<seconds> length;
+    double repeat = 1.0;
+    bool alternate = false;
+    bool reverse = false;
+    Fill fill = Fill::forwards;
+  };
+  [[nodiscard]] std::optional<seconds> map_time(const TimeMap& map, seconds start, seconds natural, seconds t) noexcept;
+  struct MappedTime {
+    seconds position{…};
+    double iteration = 0;
+    bool backwards = false;
+    bool before_start = false;
+    bool ended = false;
+  };
+  [[nodiscard]] std::optional<MappedTime> sample_time(const TimeMap& map, seconds start, seconds natural, seconds t) noexcept;
+  [[nodiscard]] seconds mapped_length(const TimeMap& map, seconds natural) noexcept;
+  struct Marker {
+    seconds time{…};
+    std::string name;
+  };
+  class Timeline {
+    Timeline() = default;
+    Timeline& at(seconds start, std::string target, Clip clip, TimeMap map = {…});
+    Timeline& then(std::string target, Clip clip, seconds gap = seconds{…}, TimeMap map = {…});
+    Timeline& with(std::string target, Clip clip, seconds offset = seconds{…}, TimeMap map = {…});
+    Timeline& stagger(seconds start, seconds step, std::span<const std::string> targets, const Clip& clip, TimeMap map = {…});
+    Timeline& nest(seconds start, Timeline child, std::string prefix = {…}, TimeMap map = {…});
+    Timeline& marker(seconds t, std::string name);
+    [[nodiscard]] seconds duration() const noexcept;
+    [[nodiscard]] std::span<const Marker> markers() const noexcept;
+    [[nodiscard]] std::optional<seconds> marker_time(std::string_view name) const noexcept;
+    [[nodiscard]] std::vector<Marker> all_markers() const;
+    template <class Sink> requires std::invocable<Sink&, std::string_view, const Value&> void sample(seconds t, Sink&& sink) const;
+    [[nodiscard]] std::vector<std::pair<std::string, Value>> sample(seconds t) const;
+  };
+}
+== hanim.core:value
+namespace hanim {
+  template <class T> struct lanes;
+  template <class T> concept Animatable = requires(const T& v, const std::array<double, lanes<T>::count>& a) {…};
+  template <Animatable T> using lanes_of = std::array<double, lanes<T>::count>;
+  template <Animatable T> [[nodiscard]] T lerp(const T& a, const T& b, double t);
+  template <> struct lanes<double> {
+    static constexpr int count = 1;
+    static constexpr std::array<double, 1> to(const double& v) noexcept;
+    static constexpr double from(const std::array<double, 1>& a) noexcept;
+  };
+  template <> struct lanes<float> {
+    static constexpr int count = 1;
+    static constexpr std::array<double, 1> to(const float& v) noexcept;
+    static constexpr float from(const std::array<double, 1>& a) noexcept;
+  };
+  template <std::integral I> requires(!std::same_as<I, bool>) struct lanes<I>;
+  template <std::size_t N> struct lanes<std::array<double, N>> {
+    static constexpr int count = static_cast<int>(N);
+    static constexpr std::array<double, N> to(const std::array<double, N>& v) noexcept;
+    static constexpr std::array<double, N> from(const std::array<double, N>& a) noexcept;
+  };
+  struct Vec2 {
+    double x = 0, y = 0;
+    friend constexpr bool operator==(const Vec2& a, const Vec2& b) noexcept;
+  };
+  struct Vec3 {
+    double x = 0, y = 0, z = 0;
+    friend constexpr bool operator==(const Vec3& a, const Vec3& b) noexcept;
+  };
+  struct Vec4 {
+    double x = 0, y = 0, z = 0, w = 0;
+    friend constexpr bool operator==(const Vec4& a, const Vec4& b) noexcept;
+  };
+  template <> struct lanes<Vec2> {
+    static constexpr int count = 2;
+    static constexpr std::array<double, 2> to(const Vec2& v) noexcept;
+    static constexpr Vec2 from(const std::array<double, 2>& a) noexcept;
+  };
+  template <> struct lanes<Vec3> {
+    static constexpr int count = 3;
+    static constexpr std::array<double, 3> to(const Vec3& v) noexcept;
+    static constexpr Vec3 from(const std::array<double, 3>& a) noexcept;
+  };
+  template <> struct lanes<Vec4> {
+    static constexpr int count = 4;
+    static constexpr std::array<double, 4> to(const Vec4& v) noexcept;
+    static constexpr Vec4 from(const std::array<double, 4>& a) noexcept;
+  };
+  struct Rgba {
+    float r = 0, g = 0, b = 0, a = 1;
+    friend constexpr bool operator==(const Rgba& a, const Rgba& b) noexcept;
+    [[nodiscard]] static std::optional<Rgba> parse_hex(std::string_view hex) noexcept;
+    [[nodiscard]] static constexpr Rgba bytes(int r, int g, int b, int a = 255) noexcept;
+  };
+  struct OkLab {
+    double l = 0, a = 0, b = 0;
+  };
+  [[nodiscard]] double srgb_to_linear(double c) noexcept;
+  [[nodiscard]] double linear_to_srgb(double c) noexcept;
+  [[nodiscard]] OkLab to_oklab(const Rgba& c) noexcept;
+  [[nodiscard]] Rgba from_oklab(const OkLab& lab, float alpha) noexcept;
+  struct LinearRgb {
+    double r = 0, g = 0, b = 0;
+  };
+  [[nodiscard]] OkLab linear_to_oklab(const LinearRgb& c) noexcept;
+  [[nodiscard]] LinearRgb oklab_to_linear(const OkLab& lab) noexcept;
+  template <> struct lanes<Rgba> {
+    static constexpr int count = 4;
+    static std::array<double, 4> to(const Rgba& c) noexcept;
+    static Rgba from(const std::array<double, 4>& v) noexcept;
+  };
+  struct Transform2D {
+    double tx = 0, ty = 0;
+    double sx = 1, sy = 1;
+    double rotate = 0;
+    double skew_x = 0;
+    friend constexpr bool operator==(const Transform2D& a, const Transform2D& b) noexcept;
+    [[nodiscard]] std::array<double, 6> matrix() const noexcept;
+  };
+  template <> struct lanes<Transform2D> {
+    static constexpr int count = 6;
+    static constexpr std::array<double, 6> to(const Transform2D& t) noexcept;
+    static constexpr Transform2D from(const std::array<double, 6>& a) noexcept;
+  };
+}
+== hanim.effect
+export import hanim.core;
+namespace hanim {
+  inline constexpr std::uint32_t effect_contract_version = 1;
+  struct EffectParameter {
+    std::string name;
+    float from = 0, to = 0;
+  };
+  struct EffectSpec {
+    std::string id;
+    std::vector<EffectParameter> parameters;
+  };
+  using Effects = std::vector<EffectSpec>;
+  struct EffectLimits {
+    std::size_t max_effects = 64, max_parameters = 1024;
+  };
+  enum class EffectError : std::uint8_t { invalid_limits, invalid_id, duplicate_parameter, nonfinite_value, capacity, nonfinite_progress, buffer_too_small };
+  [[nodiscard]] constexpr mlibs::error::Description describe(EffectError e) noexcept;
+  struct EffectEntry {
+    std::string id;
+    std::size_t offset = 0, count = 0;
+  };
+  class PreparedEffects {
+    PreparedEffects() noexcept = default;
+    [[nodiscard]] static std::expected<PreparedEffects, EffectError> prepare(std::span<const EffectSpec> input, EffectLimits limits = {…});
+    [[nodiscard]] std::size_t parameter_count() const noexcept;
+    [[nodiscard]] std::span<const EffectEntry> effects() const & noexcept;
+    std::span<const EffectEntry> effects() const && = delete;
+    [[nodiscard]] std::span<const EffectParameter> parameters() const & noexcept;
+    std::span<const EffectParameter> parameters() const && = delete;
+    [[nodiscard]] std::expected<void, EffectError> sample(double progress, std::span<float> output) const noexcept;
+  };
+  namespace fx {
+    struct VertexPath {
+      PointPath path;
+    };
+    struct TranslationPath {
+      PointPath path;
+    };
+    [[nodiscard]] constexpr VertexPath vertex_path(PointPath path) noexcept;
+    [[nodiscard]] constexpr TranslationPath translation_path(PointPath path) noexcept;
+    [[nodiscard]] EffectSpec blur(float from, float to);
+    [[nodiscard]] EffectSpec opacity(float from, float to);
+    struct Tone {
+      float r = 0.79f, g = 0.76f, b = 0.71f, amount = 1;
+    };
+    [[nodiscard]] EffectSpec tone(Tone from, Tone to);
+    enum class PixelUnit : std::uint8_t { logical, device };
+    struct Pixelate {
+      float size = 6, amount = 1;
+    };
+    struct PixelGrid {
+      PixelUnit unit = PixelUnit::logical;
+      float origin_x = 0, origin_y = 0;
+    };
+    [[nodiscard]] EffectSpec pixelate(Pixelate from, Pixelate to, PixelGrid grid = {…});
+    [[nodiscard]] Effects chain(std::initializer_list<EffectSpec> effects);
+  }
+}
+== hanim.engine
+export import hanim.program;
+export import mlibs.dynamics;
+namespace hanim {
+  struct PlaybackTag;
+  using PlaybackRef = mlibs::memory::OwnedHandle<PlaybackTag>;
+  enum class PlaybackState : std::uint8_t { playing, paused, finished, cancelled };
+  enum class CancelMode : std::uint8_t { hold, restore };
+  enum class EngineError : std::uint8_t { uninitialized, invalid_limits, invalid_handle, foreign_engine, stale_handle, invalid_time, invalid_ease, invalid_argument, capacity, binding_conflict, cancelled, version_exhausted, object, animation, effect, reentrant_mutation, program, ambiguous_frame, unsupported_operation, constraint_cycle };
+  [[nodiscard]] constexpr mlibs::error::Description describe(EngineError e) noexcept;
+  using EngineFailure = mlibs::error::Error<EngineError>;
+  using PlayOptions = SegmentOptions;
+  struct EngineLimits {
+    ObjectLimits objects;
+    std::size_t max_playbacks = 1024;
+    EffectLimits effects;
+    std::size_t max_total_parts = 65536;
+    std::size_t max_total_cubics = 1048576;
+    std::size_t max_total_effect_parameters = 65536;
+    std::size_t max_total_route_segments = 65536;
+  };
+  struct PlaybackInfo {
+    PlaybackRef ref;
+    ObjectRef object, target;
+    std::uint64_t target_revision = 0, plan_revision = 0;
+    PlaybackState state = PlaybackState::paused;
+    seconds position{…}, duration{…};
+    double rate = 1, progress = 0;
+    std::optional<double> sample_progress;
+    std::size_t track_count = 0, segment_count = 0, scope_count = 0;
+  };
+  struct EngineFrame {
+    PlaybackInfo info;
+    FrameView geometry;
+    const PreparedObjectAnimation* animation = nullptr;
+    const PreparedEffects* effects = nullptr;
+    std::span<const float> effect_values;
+    std::size_t track_index = 0, segment_index = 0;
+  };
+  struct EngineProgramFrame {
+    PlaybackInfo info;
+    ProgramFrameView scene;
+  };
+  using DriveKey = std::uint64_t;
+  struct DriveTag;
+  using DriveRef = mlibs::memory::Handle<DriveTag>;
+  template <Animatable T> class Drive;
+  struct PartAddress {
+    ObjectRef object;
+    std::string part;
+  };
+  enum class ConstraintKind : std::uint8_t { follow, aim, relate };
+  struct Constraint {
+    ConstraintKind kind = ConstraintKind::follow;
+    PartAddress target, source;
+    Vec2 offset{…};
+    double angle = 0;
+    double scale = 1;
+    std::string target_channel = "position", source_channel = "position";
+  };
+  struct ConstraintTag;
+  using ConstraintRef = mlibs::memory::Handle<ConstraintTag>;
+  struct BodyOptions {
+    mlibs::dynamics::BodyParams params;
+    std::vector<mlibs::dynamics::Plane> colliders;
+    std::size_t points = 48;
+    std::vector<std::string> carries;
+  };
+  struct BodyTag;
+  using BodyRef = mlibs::memory::Handle<BodyTag>;
+  struct BodyTime {
+    std::int64_t step = 0, earliest = 0, latest = 0;
+    double step_seconds = 0;
+  };
+  class Engine {
+    Engine() noexcept;
+    ~Engine();
+    Engine(Engine&&) noexcept;
+    Engine& operator=(Engine&&) noexcept;
+    Engine(const Engine&) = delete;
+    Engine& operator=(const Engine&) = delete;
+    [[nodiscard]] static std::expected<Engine, EngineFailure> make(EngineLimits limits = {…});
+    [[nodiscard]] std::uint64_t owner() const noexcept;
+    [[nodiscard]] std::size_t size() const noexcept;
+    [[nodiscard]] std::expected<ObjectRef, ObjectError> create_object(const ObjectDescription&);
+    [[nodiscard]] std::expected<std::uint64_t, ObjectError> update_object(ObjectRef, const ObjectDescription&);
+    [[nodiscard]] std::expected<void, ObjectError> destroy_object(ObjectRef);
+    [[nodiscard]] std::expected<Snapshot, ObjectError> capture_object(ObjectRef) const noexcept;
+    [[nodiscard]] std::expected<PreparedProgram, EngineFailure> prepare(const Program&, ProgramLimits limits = {…});
+    [[nodiscard]] std::expected<PlaybackRef, EngineFailure> play(const Program&, ProgramLimits limits = {…});
+    [[nodiscard]] std::expected<PlaybackRef, EngineFailure> play(PreparedProgram program);
+    [[nodiscard]] std::expected<void, EngineFailure> retarget( PlaybackRef playback, Snapshot to, PlayOptions options = {…}, MorphOptions morph = {…});
+    [[nodiscard]] std::expected<void, EngineFailure> retarget( PlaybackRef playback, const PropertyTargets& values, PlayOptions options = {…}, MorphOptions morph = {…});
+    template<class Targets> requires std::same_as<std::remove_cvref_t<Targets>, PropertySet> [[nodiscard]] std::expected<void, EngineFailure> retarget( PlaybackRef playback, Targets&& values, PlayOptions options = {…}, MorphOptions morph = {…});
+    [[nodiscard]] std::expected<void, EngineFailure> pause(PlaybackRef);
+    [[nodiscard]] std::expected<void, EngineFailure> resume(PlaybackRef);
+    [[nodiscard]] std::expected<void, EngineFailure> reverse(PlaybackRef);
+    [[nodiscard]] std::expected<void, EngineFailure> rate(PlaybackRef, double rate);
+    [[nodiscard]] std::expected<void, EngineFailure> seek(PlaybackRef, seconds position);
+    [[nodiscard]] std::expected<void, EngineFailure> seek_progress(PlaybackRef, double progress);
+    [[nodiscard]] std::expected<void, EngineFailure> cancel(PlaybackRef, CancelMode = CancelMode::hold);
+    [[nodiscard]] std::expected<void, EngineFailure> release(PlaybackRef);
+    [[nodiscard]] std::expected<void, EngineFailure> advance(seconds elapsed);
+    [[nodiscard]] std::expected<PlaybackInfo, EngineFailure> inspect(PlaybackRef) const noexcept;
+    [[nodiscard]] std::expected<PreparedProgram, EngineFailure> plan(PlaybackRef) const noexcept;
+    [[nodiscard]] std::expected<EngineFrame, EngineFailure> frame(PlaybackRef) const noexcept;
+    [[nodiscard]] std::expected<EngineFrame, EngineFailure> frame(PlaybackRef, std::size_t track) const noexcept;
+    [[nodiscard]] std::expected<EngineProgramFrame, EngineFailure> program_frame(PlaybackRef) const noexcept;
+    [[nodiscard]] std::expected<std::size_t, EngineFailure> list(std::span<PlaybackInfo> output) const noexcept;
+    template <Animatable T> [[nodiscard]] std::expected<Drive<T>, EngineFailure> drive(DriveKey key, const ch::Channel<T>& channel);
+    [[nodiscard]] seconds now() const noexcept;
+    [[nodiscard]] std::size_t moving() const noexcept;
+    [[nodiscard]] std::expected<std::size_t, EngineFailure> evaluate_driven(std::span<double> out) const noexcept;
+    [[nodiscard]] std::size_t driven_lane_capacity() const noexcept;
+    void reduce_motion(bool on) noexcept;
+    [[nodiscard]] std::expected<ConstraintRef, EngineFailure> constrain(Constraint constraint);
+    [[nodiscard]] std::expected<void, EngineFailure> unconstrain(ConstraintRef constraint);
+    [[nodiscard]] std::size_t constraint_count() const noexcept;
+    [[nodiscard]] std::expected<BodyRef, EngineFailure> simulate(PartAddress part, BodyOptions options = {…});
+    [[nodiscard]] std::expected<void, EngineFailure> pull(BodyRef body, std::optional<Vec2> hand);
+    [[nodiscard]] std::expected<void, EngineFailure> surfaces(BodyRef body, std::span<const mlibs::dynamics::Ledge> ledges);
+    [[nodiscard]] std::expected<void, EngineFailure> advance_bodies(seconds elapsed);
+    [[nodiscard]] std::expected<void, EngineFailure> advance_body(BodyRef body, seconds elapsed);
+    [[nodiscard]] std::expected<void, EngineFailure> step_body(BodyRef body, std::int64_t steps);
+    [[nodiscard]] std::expected<BodyTime, EngineFailure> body_time(BodyRef body) const noexcept;
+    [[nodiscard]] std::expected<void, EngineFailure> seek_body(BodyRef body, std::int64_t step);
+    [[nodiscard]] std::expected<void, EngineFailure> carry(BodyRef body, std::span<const std::string> parts);
+    [[nodiscard]] std::expected<void, EngineFailure> push(BodyRef body, Vec2 acceleration);
+    [[nodiscard]] std::expected<void, EngineFailure> walk(BodyRef body, double speed);
+    [[nodiscard]] std::expected<void, EngineFailure> hop(BodyRef body, Vec2 velocity);
+    [[nodiscard]] std::expected<void, EngineFailure> settle(BodyRef body, double grid = 0);
+    [[nodiscard]] std::expected<void, EngineFailure> unsimulate(BodyRef body);
+    [[nodiscard]] std::expected<const mlibs::dynamics::SoftBody*, EngineFailure> body(BodyRef body) const noexcept;
+  };
+  template <Animatable T> class Drive {
+    static constexpr std::size_t lane_count = static_cast<std::size_t>(lanes<T>::count);
+    std::expected<void, EngineFailure> spring_to(const T& target, SpringParams params = springs::standard, std::optional<seconds> at = {…});
+    std::expected<void, EngineFailure> tween_to(const T& target, seconds duration, Ease easing = ease::out_cubic, std::optional<seconds> at = {…});
+    std::expected<void, EngineFailure> glide(const T& velocity, DecayParams params = {…}, std::optional<seconds> at = {…});
+    std::expected<void, EngineFailure> jump(const T& value);
+    [[nodiscard]] std::expected<T, EngineFailure> value(std::optional<seconds> at = {…}) const noexcept;
+    [[nodiscard]] std::expected<std::array<double, lanes<T>::count>, EngineFailure> velocity(std::optional<seconds> at = {…}) const noexcept;
+    [[nodiscard]] std::expected<T, EngineFailure> target() const noexcept;
+    [[nodiscard]] std::expected<bool, EngineFailure> settled(std::optional<seconds> at = {…}) const noexcept;
+    [[nodiscard]] std::expected<seconds, EngineFailure> settle_time() const noexcept;
+    [[nodiscard]] std::expected<std::uint32_t, EngineFailure> lane(std::size_t i) const noexcept;
+    std::expected<void, EngineFailure> release();
+    std::expected<void, EngineFailure> follow(PlaybackRef playback, std::size_t track = 0, std::size_t part = 0);
+    [[nodiscard]] DriveRef ref() const noexcept;
+  };
+}
+== hanim.library
+export import hanim.object;
+namespace hanim {
+  enum class ContourPairing : std::uint8_t { align, strict };
+  struct PartContourPin {
+    std::string part;
+    std::size_t from = 0, to = 0;
+  };
+  struct MatchRules {
+    double distance = 1, size = .5;
+    std::vector<PartContourPin> pins;
+  };
+  struct MorphOptions {
+    std::size_t max_parts = 4096, max_contours = 4096, max_cubics = 65536;
+    ContourPairing contours = ContourPairing::align;
+    MatchRules match;
+    ShapeMorphOptions shape;
+    PointPath translation_path;
+    std::size_t max_route_segments = 4096;
+  };
+  namespace ch {
+    inline constexpr std::size_t max_lanes = 8;
+    struct Id {
+      std::string_view name;
+      std::uint8_t lanes = 1;
+      friend constexpr bool operator==(const Id& a, const Id& b) noexcept;
+    };
+    using Lanes = std::array<double, max_lanes>;
+    struct Value {
+      Id id;
+      Lanes lanes{…}, rest{…};
+      bool relative = false;
+    };
+    template <Animatable T> struct Channel;
+    template <Animatable T> struct Write {
+      Channel<T> channel;
+      T value;
+    };
+    template <Animatable T> struct Channel {
+      Id id;
+      T rest{…};
+      constexpr Write<T> operator=(T value) const noexcept;
+      [[nodiscard]] Value value(const T& v, bool relative = false) const;
+    };
+    template <Animatable T> requires (lanes<T>::count >= 1 && static_cast<std::size_t>(lanes<T>::count) <= max_lanes) [[nodiscard]] consteval Channel<T> define(std::string_view name, T rest = {…});
+    inline constexpr Channel<Vec2> position = define<Vec2>("position");
+    inline constexpr Channel<double> rotation = define<double>("rotation");
+    inline constexpr Channel<Vec2> scale = define<Vec2>("scale", {…});
+    inline constexpr Channel<Rgba> fill = define<Rgba>("fill");
+    inline constexpr Channel<double> trim_start = define<double>("trim.start");
+    inline constexpr Channel<double> trim_end = define<double>("trim.end", 1);
+    inline constexpr Channel<double> trim_offset = define<double>("trim.offset");
+    inline constexpr Channel<Vec2> squash = define<Vec2>("squash", {…});
+    [[nodiscard]] constexpr bool builtin(std::string_view name) noexcept;
+  }
+  namespace deform {
+    [[nodiscard]] inline PartDeformer displace(Selector select, const ch::Channel<Vec2>& offset);
+    [[nodiscard]] inline PartDeformer scale(Selector select, const ch::Channel<Vec2>& factors, Vec2 anchor);
+    [[nodiscard]] inline PartDeformer rotate(Selector select, const ch::Channel<double>& radians, Vec2 anchor);
+    [[nodiscard]] inline PartDeformer squash(Vec2 contact, Selector select = Selector::everything());
+  }
+  class TranslationRoute {
+    explicit TranslationRoute(MotionPath path) : path_(std::make_shared<const MotionPath>(std::move(path)));
+    [[nodiscard]] const MotionPath* path() const & noexcept;
+    const MotionPath* path() const && = delete;
+  };
+  enum class Blend : std::uint8_t { replace, add, multiply, mix };
+  struct PropertyTargets {
+    std::optional<Vec2> position, offset;
+    std::optional<double> rotation;
+    std::optional<Vec2> scale;
+    std::optional<Rgba> fill;
+    std::string part;
+    std::optional<double> rotation_offset;
+    std::optional<Vec2> scale_factor;
+    std::optional<TranslationRoute> route;
+    std::vector<ch::Value> values;
+    Blend blend = Blend::replace;
+    double weight = 1;
+  };
+  using PropertySet = std::vector<PropertyTargets>;
+  enum class PropertyChannel : std::uint8_t { translation, rotation, scale, fill, value };
+  [[nodiscard]] std::string_view property_channel_name(PropertyChannel) noexcept;
+  struct PropertyClip {
+    PropertySet targets;
+    seconds start{…}, duration{…};
+    Ease easing = ease::linear;
+    MorphOptions options;
+    std::optional<Snapshot> source;
+    bool anchor_source = false;
+  };
+  struct PropertyTimelineLimits {
+    std::size_t max_clips = 4096, max_channels = 65536;
+  };
+  struct PropertyChannelInfo {
+    std::size_t part = 0, clip = 0;
+    PropertyChannel channel = PropertyChannel::translation;
+    seconds start{…}, duration{…};
+    bool anchor_source = false;
+    Ease easing = ease::linear;
+    PointPath translation_path;
+    bool source_snapshot = false;
+    std::optional<TranslationRoute> route;
+    Vec2 route_origin;
+    std::size_t value_slot = std::numeric_limits<std::size_t>::max();
+    std::size_t layer = 0;
+    Blend blend = Blend::replace;
+    double weight = 1;
+  };
+  struct ValueSlot {
+    std::size_t part = 0;
+    ch::Id id;
+    std::size_t offset = 0;
+    ch::Lanes rest{…};
+  };
+  enum class MorphError : std::uint8_t { unprepared, invalid_snapshot, invalid_frame, invalid_options, part_budget, contour_budget, cubic_budget, part_set_mismatch, hierarchy_mismatch, ordering_mismatch, contour_count_mismatch, missing_fill, missing_stroke, open_contour, unsupported_topology, shape_failure, invalid_progress, output_too_small, nonfinite_transform, invalid_property, unknown_part, property_conflict, invalid_time, invalid_ease, channel_budget, unsupported_property_effect, route_budget };
+  [[nodiscard]] constexpr mlibs::error::Description describe(MorphError e) noexcept;
+  struct MorphWhere {
+    std::size_t part = std::numeric_limits<std::size_t>::max();
+    std::size_t contour = std::numeric_limits<std::size_t>::max();
+    std::size_t clip = std::numeric_limits<std::size_t>::max();
+    std::optional<PropertyChannel> channel;
+  };
+  [[nodiscard]] std::string describe_where(const MorphWhere& where);
+  using MorphFailure = mlibs::error::Error<MorphError, MorphWhere>;
+  struct MorphPartInfo {
+    std::string_view id;
+    PartRef from_ref, to_ref;
+    std::uint32_t parent = invalid_object_slot;
+    std::size_t first_contour = 0, contour_count = 0;
+    std::span<const PartDeformer> deformers;
+    std::span<const ShapeCubic> base;
+  };
+  struct MorphContourInfo {
+    std::uint32_t part = 0;
+    std::size_t ordinal = 0, first_cubic = 0, cubic_count = 0;
+    bool closed = true;
+  };
+  struct FramePart {
+    MorphPartInfo info;
+    Transform2D local;
+    std::optional<Rgba> fill;
+    std::optional<PartStroke> stroke;
+  };
+  struct FrameBuffer {
+    std::span<FramePart> parts;
+    std::span<ShapeCubic> cubics;
+    std::span<double> values = {…};
+  };
+  struct FrameView {
+    std::span<const FramePart> parts;
+    std::span<const MorphContourInfo> contours;
+    std::span<const ShapeCubic> cubics;
+    double progress = 0;
+    ObjectRef source_object;
+    std::uint64_t source_revision = 0;
+    const void* preparation = nullptr;
+    std::span<const double> values = {…};
+    std::span<const ValueSlot> value_slots = {…};
+    [[nodiscard]] std::optional<std::span<const double>> value(std::size_t part, ch::Id channel) const noexcept;
+    template <Animatable T> [[nodiscard]] std::optional<T> value(std::size_t part, const ch::Channel<T>& channel) const noexcept;
+  };
+  struct FrameRequirements {
+    std::size_t parts = 0, contours = 0, cubics = 0, values = 0;
+  };
+  class PreparedObjectAnimation {
+    PreparedObjectAnimation() noexcept = default;
+    [[nodiscard]] static std::expected<PreparedObjectAnimation, MorphFailure> prepare(Snapshot from, Snapshot to, MorphOptions options = {…});
+    [[nodiscard]] static std::expected<PreparedObjectAnimation, MorphFailure> retarget(FrameView current, Snapshot to, MorphOptions options = {…});
+    [[nodiscard]] static std::expected<PreparedObjectAnimation, MorphFailure> properties(Snapshot from, const PropertyTargets&, MorphOptions options = {…});
+    [[nodiscard]] static std::expected<PreparedObjectAnimation, MorphFailure> properties(FrameView current, const PropertyTargets&, MorphOptions options = {…});
+    [[nodiscard]] static std::expected<PreparedObjectAnimation, MorphFailure> properties(Snapshot from, std::span<const PropertyTargets>, MorphOptions options = {…});
+    [[nodiscard]] static std::expected<PreparedObjectAnimation, MorphFailure> properties(FrameView current, std::span<const PropertyTargets>, MorphOptions options = {…});
+    [[nodiscard]] static std::expected<PreparedObjectAnimation, MorphFailure> property_timeline(Snapshot from, std::span<const PropertyClip>, PropertyTimelineLimits limits = {…});
+    [[nodiscard]] static std::expected<PreparedObjectAnimation, MorphFailure> property_timeline(FrameView current, std::span<const PropertyClip>, PropertyTimelineLimits limits = {…});
+    [[nodiscard]] std::span<const PropertyChannelInfo> channels() const & noexcept;
+    std::span<const PropertyChannelInfo> channels() const && = delete;
+    [[nodiscard]] std::span<const ValueSlot> value_slots() const & noexcept;
+    std::span<const ValueSlot> value_slots() const && = delete;
+    [[nodiscard]] seconds timeline_duration() const noexcept;
+    [[nodiscard]] explicit operator bool() const noexcept;
+    [[nodiscard]] FrameRequirements requirements() const noexcept;
+    [[nodiscard]] std::size_t route_segment_count() const noexcept;
+    [[nodiscard]] std::span<const MorphPartInfo> parts() const & noexcept;
+    std::span<const MorphPartInfo> parts() const && = delete;
+    [[nodiscard]] std::span<const MorphContourInfo> contours() const & noexcept;
+    std::span<const MorphContourInfo> contours() const && = delete;
+    [[nodiscard]] const Snapshot& from() const & noexcept;
+    const Snapshot& from() const && = delete;
+    [[nodiscard]] const Snapshot& to() const & noexcept;
+    const Snapshot& to() const && = delete;
+    [[nodiscard]] ObjectRef source_object() const noexcept;
+    [[nodiscard]] std::uint64_t source_revision() const noexcept;
+    [[nodiscard]] const void* identity() const noexcept;
+    [[nodiscard]] std::expected<FrameView, MorphFailure> sample(double progress, FrameBuffer output) const noexcept;
+    [[nodiscard]] std::expected<FrameView, MorphFailure> sample_source(FrameBuffer output) const noexcept;
+  };
+}
+== hanim.object
+export import hanim.core;
+export import mlibs.geom;
+namespace hanim {
+  inline constexpr std::uint32_t object_contract_version = 1;
+  inline constexpr std::uint32_t invalid_object_slot = std::numeric_limits<std::uint32_t>::max();
+  struct ObjectTag;
+  using ObjectRef = mlibs::memory::OwnedHandle<ObjectTag>;
+  using HObject = ObjectRef;
+  struct PartRef {
+    ObjectRef object;
+    std::uint32_t slot = invalid_object_slot;
+    std::uint64_t generation = 0;
+    [[nodiscard]] constexpr explicit operator bool() const noexcept;
+    friend constexpr bool operator==(const PartRef& a, const PartRef& b) noexcept;
+  };
+  enum class ObjectError : std::uint8_t { uninitialized, invalid_limits, identity_exhausted, version_exhausted, invalid_object, foreign_owner, stale_object, different_object, invalid_part, stale_part, part_not_found, invalid_id, duplicate_id, missing_parent, multiple_roots, cycle, depth_limit, capacity, invalid_coordinate, invalid_verb, invalid_transform, invalid_color, invalid_resource, unsupported_capability, reentrant_mutation, invalid_path };
+  [[nodiscard]] constexpr mlibs::error::Description describe(ObjectError e) noexcept;
+  class Contour {
+    Contour() noexcept = default;
+    [[nodiscard]] static std::expected<Contour, ObjectError> copy(ShapeContour input, std::size_t max_segments = 4096);
+    [[nodiscard]] explicit operator bool() const noexcept;
+    [[nodiscard]] std::size_t segment_count() const noexcept;
+    [[nodiscard]] std::expected<ShapeContour, ObjectError> view() const & noexcept;
+    std::expected<ShapeContour, ObjectError> view() const && = delete;
+  };
+  struct PathImportLimits {
+    std::size_t max_contours = 4096, max_segments = 65536;
+    mlibs::geom::PathLimits source;
+  };
+  struct PathImportWhere {
+    std::size_t contour = std::numeric_limits<std::size_t>::max();
+  };
+  [[nodiscard]] std::string describe_where(const PathImportWhere& where);
+  using PathImportFailure = mlibs::error::Error<ObjectError, PathImportWhere>;
+  struct ImportedContour {
+    Contour geometry;
+    std::size_t first_command=0, end_command=0, first_point=0, point_count=0;
+    std::vector<std::size_t> segment_commands;
+  };
+  struct ImportedPath {
+    std::vector<ImportedContour> contours;
+  };
+  [[nodiscard]] std::expected<ImportedPath,PathImportFailure> import_path(mlibs::geom::PathView path,PathImportLimits limits = {…});
+  struct PartStroke {
+    Rgba color;
+    double width = 1;
+  };
+  struct Selector {
+    enum class Shape : std::uint8_t { all, near, within };
+    Shape shape = Shape::all;
+    Vec2 center{…};
+    double radius = 0;
+    Vec2 low{…}, high{…};
+    double feather = 0;
+    Ease falloff = ease::css_ease_in_out;
+    [[nodiscard]] static Selector everything() noexcept;
+    [[nodiscard]] static Selector around(Vec2 center, double radius, Ease falloff = ease::css_ease_in_out) noexcept;
+    [[nodiscard]] static Selector inside(Vec2 low, Vec2 high, double feather, Ease falloff = ease::css_ease_in_out) noexcept;
+    [[nodiscard]] double weight(Vec2 point) const noexcept;
+  };
+  enum class DeformKind : std::uint8_t { displace, scale, rotate };
+  struct PartDeformer {
+    std::string channel;
+    DeformKind kind = DeformKind::displace;
+    Selector select;
+    Vec2 anchor{…};
+  };
+  struct PartDescription {
+    std::string id;
+    std::string parent;
+    Transform2D local;
+    std::vector<Contour> contours;
+    std::optional<Rgba> fill;
+    std::optional<PartStroke> stroke;
+    std::vector<PartDeformer> deformers;
+  };
+  struct ObjectDescription {
+    std::vector<PartDescription> parts;
+  };
+  struct PathPart {
+    std::string id;
+    std::string parent;
+    Transform2D local;
+    mlibs::geom::PathView path;
+    std::optional<Rgba> fill;
+    std::optional<PartStroke> stroke;
+  };
+  [[nodiscard]] std::expected<ObjectDescription, PathImportFailure> object_from_paths(std::string root, std::span<const PathPart> parts, PathImportLimits limits = {…});
+  struct PixelInk {
+    char key = 0;
+    Rgba color;
+  };
+  struct PixelGrid {
+    std::vector<PixelInk> inks;
+    std::vector<std::string> rows;
+    double cell = 1;
+  };
+  struct PixelCell {
+    int x = 0, y = 0;
+    std::size_t ink = 0;
+  };
+  [[nodiscard]] std::expected<std::vector<PixelCell>, ObjectError> pixel_cells(const PixelGrid& grid);
+  [[nodiscard]] std::string pixel_id(int x, int y);
+  [[nodiscard]] std::string ink_id(char key);
+  enum class PixelForm : std::uint8_t { pixels, outline, smooth };
+  struct PixelOptions {
+    PixelForm form = PixelForm::outline;
+    double bleed = 0.08;
+    double smoothing = 1;
+  };
+  [[nodiscard]] std::expected<ObjectDescription, ObjectError> pixel_object(std::string root, const PixelGrid& grid, PixelOptions options = {…});
+  struct ObjectLimits {
+    std::size_t max_objects = 1024;
+    std::size_t max_parts = 4096;
+    std::size_t max_contours = 4096;
+    std::size_t max_segments = 65536;
+    std::size_t max_depth = 256;
+  };
+  struct Capability {
+    std::string_view id;
+    std::uint32_t version = 0;
+  };
+  struct CapturedPart {
+    PartRef ref;
+    std::string id;
+    std::optional<PartRef> parent;
+    std::vector<PartRef> children;
+    Transform2D local;
+    std::vector<Contour> contours;
+    std::optional<Rgba> fill;
+    std::optional<PartStroke> stroke;
+    std::vector<PartDeformer> deformers;
+  };
+  class ObjectRegistry;
+  class Snapshot {
+    Snapshot() noexcept = default;
+    [[nodiscard]] explicit operator bool() const noexcept;
+    [[nodiscard]] ObjectRef object() const noexcept;
+    [[nodiscard]] std::uint64_t revision() const noexcept;
+    [[nodiscard]] PartRef root() const noexcept;
+    [[nodiscard]] std::span<const CapturedPart> parts() const & noexcept;
+    std::span<const CapturedPart> parts() const && = delete;
+    [[nodiscard]] std::expected<PartRef, ObjectError> find(std::string_view id) const noexcept;
+    [[nodiscard]] std::expected<const CapturedPart*, ObjectError> get(PartRef part) const & noexcept;
+    std::expected<const CapturedPart*, ObjectError> get(PartRef) const && = delete;
+    [[nodiscard]] std::span<const Capability> capabilities() const & noexcept;
+    std::span<const Capability> capabilities() const && = delete;
+    [[nodiscard]] std::uint32_t capability_version(std::string_view id) const noexcept;
+    [[nodiscard]] std::expected<void, ObjectError> require_capability(std::string_view id, std::uint32_t version = 1) const noexcept;
+  };
+  class ObjectRegistry {
+    ObjectRegistry() noexcept;
+    ~ObjectRegistry();
+    ObjectRegistry(ObjectRegistry&&) noexcept;
+    ObjectRegistry& operator=(ObjectRegistry&&) noexcept;
+    ObjectRegistry(const ObjectRegistry&) = delete;
+    ObjectRegistry& operator=(const ObjectRegistry&) = delete;
+    [[nodiscard]] static std::expected<ObjectRegistry, ObjectError> make(ObjectLimits limits = {…});
+    [[nodiscard]] std::uint64_t owner() const noexcept;
+    [[nodiscard]] std::size_t size() const noexcept;
+    [[nodiscard]] bool contains(ObjectRef object) const noexcept;
+    [[nodiscard]] bool contains(PartRef part) const noexcept;
+    [[nodiscard]] std::expected<ObjectRef, ObjectError> create(const ObjectDescription& description);
+    [[nodiscard]] std::expected<std::uint64_t, ObjectError> update(ObjectRef object, const ObjectDescription& description);
+    [[nodiscard]] std::expected<void, ObjectError> destroy(ObjectRef object);
+    [[nodiscard]] std::expected<Snapshot, ObjectError> capture(ObjectRef object) const noexcept;
+    [[nodiscard]] std::expected<std::uint64_t, ObjectError> revision(ObjectRef object) const noexcept;
+    [[nodiscard]] std::expected<PartRef, ObjectError> part(ObjectRef object, std::string_view id) const noexcept;
+  };
+}
+== hanim.program
+export import hanim.library;
+export import hanim.effect;
+namespace hanim {
+  inline constexpr std::uint32_t program_contract_version = 8;
+  inline constexpr std::size_t invalid_program_index = std::numeric_limits<std::size_t>::max();
+  struct SegmentOptions {
+    seconds duration{…};
+    Ease easing = ease::linear;
+  };
+  enum class ProgramSource : std::uint8_t { previous_endpoint, snapshot };
+  enum class ProgramKind : std::uint8_t { empty, binding, sequence, parallel, stagger, composite, invalid, wait, repeat, timed, marker };
+  struct CompositeOptions {
+    Ease effect_easing = ease::linear;
+  };
+  struct CompositeSpec {
+    Effects effects;
+    CompositeOptions options;
+  };
+  struct ProgramBinding {
+    Snapshot from, to;
+    Effects effects;
+    SegmentOptions options;
+    MorphOptions morph;
+    ProgramSource source = ProgramSource::previous_endpoint;
+    std::optional<PropertyTargets> properties;
+    PropertySet additional_properties;
+  };
+  using ObjectInput = std::variant<Snapshot, ObjectRef>;
+  struct ProgramInputs {
+    ObjectInput from, to;
+  };
+  enum class ProgramError : std::uint8_t { unprepared, invalid_limits, empty_program, invalid_snapshot, invalid_source, invalid_time, invalid_ease, node_budget, depth_budget, track_budget, segment_budget, part_budget, cubic_budget, effect_parameter_budget, source_version_mismatch, binding_conflict, animation, effect, invalid_track, output_too_small, unresolved_object, object, scope_budget, channel_budget, scope_conflict, invalid_repeat, route_budget, nested_time_map };
+  [[nodiscard]] constexpr mlibs::error::Description describe(ProgramError e) noexcept;
+  struct ProgramWhere {
+    std::size_t node = invalid_program_index, track = invalid_program_index, segment = invalid_program_index;
+    std::size_t scope = invalid_program_index;
+  };
+  [[nodiscard]] std::string describe_where(const ProgramWhere& where);
+  using ProgramFailure = mlibs::error::Error<ProgramError, ProgramWhere>;
+  class Program {
+    Program() noexcept = default;
+    [[nodiscard]] explicit operator bool() const noexcept;
+    [[nodiscard]] ProgramKind kind() const noexcept;
+    [[nodiscard]] std::span<const Program> children() const & noexcept;
+    std::span<const Program> children() const && = delete;
+    [[nodiscard]] const ProgramBinding* binding() const & noexcept;
+    const ProgramBinding* binding() const && = delete;
+    [[nodiscard]] const ProgramInputs* inputs() const & noexcept;
+    const ProgramInputs* inputs() const && = delete;
+    [[nodiscard]] const CompositeSpec* scope() const & noexcept;
+    const CompositeSpec* scope() const && = delete;
+    [[nodiscard]] seconds step() const noexcept;
+    [[nodiscard]] seconds wait_duration() const noexcept;
+    [[nodiscard]] std::size_t repeat_count() const noexcept;
+    [[nodiscard]] const TimeMap* time_map() const & noexcept;
+    const TimeMap* time_map() const && = delete;
+    [[nodiscard]] std::string_view marker_name() const & noexcept;
+    std::string_view marker_name() const && = delete;
+    [[nodiscard]] std::string_view label() const & noexcept;
+    std::string_view label() const && = delete;
+    [[nodiscard]] const ProgramFailure* failure() const & noexcept;
+    const ProgramFailure* failure() const && = delete;
+    [[nodiscard]] Program loop(double times = std::numeric_limits<double>::infinity()) const;
+    [[nodiscard]] Program alternate() const;
+    [[nodiscard]] Program reverse() const;
+    [[nodiscard]] Program rate(double rate) const;
+  };
+  [[nodiscard]] Program invalid_program(ProgramFailure);
+  [[nodiscard]] Program bind(Snapshot from, Snapshot to, Effects effects = {…}, SegmentOptions options = {…}, MorphOptions morph = {…}, ProgramSource source = ProgramSource::previous_endpoint);
+  [[nodiscard]] Program bind(ProgramInputs inputs, Effects effects = {…}, SegmentOptions options = {…}, MorphOptions morph = {…}, ProgramSource source = ProgramSource::previous_endpoint, std::optional<PropertyTargets> properties = {…}, PropertySet additional_properties = {…});
+  [[nodiscard]] Program wait(seconds duration);
+  [[nodiscard]] Program repeat(std::size_t count, Program child);
+  [[nodiscard]] Program timed(Program child, TimeMap map);
+  [[nodiscard]] inline Program loop(Program child, double times = std::numeric_limits<double>::infinity(), bool alternate = false);
+  [[nodiscard]] Program marker(std::string name);
+  [[nodiscard]] Program labelled(Program program, std::string label);
+  [[nodiscard]] Program sequence(std::span<const Program> children);
+  [[nodiscard]] Program sequence(std::initializer_list<Program> children);
+  [[nodiscard]] inline Program delay(seconds duration, Program child);
+  [[nodiscard]] Program parallel(std::span<const Program> children);
+  [[nodiscard]] Program parallel(std::initializer_list<Program> children);
+  [[nodiscard]] Program stagger(seconds step, std::span<const Program> children);
+  [[nodiscard]] Program stagger(seconds step, std::initializer_list<Program> children);
+  [[nodiscard]] Program composite(Program child, Effects effects, CompositeOptions options = {…});
+  namespace anim {
+    class BoundAnimation {
+      BoundAnimation(ObjectInput from, ObjectInput to, MorphOptions options = {…}) : inputs_;
+      {…} template<class Values> requires std::same_as<std::remove_cvref_t<Values>, PropertyTargets> BoundAnimation(ObjectInput object, Values&& values, MorphOptions options = {…}) : inputs_;
+      {…} template<class Targets> requires std::same_as<std::remove_cvref_t<Targets>, PropertySet> BoundAnimation(ObjectInput object, Targets&& values, MorphOptions options = {…}) : inputs_;
+      {…} [[nodiscard]] BoundAnimation duration(seconds value) const;
+      [[nodiscard]] BoundAnimation easing(Ease value) const;
+      [[nodiscard]] BoundAnimation blend(Blend mode, double weight = 1) const;
+      [[nodiscard]] BoundAnimation spring(SpringParams params) const;
+      [[nodiscard]] BoundAnimation with_effect(EffectSpec value) const;
+      [[nodiscard]] BoundAnimation with_effects(std::span<const EffectSpec> values) const;
+      [[nodiscard]] BoundAnimation options(SegmentOptions value) const;
+      template<class Process> requires (std::same_as<Process, fx::VertexPath> || std::same_as<Process, fx::TranslationPath>) [[nodiscard]] BoundAnimation with_effect(Process value) const;
+      [[nodiscard]] BoundAnimation source(ProgramSource value) const;
+      [[nodiscard]] const ProgramBinding& binding() const & noexcept;
+      const ProgramBinding& binding() const && = delete;
+      [[nodiscard]] operator Program() const;
+    };
+    [[nodiscard]] inline BoundAnimation morph(ObjectInput from, ObjectInput to, MorphOptions options = {…});
+    [[nodiscard]] inline BoundAnimation to(ObjectInput object, PropertyTargets values, MorphOptions options = {…});
+    template<class Targets> requires std::same_as<std::remove_cvref_t<Targets>, PropertySet> [[nodiscard]] BoundAnimation to(ObjectInput object, Targets&& values, MorphOptions options = {…});
+    [[nodiscard]] inline BoundAnimation move_to(ObjectInput object, Vec2 position);
+    [[nodiscard]] inline BoundAnimation move_by(ObjectInput object, Vec2 offset);
+    [[nodiscard]] inline BoundAnimation rotate_to(ObjectInput object, double radians);
+    [[nodiscard]] inline BoundAnimation rotate_by(ObjectInput object, double radians);
+    [[nodiscard]] inline BoundAnimation scale_to(ObjectInput object, Vec2 scale);
+    [[nodiscard]] inline BoundAnimation scale_by(ObjectInput object, Vec2 factor);
+    [[nodiscard]] inline BoundAnimation fill_to(ObjectInput object, Rgba fill);
+    struct PartTarget {
+      ObjectInput object;
+      std::string part;
+    };
+    namespace writes {
+      template <class T> void lower(PropertyTargets& t, const ch::Write<T>& w, bool relative);
+      template <class... T> [[nodiscard]] PropertyTargets targets(std::string part, bool relative, const ch::Write<T>&... w);
+    }
+    template <class... T> requires (sizeof...(T) > 0) [[nodiscard]] BoundAnimation to(ObjectInput object, const ch::Write<T>&... w);
+    template <class... T> requires (sizeof...(T) > 0) [[nodiscard]] BoundAnimation to(PartTarget target, const ch::Write<T>&... w);
+    template <class... T> requires (sizeof...(T) > 0) [[nodiscard]] BoundAnimation by(ObjectInput object, const ch::Write<T>&... w);
+    template <class... T> requires (sizeof...(T) > 0) [[nodiscard]] BoundAnimation by(PartTarget target, const ch::Write<T>&... w);
+    template <class... T> requires (sizeof...(T) > 0) [[nodiscard]] BoundAnimation spring(ObjectInput object, SpringParams params, const ch::Write<T>&... w);
+    template <class... T> requires (sizeof...(T) > 0) [[nodiscard]] BoundAnimation spring(PartTarget target, SpringParams params, const ch::Write<T>&... w);
+    struct FollowPathOptions {
+      std::string part;
+    };
+    [[nodiscard]] inline BoundAnimation follow_path(ObjectInput object, TranslationRoute route, FollowPathOptions options = {…});
+    [[nodiscard]] inline BoundAnimation follow_path(ObjectInput object, MotionPath path, FollowPathOptions options = {…});
+    struct RecipeOptions {
+      std::optional<seconds> duration;
+      std::optional<Ease> easing;
+      std::string part;
+    };
+    [[nodiscard]] Program pulse(ObjectInput object, Vec2 factor = {…}, RecipeOptions = {…});
+    [[nodiscard]] Program shake(ObjectInput object, Vec2 amplitude = {…}, RecipeOptions = {…});
+    [[nodiscard]] Program wobble(ObjectInput object, double radians = .12, RecipeOptions = {…});
+    struct MoveWaypoint {
+      seconds at;
+      Vec2 offset;
+      Ease easing = ease::linear;
+      PointPath path;
+    };
+    struct MoveThroughOptions {
+      std::string part;
+    };
+    [[nodiscard]] Program move_through(ObjectInput, std::span<const MoveWaypoint>, MoveThroughOptions = {…});
+    [[nodiscard]] Program move_through(ObjectInput, std::initializer_list<MoveWaypoint>, MoveThroughOptions = {…});
+    class Composite {
+      explicit Composite(Program child) : child_(std::move(child));
+      [[nodiscard]] Composite with_effect(EffectSpec value) const;
+      [[nodiscard]] Composite effect_easing(Ease value) const;
+      [[nodiscard]] operator Program() const;
+    };
+  }
+  [[nodiscard]] inline anim::Composite composite(Program child);
+  [[nodiscard]] inline anim::PartTarget part(ObjectInput object, std::string id);
+  namespace anim {
+    struct DropOptions {
+      double restitution = 0.45;
+      int bounces = 2;
+      seconds duration{…};
+      double squash = 0.2;
+      double stretch = 0.08;
+      double contact = 0.1;
+    };
+    [[nodiscard]] Program drop(PartTarget target, Vec2 offset, DropOptions options = {…});
+    [[nodiscard]] Program fade_in(ObjectInput object, RecipeOptions = {…});
+    [[nodiscard]] Program rise_in(ObjectInput object, double distance = 24, RecipeOptions = {…});
+    [[nodiscard]] Program sink_in(ObjectInput object, double distance = 24, RecipeOptions = {…});
+    [[nodiscard]] Program slide_in(ObjectInput object, Vec2 from = {…}, RecipeOptions = {…});
+    [[nodiscard]] Program settle_in(ObjectInput object, double scale = .96, RecipeOptions = {…});
+    [[nodiscard]] Program pop_in(ObjectInput object, RecipeOptions = {…});
+    [[nodiscard]] Program zoom_in(ObjectInput object, RecipeOptions = {…});
+    [[nodiscard]] Program spin_in(ObjectInput object, double radians = -1.2, RecipeOptions = {…});
+    [[nodiscard]] Program unfold_in(ObjectInput object, RecipeOptions = {…});
+    [[nodiscard]] Program write_in(ObjectInput object, RecipeOptions = {…});
+    [[nodiscard]] Program drop_in(ObjectInput object, double height = 160, RecipeOptions = {…});
+    [[nodiscard]] Program fade_out(ObjectInput object, RecipeOptions = {…});
+    [[nodiscard]] Program rise_out(ObjectInput object, double distance = 24, RecipeOptions = {…});
+    [[nodiscard]] Program sink_out(ObjectInput object, double distance = 24, RecipeOptions = {…});
+    [[nodiscard]] Program slide_out(ObjectInput object, Vec2 to = {…}, RecipeOptions = {…});
+    [[nodiscard]] Program settle_out(ObjectInput object, double scale = .96, RecipeOptions = {…});
+    [[nodiscard]] Program pop_out(ObjectInput object, RecipeOptions = {…});
+    [[nodiscard]] Program zoom_out(ObjectInput object, RecipeOptions = {…});
+    [[nodiscard]] Program spin_out(ObjectInput object, double radians = 1.2, RecipeOptions = {…});
+    [[nodiscard]] Program fold_out(ObjectInput object, RecipeOptions = {…});
+    [[nodiscard]] Program unwrite(ObjectInput object, RecipeOptions = {…});
+    [[nodiscard]] Program bounce(ObjectInput object, double height = 28, RecipeOptions = {…});
+    [[nodiscard]] Program flash(ObjectInput object, int times = 2, RecipeOptions = {…});
+    [[nodiscard]] Program heartbeat(ObjectInput object, double factor = 1.15, RecipeOptions = {…});
+    [[nodiscard]] Program rubber_band(ObjectInput object, RecipeOptions = {…});
+    [[nodiscard]] Program swing(ObjectInput object, double radians = .26, RecipeOptions = {…});
+    [[nodiscard]] Program tada(ObjectInput object, RecipeOptions = {…});
+    [[nodiscard]] Program nudge(ObjectInput object, Vec2 by = {…}, RecipeOptions = {…});
+    [[nodiscard]] Program bob(ObjectInput object, double amplitude = 6, seconds period = seconds(2.4), double count = std::numeric_limits<double>::infinity(), RecipeOptions = {…});
+    [[nodiscard]] Program breathe(ObjectInput object, double factor = 1.04, seconds period = seconds(3), double count = std::numeric_limits<double>::infinity(), RecipeOptions = {…});
+    [[nodiscard]] Program spin(ObjectInput object, seconds period = seconds(1.2), double count = std::numeric_limits<double>::infinity(), RecipeOptions = {…});
+    [[nodiscard]] Program sway(ObjectInput object, double radians = .08, seconds period = seconds(2.4), double count = std::numeric_limits<double>::infinity(), RecipeOptions = {…});
+    [[nodiscard]] Program orbit(ObjectInput object, double radius = 16, seconds period = seconds(2), double count = std::numeric_limits<double>::infinity(), RecipeOptions = {…});
+    [[nodiscard]] Program blink(ObjectInput object, seconds period = seconds(1), double count = std::numeric_limits<double>::infinity(), RecipeOptions = {…});
+    [[nodiscard]] Program arc_to(ObjectInput object, Vec2 to, double bend = .3, RecipeOptions = {…});
+    [[nodiscard]] Program swap(ObjectInput a, ObjectInput b, Vec2 a_to_b, double bend = .4, RecipeOptions = {…});
+    [[nodiscard]] Program reorder(std::span<const ObjectInput> objects, std::span<const Vec2> offsets, seconds step = seconds(.05), RecipeOptions = {…});
+    struct ScatterOptions {
+      std::uint64_t seed = 1;
+      double distance = 48;
+      double spin = 1.6;
+      std::optional<Vec2> from;
+      double spread = .5;
+    };
+    [[nodiscard]] Program scatter_out(ObjectInput object, const PixelGrid& grid, ScatterOptions = {…}, RecipeOptions = {…});
+    [[nodiscard]] Program assemble_in(ObjectInput object, const PixelGrid& grid, ScatterOptions = {…}, RecipeOptions = {…});
+    enum class RecipeKind : std::uint8_t { entrance, exit, attention, loop };
+    enum class RecipeParam : std::uint8_t { none, number, pair, angle, times };
+    struct RecipeInfo {
+      std::string_view name;
+      RecipeKind kind = RecipeKind::entrance;
+      RecipeParam param = RecipeParam::none;
+      std::string_view param_name;
+      double number = 0;
+      Vec2 vector{…};
+      double period = 0;
+    };
+    [[nodiscard]] std::span<const RecipeInfo> recipes() noexcept;
+    [[nodiscard]] const RecipeInfo* find_recipe(std::string_view name) noexcept;
+    struct RecipeValue {
+      std::optional<double> number;
+      std::optional<Vec2> vector;
+      std::optional<seconds> period;
+      double count = std::numeric_limits<double>::infinity();
+    };
+    [[nodiscard]] std::optional<Program> recipe(std::string_view name, ObjectInput object, RecipeValue value = {…}, RecipeOptions options = {…});
+  }
+  template<class T> concept Animation = std::same_as<std::remove_cvref_t<T>, Program> || std::same_as<std::remove_cvref_t<T>, anim::BoundAnimation> || std::same_as<std::remove_cvref_t<T>, anim::Composite>;
+  template<Animation... T> requires (sizeof...(T) > 0) [[nodiscard]] Program sequence(const T&... values);
+  template<Animation... T> requires (sizeof...(T) > 0) [[nodiscard]] Program parallel(const T&... values);
+  template<Animation... T> requires (sizeof...(T) > 0) [[nodiscard]] Program stagger(seconds step, const T&... values);
+  struct ProgramLimits {
+    std::size_t max_nodes = 4096, max_depth = 64, max_tracks = 1024, max_segments = 4096;
+    std::size_t max_total_parts = 65536, max_total_cubics = 1048576, max_total_effect_parameters = 65536;
+    EffectLimits effects;
+    std::size_t max_scopes = 1024;
+    std::size_t max_total_property_channels = 65536;
+    std::size_t max_total_route_segments = 65536;
+  };
+  struct ProgramMarker {
+    std::string name;
+    seconds time{…};
+    std::size_t node = 0;
+  };
+  struct ProgramContribution {
+    std::size_t node = 0;
+    std::string path;
+    seconds start{…};
+    SegmentOptions options;
+  };
+  struct PreparedSegment {
+    std::size_t track = 0, node = 0;
+    std::string path;
+    seconds start{…};
+    SegmentOptions options;
+    PreparedObjectAnimation animation;
+    PreparedEffects effects;
+    bool anchor_source = false;
+    std::size_t scope = invalid_program_index;
+    bool reversed = false;
+    std::vector<ProgramContribution> contributions;
+  };
+  struct ProgramNodeInfo {
+    ProgramKind kind = ProgramKind::empty;
+    std::size_t parent = invalid_program_index, subtree_end = 0;
+    seconds start{…}, duration{…};
+    std::size_t scope = invalid_program_index, track = invalid_program_index, segment = invalid_program_index;
+    std::size_t contribution = invalid_program_index;
+    std::size_t repeat_count = 0, iteration = invalid_program_index;
+    std::string label;
+  };
+  struct PreparedScope {
+    std::size_t node = 0, parent = invalid_program_index, depth = 1, parameter_offset = 0;
+    seconds start{…}, duration{…};
+    Ease effect_easing = ease::linear;
+    PreparedEffects effects;
+  };
+  struct ProgramTrack {
+    ObjectRef object;
+    std::uint64_t source_revision = 0;
+    FrameRequirements requirements;
+    std::size_t max_effect_parameters = 0, first_segment = 0, segment_count = 0;
+  };
+  struct ProgramSample {
+    FrameView geometry;
+    std::size_t segment_index = 0;
+    double linear_progress = 0, sample_progress = 0;
+    std::size_t effect_parameters = 0;
+  };
+  struct ProgramTrackView {
+    FrameView geometry;
+    std::size_t segment_index = 0;
+    std::span<const float> effect_values;
+  };
+  struct ProgramFrameView {
+    std::span<const ProgramTrackView> tracks;
+    std::span<const float> scope_effect_values;
+    seconds position{…};
+    const void* preparation = nullptr;
+  };
+  class PreparedProgram {
+    PreparedProgram() noexcept = default;
+    [[nodiscard]] static std::expected<PreparedProgram, ProgramFailure> prepare(const Program&, ProgramLimits limits = {…});
+    template<class Registry> requires std::same_as<std::remove_cvref_t<Registry>, ObjectRegistry> [[nodiscard]] static std::expected<PreparedProgram, ProgramFailure> prepare(const Program& program, Registry&& registry, ProgramLimits limits = {…});
+    [[nodiscard]] static std::expected<PreparedProgram, ProgramFailure> single( PreparedObjectAnimation, PreparedEffects, SegmentOptions options = {…}, bool anchor_source = false, ProgramLimits limits = {…});
+    [[nodiscard]] explicit operator bool() const noexcept;
+    [[nodiscard]] seconds duration() const noexcept;
+    [[nodiscard]] seconds natural_duration() const noexcept;
+    [[nodiscard]] const TimeMap* time_map() const & noexcept;
+    const TimeMap* time_map() const && = delete;
+    [[nodiscard]] std::span<const ProgramMarker> markers() const & noexcept;
+    std::span<const ProgramMarker> markers() const && = delete;
+    [[nodiscard]] std::size_t route_segment_count() const noexcept;
+    [[nodiscard]] std::span<const ProgramTrack> tracks() const & noexcept;
+    std::span<const ProgramTrack> tracks() const && = delete;
+    [[nodiscard]] std::span<const PreparedSegment> segments() const & noexcept;
+    std::span<const PreparedSegment> segments() const && = delete;
+    [[nodiscard]] std::span<const ProgramNodeInfo> nodes() const & noexcept;
+    std::span<const ProgramNodeInfo> nodes() const && = delete;
+    [[nodiscard]] std::span<const PreparedScope> scopes() const & noexcept;
+    std::span<const PreparedScope> scopes() const && = delete;
+    [[nodiscard]] std::size_t scope_parameter_count() const noexcept;
+    [[nodiscard]] const void* identity() const noexcept;
+    [[nodiscard]] std::expected<void, ProgramFailure> sample_scopes( seconds time, std::span<float> output, bool exact_source = false) const noexcept;
+    [[nodiscard]] std::expected<ProgramSample, ProgramFailure> sample( std::size_t track, seconds time, FrameBuffer geometry, std::span<float> effects, bool exact_source = false) const noexcept;
+  };
+}
+== hanim.timeline
+export import :model;
+export import :edit;
+export import :file;
+export import :direct;
+== hanim.timeline:direct
+namespace hanim::timeline {
+  struct Region {
+    double x = 0, y = 0, width = 0, height = 0;
+    double weight = 1;
+  };
+  struct Beat {
+    std::string source;
+    std::string caption;
+    std::vector<Region> regions;
+    std::uint32_t appeared = 0, removed = 0, retexted = 0, moved = 0, restyled = 0;
+    double moving = 0;
+  };
+  struct Direction {
+    Rate rate{…};
+    double shortest = 0.8;
+    double longest = 2.4;
+    double full = 0.25;
+    double still = 0.3;
+    double reading = 18;
+    double glance = 0.6;
+    double near = 0.25;
+    double fill = 1.0 / 3.0;
+    double deepest = 3;
+    double stay = 0.15;
+    double move = 0.6;
+    std::string appear = "settle_in";
+    std::string vanish = "fade_out";
+    std::string retext = "morph";
+    std::string relocate = "morph";
+    std::string otherwise = "fade_in";
+    std::string score;
+    std::string cue;
+    [[nodiscard]] bool operator==(const Direction& other) const;
+  };
+  [[nodiscard]] Timeline direct(std::span<const Beat> beats, std::int32_t width, std::int32_t height, const Direction& rules = {…});
+  [[nodiscard]] std::expected<Direction, std::vector<Problem>> read_direction(std::string_view text, std::string_view file);
+}
+== hanim.timeline:edit
+namespace hanim::timeline {
+  struct Step {
+    enum class Kind : std::uint8_t { insert, remove, replace };
+    Kind kind = Kind::insert;
+    std::size_t track = 0, index = 0;
+    Clip clip;
+  };
+  enum class EditError : std::uint8_t { no_track, no_clip, no_place, no_length, before_start, no_speed, overlap, other_kind, outside, unknown_step };
+  [[nodiscard]] constexpr mlibs::error::Description describe(EditError error) noexcept;
+  using EditFailure = mlibs::error::Error<EditError>;
+  struct Change {
+    std::string what;
+    std::vector<Step> steps;
+  };
+  [[nodiscard]] std::expected<Change, EditFailure> apply(Timeline& timeline, const Change& change);
+  [[nodiscard]] std::expected<Change, EditFailure> insert(const Timeline& timeline, std::size_t track, Clip clip);
+  [[nodiscard]] std::expected<Change, EditFailure> remove(const Timeline& timeline, std::size_t track, std::size_t index);
+  [[nodiscard]] std::expected<Change, EditFailure> ripple_remove(const Timeline& timeline, std::size_t track, std::size_t index);
+  [[nodiscard]] std::expected<Change, EditFailure> move(const Timeline& timeline, std::size_t track, std::size_t index, std::size_t to_track, Flicks at);
+  [[nodiscard]] std::expected<Change, EditFailure> trim(const Timeline& timeline, std::size_t track, std::size_t index, Flicks at, Flicks length);
+  [[nodiscard]] std::expected<Change, EditFailure> split(const Timeline& timeline, std::size_t track, std::size_t index, Flicks at);
+}
+== hanim.timeline:file
+namespace hanim::timeline {
+  struct Problem {
+    std::string file;
+    int line = 0, column = 0;
+    std::string message, hint;
+    std::string at;
+    [[nodiscard]] std::string text() const;
+  };
+  [[nodiscard]] std::expected<Timeline, std::vector<Problem>> read_timeline(std::string_view text, std::string_view file);
+  [[nodiscard]] std::string write_timeline(const Timeline& timeline);
+  [[nodiscard]] std::optional<Flicks> parse_time(std::string_view text, Rate rate);
+  [[nodiscard]] std::string time_text(Flicks t, Rate rate);
+}
+== hanim.timeline:model
+export import mlibs.time;
+namespace hanim::timeline {
+  enum class Kind : std::uint8_t { video, audio, animation, events };
+  struct Fade {
+    Flicks in = 0, out = 0;
+    hanim::Ease ease = hanim::ease::linear;
+    friend bool operator==(const Fade&, const Fade&) = default;
+  };
+  struct Property {
+    std::string name;
+    hanim::Track<double> keys;
+  };
+  struct Clip {
+    std::string name;
+    std::string source;
+    Flicks at = 0, length = 0;
+    Flicks in = 0;
+    double speed = 1;
+    float level = 1;
+    Fade fade;
+    std::vector<Property> properties;
+    [[nodiscard]] Flicks end() const noexcept;
+    [[nodiscard]] bool covers(Flicks t) const noexcept;
+    [[nodiscard]] Flicks source_at(Flicks t) const noexcept;
+    [[nodiscard]] float level_at(Flicks t) const noexcept;
+    [[nodiscard]] double value(std::string_view property, Flicks t, double otherwise = 0) const;
+  };
+  struct Track {
+    std::string name;
+    Kind kind = Kind::video;
+    bool muted = false;
+    std::vector<Clip> clips;
+  };
+  struct Marker {
+    Flicks at = 0;
+    std::string name;
+    friend bool operator==(const Marker&, const Marker&) = default;
+  };
+  struct Timeline {
+    std::string name = "timeline";
+    Rate rate;
+    std::int32_t sample_rate = 48000;
+    std::int32_t width = 1920, height = 1080;
+    std::vector<Track> tracks;
+    std::vector<Marker> markers;
+    [[nodiscard]] Flicks duration() const noexcept;
+    [[nodiscard]] std::optional<Flicks> marker(std::string_view name) const noexcept;
+  };
+  [[nodiscard]] std::vector<std::string> check(const Timeline& timeline);
+  struct Playing {
+    std::size_t track = 0, clip = 0;
+    Flicks source = 0;
+    float level = 1;
+  };
+  void playing(const Timeline& timeline, Flicks t, std::vector<Playing>& out);
+}

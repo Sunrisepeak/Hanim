@@ -1,7 +1,3 @@
 # tests
 
-Tests across members; each package's own tests are in its `tests/`.
-
-| Directory | |
-|---|---|
-| [consumers](consumers) | Out-of-tree consumer probes, each a fresh project that depends on hanim as a user's does: `core` (the core alone), `features` (each feature's source and dependency closure), `play` (playback with the renderer), `api-probe` (the public surface) |
+The core package's tests, a directory a part: [core](core), [object](object), [effect](effect), [library](library), [program](program), [engine](engine), [timeline](timeline), and [cts](cts) for the contracts. Each module's own tests are in its directory (`modules/<name>/tests`, `apps/hanim/tests`).

@@ -6,12 +6,16 @@
 # lists, not views: the view runtime gives each node marker its keys and
 # decides when a drawing changed; anything that draws a display list can
 # move between two of its drawings.
+#
+# hanim's bridge to mrender (D-327: a bridge between projects is the upper one's, in its modules/): with
+# hanim.render.vector, which records a program's frames into a display list, every tie of hanim to mrender is here.
 [package]
 namespace   = "sunrisepeak.hanim"
 name        = "visual"
 version     = "0.1.0"
-description = "Hanim's visual representation: matter from display lists, matching and morphs between two drawings, deterministic and seekable"
+description = "Hanim's bridge to mrender: matter from display lists, morphs between two drawings, a program's frames recorded"
 license     = "Apache-2.0"
+platforms   = ["linux", "macos", "windows", "emscripten"]
 repo        = "https://github.com/Sunrisepeak/hanim"
 
 [package.metadata.openmui]
@@ -20,22 +24,23 @@ maturity = "stable"  # release plan §2.1: stable, preview or experimental (lint
 separate = "library: hanim's visual representations for hosts and studios"
 kind = "runtime"
 agent = { part = "sunrisepeak.hanim" }
+reexports = ["mlibs.geom", "mrender.vector"]  # what its interface re-exports (lint module-closure): hanim.render.vector's
 
 [targets.hanim-visual]
 kind = "lib"
 
 [build]
-sources  = ["src/*.cppm", "src/*.cpp"]
+sources  = ["src/*.cppm", "src/*.cpp", "src/render/vector/*.cppm", "src/render/vector/*.cpp"]
 # Motion is a pure function of time, the same bits everywhere (D-87).
 cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
 
 [dependencies]
-mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "e579070cdd9f3c289b85b018b9888b0b07ce1c97" }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "e579070cdd9f3c289b85b018b9888b0b07ce1c97" }
-mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "e579070cdd9f3c289b85b018b9888b0b07ce1c97" }
-"sunrisepeak.hanim.core" = { path = "../core" }
-sunrisepeak.hanim = { path = "../hanim", default-features = false, features = ["object"] }
-mrender.vector = { git = "https://github.com/meng-engine/mrender", rev = "62b61bc9fa90a1f4fb5e561a05691416df23d582" }
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+# hanim.visual reads objects; hanim.render.vector records a program's frames (it was the feature `render-vector`).
+sunrisepeak.hanim = { path = "../../.", default-features = false, features = ["program"] }
+mrender.vector = { git = "https://github.com/meng-engine/mrender", rev = "267e2ff1e84530a9ba7a81d193f6d7c4bee8a612" }
 
 # The files of tests/visual/ are one program, run a file at a time: one link of the closure for all of them. Files
 # directly in tests/ stay a program each: they count allocations with an operator new of their own.
@@ -44,7 +49,8 @@ programs = "directory"
 
 [dev-dependencies]
 mcpplibs.mtest = "0.11.6"
-mrender.raster = { git = "https://github.com/meng-engine/mrender", rev = "62b61bc9fa90a1f4fb5e561a05691416df23d582" }
+mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }  # tests/errors_test.cpp: the bridge's error codes
+mrender.raster = { git = "https://github.com/meng-engine/mrender", rev = "267e2ff1e84530a9ba7a81d193f6d7c4bee8a612" }
 # shape_morph_test: a prepared morph drawn by the renderer, written out as pictures.
-mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "e579070cdd9f3c289b85b018b9888b0b07ce1c97" }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
 mcpplibs.os     = "0.4.14"

@@ -1,14 +1,88 @@
-# hanim: a repository of the meng engine; its members below (design 2026-12-17 §4.3).
+# hanim's core, the repository's root package (D-327): the core (src/core, module hanim.core: time, values, curves,
+# springs, paths) always, and the engine's parts by feature; the bridge to mrender is modules/visual, the hanim
+# command apps/hanim.
+[package]
+namespace = "sunrisepeak"  # the maintainer's namespace for the product (2026-11-20); its modules are hanim.*
+name = "hanim"
+version = "0.1.0"
+description = "A composable, agent-native animation engine: a deterministic core, the engine and its timeline"
+license = "Apache-2.0"
+platforms = ["linux", "macos", "windows", "emscripten"]
+repo = "https://github.com/Sunrisepeak/hanim"
+
+[package.metadata.openmui]
+primary-module = "hanim"  # `import hanim;`: the package is sunrisepeak.hanim, the product's module its own name
+maturity = "stable"  # release plan §2.1: stable, preview or experimental (lint maturity)
+separate = "library: the animation engine every host and tool plays"
+lower = ["mlibs.dynamics"]  # lower-labelled parts it uses, each marked in its README
+kind = "runtime"
+agent = "subject"
+reexports = ["mlibs.math", "mlibs.utils"]  # what its interface re-exports (lint module-closure): the core's
+
+[targets.hanim]
+kind = "lib"
+
+[build]
+# The umbrella and the core: what every consumer gets, `default-features = false` included.
+sources = ["src/*.cppm", "src/core/*.cppm", "src/core/*.cpp"]
+cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
+
+[dependencies]
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+mlibs.memory = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+
+[test]
+# The timeline's tests are the package's (tests/timeline).
+features = ["timeline"]
+
+[features]
+default = ["engine"]
+object = { sources = ["src/object/*.cppm", "src/object/*.cpp"] }
+effect = { sources = ["src/effect/*.cppm", "src/effect/*.cpp"] }
+library = { implies = ["object"], sources = ["src/library/*.cppm", "src/library/*.cpp"] }
+program = { implies = ["library", "effect"], sources = ["src/program/*.cppm", "src/program/*.cpp"] }
+engine = { implies = ["program"], sources = ["src/engine/*.cppm", "src/engine/*.cpp"] }
+# The timeline every editor shares (module hanim.timeline): tracks of clips in exact time, edits that undo exactly,
+# its file. Not a default: its reader (mlibs.json, mlibs.xdef) stays out of the engine's closure.
+timeline = { sources = ["src/timeline/*.cppm", "src/timeline/*.cpp"] }
+# The engine as an agent's subject (D-174, D-327): the operations' catalog (module hanim.control, generated from
+# hanim.ops.xdef.ts) and the stage among a process's subjects (module hanim.agent). What a consumer of the engine
+# alone links stays what it was.
+agent = { implies = ["engine"], sources = ["src/agent/*.cppm", "src/agent/*.cpp"] }
+
+# The engine steps simulated bodies with mlibs.dynamics' xpbd solver on mlibs.simulation's timeline (D-131, D-133, D-231).
+[feature-deps.engine]
+mlibs.dynamics = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+mlibs.simulation = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+
+[feature-deps.timeline]
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+mlibs.xdef = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }  # a snapshot's format checked first (D-209)
+
+# The kernel's requests read, its records written; the catalog's operations decided by openas.
+[feature-deps.agent]
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "1b09f44ad8fd2eef8afdce82ed58c25f33e35519" }
+"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "1b09f44ad8fd2eef8afdce82ed58c25f33e35519" }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+openlifa.openas     = "0.2.1"
+
+# The declared data kinds this package owns (mlibs.xdef registry, D-209): the timeline's direction rules.
+[package.metadata.openmui.xdef]
+kinds = { direction = 1 }
+
+[dev-dependencies]
+mcpplibs.mtest = "0.11.6"
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
+mcpplibs.os = "0.4.14"
 
 [workspace]
 members = [
-    "modules/core",
-    "modules/hanim",
-    "modules/timeline",
-    "modules/timeline/tool",
     "modules/visual",
     "modules/rhi",
-    "tools/studio",
+    "apps/hanim",
     "modules/skeleton",
     "modules/skeleton/cts",
     "tools/devtools",

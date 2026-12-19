@@ -54,10 +54,10 @@
     },
     {
       "name": "oklab",
-      "owner": "sunrisepeak.hanim.core",
+      "owner": "sunrisepeak.hanim",
       "use": "hanim::to_oklab, from_oklab, linear_to_oklab, oklab_to_linear",
       "paths": [
-        "hanim:modules/core/"
+        "hanim:src/core/"
       ],
       "pattern": "0\\.4122214708|0\\.5363325363",
       "sample": {

@@ -4,16 +4,16 @@ The engine's packages, its programs, recipes and effects, and the contracts behi
 
 The one owner of general animation in the repository (AGENTS.md §2.3): values, curves, channels, representations, orchestration, playback and recipes. It depends on no UI framework, specification or game.
 
-| Package | Layer | |
+The repository's layout (D-327): the core is the root package; modules with their reasons in `modules/`; the command in `apps/`; its own tools in `tools/`.
+
+| Package | Where | |
 |---|---|---|
-| [hanim.core](../modules/core) | base | Deterministic time, values, curves, springs, paths, prepared contour morphs, timelines; the standard library and `mlibs` (math, utils, memory) only |
-| `sunrisepeak.hanim` (this directory; `import hanim;`) | gfx | Objects, typed channels, recipes, effects, nested and time-mapped programs, the explicit-clock Engine and its interactive mode (`drive`), by feature; rendering is opt-in (`render-vector`) |
-| [hanim.timeline](../modules/timeline) | base | The timeline every editor shares (D-86; here since D-161, from `meng.timeline`): tracks of clips in exact time (flicks), properties keyed with hanim's curves, edits that give back their exact inverse, `*.timeline.xdef.ts`. The document and its edits; what plays is `hanim.core`'s clips. Kinds of clip (a sound, a video, subtitles) belong to their owners |
-| [hanim.rhi](../modules/rhi) | gfx | Prepared shape morphs sampled in batches on an mlibs.rhi device (plan §6.8 ⑧): one Slang compute kernel, the CPU sampler's semantics in 32-bit floats, path noise refused (WebGPU has no 64-bit integers); its own package so hanim never imports a device interface; its CTS (`hanim.rhi.cts`) runs in the SDL and WebGPU backends' tests |
-| [hanim.visual](../modules/visual) | gfx | The visual representation (L3): matter taken from display lists, two drawings matched (by node, by meaning, glyph by glyph) and drawn between as a pure function of time; its own package because it reaches mrender's display lists and carries its own tests (D-120) |
-| [hanim.studio](../tools/studio) | gfx | The animation tool: `<name>.animation.xdef.json` documents (shapes and steps) an Agent writes, checked with every problem where it is, operated through hanim.control and rendered headless by the `hanim` command (`check`, `sample`, `render`); its own package because its dependencies (JSON, image encoding, the CPU raster) are a tool's |
+| `sunrisepeak.hanim` (`import hanim;`) | [src](../src) | The core ([src/core](../src/core), module `hanim.core`, always): deterministic time, values, curves, springs, paths, prepared contour morphs, timelines, on `mlibs` (math, utils, memory, geom) alone. By feature: objects, typed channels, recipes, effects, nested and time-mapped programs, the explicit-clock Engine and its interactive mode (`drive`); the timeline every editor shares ([src/timeline](../src/timeline), feature `timeline`, module `hanim.timeline`: D-86, here since D-161: tracks of clips in exact time (flicks), properties keyed with hanim's curves, edits that give back their exact inverse, `*.timeline.xdef.ts`); the engine as an agent's subject (feature `agent`: the catalog `hanim.control` and the stage `hanim.agent`) |
+| [hanim.visual](../modules/visual) | modules | The bridge to mrender: the visual representation (L3, D-120: matter taken from display lists, two drawings matched by node, by meaning, glyph by glyph, and drawn between as a pure function of time) and `hanim.render.vector`, a program's frames recorded into mrender's display list with its materials and effects |
+| [hanim.rhi](../modules/rhi) | modules | Prepared shape morphs sampled in batches on an mlibs.rhi device (plan §6.8 ⑧): one Slang compute kernel, the CPU sampler's semantics in 32-bit floats, path noise refused (WebGPU has no 64-bit integers); a package so the core never imports a device interface; its CTS (`hanim.rhi.cts`) runs in the SDL and WebGPU backends' tests |
+| [hanim.skeleton](../modules/skeleton) | modules | Skeletal animation as channels (M6.4, §9.4): skeletons, clips of each joint's translation, rotation and scale sampled at any time, compressed by ACL (`mcpplibs.mwrap.acl`) within an error said and measured, blending by weight, by joint and by difference, root motion as a channel, the step that chooses the next pose as a stage that plugs in, the skin's matrices; glTF's skins and animations (feature `gltf`, through mrender.asset); characters as an agent's subject (feature `agent`). A package because ACL and glTF are dependencies the engine's consumers do not carry |
+| [hanim.studio](../apps/hanim) | apps | The `hanim` command: `<name>.animation.xdef.json` documents (shapes and steps) an Agent writes, checked with every problem where it is, sampled and rendered headless (subject `document`), and timelines checked, read at a moment, edited and an edit taken back (subject `timeline`, module `hanim.timeline.tool`); a package because its dependencies (JSON, image encoding, the CPU raster) are a tool's |
 | [tools](../tools) | tools | hanim's tool, `hanim-devtools`: the repositories' common commands (mlibs.devtools) for this repository |
-| [hanim.skeleton](../modules/skeleton) | gfx | Skeletal animation as channels (M6.4, §9.4): skeletons, clips of each joint's translation, rotation and scale sampled at any time, compressed by ACL (`mcpplibs.mwrap.acl`) within an error said and measured, blending by weight, by joint and by difference, root motion as a channel, the step that chooses the next pose as a stage that plugs in (a state machine with cross-fades built in), the skin's matrices; glTF's skins and animations (feature `gltf`, through mrender.asset); characters as an agent's subject (feature `agent`). Its own package because ACL and glTF are dependencies the engine's consumers do not carry |
 
 **Representations next (M3.5, convergence plan §6.8):** glyph and path objects, strokes (trim and writing), topology-aligning morphs (A→B), selectors and deformers (displacement that overshoots with a spring, follows a drag), match modifiers and path noise, blending layers on one channel, constraints, elastic bodies (any object falls, squashes on contact and rebounds: a cage deformer, meng.simulation's soft-body solver shared with physics, motion-derived squash and stretch, an analytic bounce curve), then GPU evaluation. Rig, particles and fields follow in M6.
 
@@ -31,19 +31,20 @@ Convergence (plan §6) brings the repository's other animation implementations h
 
 | Internal module / feature | Responsibility |
 |---|---|
-| [hanim.effect](../modules/hanim/src/effect) / `effect` | Owned ordered parameter plans and reusable effect recipes; backend binding stays optional |
-| [hanim.engine](../modules/hanim/src/engine) / `engine` | Explicit-clock playback and batch sampling, controls, current-pose retarget and typed queries |
-| [hanim.library](../modules/hanim/src/library) / `library` | Named-part contour morphs, property recipes and independent channel plans, caller-owned frames and deep C0 retarget preparation |
-| [hanim.object](../modules/hanim/src/object) / `object` | Generational object/part identities and owned immutable captures of hierarchical 2D parts, actual contours and solid fills |
-| [hanim.program](../modules/hanim/src/program) / `program` | Immutable nested bindings compiled into owned object schedules; bounded arbitrary-time sampling without a player |
-| [hanim.render.vector](../modules/hanim/src/render/vector) / `render-vector` | Optional renderer consumer: current vector frames, shared native material mixing and effects |
-| [hanim.control](../modules/hanim/src/control) / `control` | Optional native openas-authorized operations, discovery and typed receipts over the same Engine |
+| [hanim.effect](../src/effect) / `effect` | Owned ordered parameter plans and reusable effect recipes; backend binding stays optional |
+| [hanim.engine](../src/engine) / `engine` | Explicit-clock playback and batch sampling, controls, current-pose retarget and typed queries |
+| [hanim.library](../src/library) / `library` | Named-part contour morphs, property recipes and independent channel plans, caller-owned frames and deep C0 retarget preparation |
+| [hanim.object](../src/object) / `object` | Generational object/part identities and owned immutable captures of hierarchical 2D parts, actual contours and solid fills |
+| [hanim.program](../src/program) / `program` | Immutable nested bindings compiled into owned object schedules; bounded arbitrary-time sampling without a player |
+| [hanim.render.vector](../modules/visual/src/render/vector) / `sunrisepeak.hanim.visual` | The renderer's consumer, in the bridge to mrender: current vector frames, shared native material mixing and effects |
+| [hanim.control](../src/agent) / `agent` | Optional native openas-authorized operations, discovery and typed receipts over the same Engine, and the stage among a process's subjects (`hanim.agent`) |
 
-This is the only `hanim` package, exporting core, object, library, effect,
-program and engine. `import hanim;` preserves the existing core vocabulary;
-`hanim.core` is at [core](../modules/core) for minimal consumers.
-There is no UI, specification, renderer, RHI or window dependency in the default
-product closure. Rendering is an explicitly selected feature in this same package.
+This package exports the core and, by feature, object, library, effect,
+program, engine, timeline and the agent's catalog. `import hanim;` preserves the
+core vocabulary; a minimal consumer takes the core alone with
+`default-features = false`. There is no UI, specification, renderer, RHI or
+window dependency in the default product closure; rendering is the bridge's
+(`sunrisepeak.hanim.visual`).
 
 mcpp currently normalizes this existing unnamespaced package to
 `mcpplibs.hanim` in resolution metadata; the dependency key and module are
@@ -57,24 +58,25 @@ There are no forwarding micro-packages or duplicate implementations.
 hanim = { path = ".../modules/projects/hanim" }
 # Alternatives to the line above:
 # hanim = { path = ".../modules/projects/hanim", default-features = false, features = ["effect"] }
-# hanim = { path = ".../modules/projects/hanim", features = ["render-vector"] }
-# hanim = { path = ".../modules/projects/hanim", features = ["control"] }
+# hanim = { path = ".../modules/projects/hanim", default-features = false }   # the core alone
+# hanim = { path = ".../modules/projects/hanim", features = ["timeline"] }
+# hanim = { path = ".../modules/projects/hanim", features = ["agent"] }
+# Recording frames into mrender's display list is the bridge's: sunrisepeak.hanim.visual (modules/visual).
 ```
 
-`render-vector` implies program/library/object/effect, not the player. A consumer
-can turn defaults off and use it without Engine. Feature requests are additive
+Feature requests are additive
 across dependency edges. The generated `hanim:selected` partition exports only
 selected modules; disabled sources and dependencies are not compiled. There is
-no runtime feature dispatch or separate authoring API. `control` implies Engine
-and the shared independent openas authorization library; it does not imply a
-renderer, transport or internal AI. Direct Engine use remains available.
+no runtime feature dispatch or separate authoring API. `agent` implies Engine,
+the agent kernel and the shared openas authorization; it does not imply a
+renderer or internal AI. Direct Engine use remains available.
 
 This package is independent because unrelated hosts can create, prepare, sample
 and control animations through its owned public contracts without UI or windows.
 The effect/object/program layers cooperate inside that product and need no
-independent version/release manifests. `hanim.core` remains a separate library:
-UI motion, raster and animation share its deterministic std-plus-math functions
-without depending on the object registry, player, logging or renderer.
+independent version/release manifests. The core (`hanim.core`) is what a consumer
+without features gets: UI motion, raster and animation share its deterministic
+std-plus-math functions without the object registry, player, logging or renderer.
 
 Run `mcpp test -p hanim --locked` for the nine renderer-free test programs.
 The feature consumer (`mlibs-devtools consumer hanim-features`) checks seven
@@ -86,7 +88,7 @@ For neutral paths from applications, rendering or glyph outlines,
 `hanim::import_path(mlibs::geom::PathView)` captures owned contours with source
 command mappings. Its output feeds ordinary HObjects without a renderer
 dependency. The object feature includes the std-only shared geometry library;
-the core/effect-only choices do not. See the [object contract](../modules/hanim/src/object/README.md).
+the core/effect-only choices do not. See the [object contract](../src/object/README.md).
 
 For ordinary motion, supply an object and the property target:
 
@@ -222,7 +224,7 @@ reserves playback buffers. A morph is a recipe like any other:
 `play(anim::morph(object, target).with_effects(effects).options(options))`.
 Typed `fx::vertex_path(PointPath)` and `fx::translation_path(PointPath)` alter
 matched control-point and local-position trajectories before rendering. They
-compose with the ordered image-effect parameters. See [the effect contract](../modules/hanim/src/effect/README.md)
+compose with the ordered image-effect parameters. See [the effect contract](../src/effect/README.md)
 for units, additive path composition and limitations. These are leaf effects,
 not group/image scopes. For the latter, use an explicit animation expression:
 
@@ -535,6 +537,6 @@ consumers. No UI, renderer or additional package becomes a mandatory dependency.
 For review, sample multiple intermediate times and both closed lobes, then seek
 backwards. The website note's “Curve tour” uses this public API with separately
 animated parts, image style and real input. Core reference tests that read files
-use `mcpp test -p sunrisepeak.hanim.core --target wasm32-emscripten --profile wasm-test`;
+use `mcpp test -p sunrisepeak.hanim --target wasm32-emscripten --profile wasm-test`;
 this Node-only test profile is separate from the site's publishing profile.
 

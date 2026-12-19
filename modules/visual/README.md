@@ -1,5 +1,7 @@
 # hanim.visual
 
+hanim's bridge to mrender (D-327): every tie of hanim to the renderer is in this package — the visual representation (`hanim.visual`) and a program's frames recorded into mrender's display list with their materials and effects (`hanim.render.vector`, [src/render/vector](src/render/vector); it was the core package's feature `render-vector`). The core knows no renderer.
+
 Hanim's visual representation (L3, D-120), universal motion (D-93): what a node drew, as matter a motion moves; and morphs between two drawings of it.
 
 - **Matter** (`Matter::extract`): a range of a display list (a node's) taken apart into pieces — each drawable command, or a group drawn whole (an effect's layer inside it, a nested root's range) — with what it is drawn under (the transform from the range's start, its clips, the plain layers' opacity) and whose it is (its node's keys, given by the caller; its place among the node's pieces of its class). A style's effect layer around everything is kept as the wrapper.

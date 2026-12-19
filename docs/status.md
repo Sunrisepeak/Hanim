@@ -6,7 +6,7 @@ Each package's manifest says its label (`maturity`, D-189). Stable: kept source-
 
 | Capability | Label | Packages | Evidence |
 |---|---|---|---|
-| Values, curves, channels, programs, the engine, the visual representation, the timeline, the 40 recipes ([each through its course](recipes.md)) | stable | `hanim.core`, `hanim`, `hanim.visual`, `hanim.timeline` | [timeline_test](../modules/core/tests/timeline_test.cpp), [recipes_test](../modules/hanim/tests/program/recipes_test.cpp) |
-| Springs and soft bodies through `mlibs.dynamics` | stable, on a preview package (`lower`) | `hanim` | [drive_test](../modules/hanim/tests/engine/drive_test.cpp), [deform_test](../modules/hanim/tests/library/deform_test.cpp) |
+| Values, curves, channels, programs, the engine, the visual representation, the timeline, the 40 recipes ([each through its course](recipes.md)) | stable | `hanim.core`, `hanim`, `hanim.visual`, `hanim.timeline` | [timeline_test](../tests/core/timeline_test.cpp), [recipes_test](../tests/program/recipes_test.cpp) |
+| Springs and soft bodies through `mlibs.dynamics` | stable, on a preview package (`lower`) | `hanim` | [drive_test](../tests/engine/drive_test.cpp), [deform_test](../tests/library/deform_test.cpp) |
 | Skeletons (the parts Quay uses: rig, clips, skinning driven) | preview | `hanim.skeleton` | [skeleton_test](../modules/skeleton/cts/tests/skeleton_test.cpp), [gltf_test](../modules/skeleton/cts/tests/gltf_test.cpp) |
-| GPU batch evaluation, the studio | preview | `hanim.rhi`, `hanim.studio` | [shape_webgpu_test](../modules/rhi/tests/shape_webgpu_test.cpp), [the studio's recipes_test](../tools/studio/tests/recipes_test.cpp) |
+| GPU batch evaluation, the studio | preview | `hanim.rhi`, `hanim.studio` | [shape_webgpu_test](../modules/rhi/tests/shape_webgpu_test.cpp), [the studio's recipes_test](../apps/hanim/tests/recipes_test.cpp) |
