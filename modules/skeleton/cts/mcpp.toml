@@ -1,0 +1,40 @@
+# hanim.skeleton.cts — skeletal animation's conformance (mlibs.cts): a crowd of characters held to the world
+# contract (the same steps, the same bits — on any number of workers; an image restored runs on; a branch runs
+# alike), and the characters as an agent's subject held to the agent contract; the procedural biped and its clips
+# the tests and the benchmark play. A package of its own so the skeletal core carries no test framework.
+[package]
+namespace   = "sunrisepeak.hanim.skeleton"
+name        = "cts"
+version     = "0.1.0"
+description = "Conformance of hanim.skeleton: the world contract on a crowd of characters, a procedural biped and its clips for tests and benchmarks"
+license     = "Apache-2.0"
+platforms   = ["linux", "macos", "windows", "emscripten"]
+repo        = "https://github.com/Sunrisepeak/hanim"
+
+[package.metadata.openmui]
+primary-module = "hanim.skeleton.cts"  # the package is sunrisepeak.hanim.skeleton.cts; its module keeps the name (D-292)
+maturity = "preview"  # release plan §2.1: stable, preview or experimental (lint maturity)
+separate = "suite: the world contract on a crowd of characters, for tests and benchmarks"
+kind = "module"
+agent = { library = "conformance suite of skeletal animation: for tests only" }
+
+[targets.hanim-skeleton-cts]
+kind = "lib"
+
+[build]
+sources  = ["src/*.cppm", "src/*.cpp"]
+cxxflags = ["-fno-fast-math", "-ffp-contract=off"]
+
+[dependencies]
+# With the characters as an agent's subject and glTF's clips: this package's tests hold both.
+sunrisepeak.hanim.skeleton = { path = "..", features = ["agent", "gltf"] }
+mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+
+[dev-dependencies]
+mcpplibs.mtest  = "0.11.6"
+mlibs.agent.cts = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mcpplibs.os     = "0.4.14"

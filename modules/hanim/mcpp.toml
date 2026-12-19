@@ -1,0 +1,77 @@
+# One product package; internal language modules are selected by features.
+[package]
+namespace = "sunrisepeak"  # the maintainer's namespace for the product (2026-11-20); its module keeps the name hanim
+name = "hanim"
+version = "0.1.0"
+description = "Independent composable animation engine with optional vector rendering"
+license = "Apache-2.0"
+platforms = ["linux", "macos", "windows", "emscripten"]
+repo = "https://github.com/Sunrisepeak/hanim"
+
+[package.metadata.openmui]
+primary-module = "hanim"  # `import hanim;`: the package is sunrisepeak.hanim, the product's module its own name
+maturity = "stable"  # release plan §2.1: stable, preview or experimental (lint maturity)
+separate = "library: the animation engine every host and tool plays"
+lower = ["mlibs.dynamics"]  # lower-labelled parts it uses, each marked in its README
+kind = "runtime"
+agent = "subject"
+
+[targets.hanim]
+kind = "lib"
+
+[build]
+sources = ["src/*.cppm"]
+cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
+
+[dependencies]
+sunrisepeak.hanim.core = { path = "../core" }
+
+[test]
+# hanim.render.vector's own checks (its error codes) run in hanim's tests (mcpp 2026.11.16.1, #941).
+features = ["render-vector"]
+
+[features]
+default = ["engine"]
+object = { sources = ["src/object/*.cppm", "src/object/*.cpp"] }
+effect = { sources = ["src/effect/*.cppm", "src/effect/*.cpp"] }
+library = { implies = ["object"], sources = ["src/library/*.cppm", "src/library/*.cpp"] }
+program = { implies = ["library", "effect"], sources = ["src/program/*.cppm", "src/program/*.cpp"] }
+engine = { implies = ["program"], sources = ["src/engine/*.cppm", "src/engine/*.cpp"] }
+render-vector = { implies = ["program"], sources = ["src/render/vector/*.cppm", "src/render/vector/*.cpp"] }
+control = { implies = ["engine"], sources = ["src/control/*.cppm", "src/control/*.cpp"] }
+# The stage as an agent's subject (module hanim.agent; D-174). A feature, like control: what a consumer of the
+# engine alone links stays what it was.
+agent = { implies = ["control"], sources = ["src/agent/*.cppm", "src/agent/*.cpp"] }
+
+# The engine steps simulated bodies with mlibs.dynamics' xpbd solver on mlibs.simulation's timeline (D-131, D-133, D-231).
+[feature-deps.engine]
+mlibs.dynamics = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mlibs.simulation = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+
+[feature-deps.object]
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mlibs.memory = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+
+[feature-deps.effect]
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+
+[feature-deps.render-vector]
+mrender.vector = { git = "https://github.com/meng-engine/mrender", rev = "4d5de349c916ea6f025c2a2f6a866b721f49b642" }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+
+[feature-deps.control]
+mlibs.control = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+
+# The stage among a process's subjects (src/agent/, module hanim.agent): the kernel's requests read, its records written.
+[feature-deps.agent]
+mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+openlifa.openas = "0.2.1"
+
+[dev-dependencies]
+mcpplibs.mtest = "0.11.6"
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mcpplibs.os = "0.4.14"

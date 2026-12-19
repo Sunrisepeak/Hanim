@@ -1,0 +1,53 @@
+# hanim.skeleton — skeletal animation as hanim's channels (the foundation plan's M6.4, §9.4; D-93): skeletons,
+# clips of per-joint translation, rotation and scale channels sampled at any time, compressed by ACL (through
+# mwrap: mcpplibs.mwrap.acl, D-83, in one native unit) within an error said and measured, blending by weight, by
+# joint and by difference, root motion as a channel, the step that chooses the next pose as a stage that plugs in
+# (a state machine with cross-fades built in), the joints in the model's space and the skin's matrices. A package
+# of its own: ACL is a dependency a consumer of hanim's engine does not carry (D-99), and glTF's clips reach
+# mrender.asset (feature `gltf`). No contraction and no fast math: the same bits everywhere.
+[package]
+namespace   = "sunrisepeak.hanim"
+name        = "skeleton"
+version     = "0.1.0"
+description = "Skeletal animation as hanim's channels: skeletons, clips compressed by ACL, blending, root motion, a pluggable pose-choosing stage, skin matrices"
+license     = "Apache-2.0"
+platforms   = ["linux", "macos", "windows", "emscripten"]
+repo        = "https://github.com/Sunrisepeak/hanim"
+
+[package.metadata.openmui]
+primary-module = "hanim.skeleton"  # the package is sunrisepeak.hanim.skeleton; its module keeps the name (D-292)
+maturity = "preview"  # release plan §2.1: stable, preview or experimental (lint maturity)
+separate = "library: skeletons and clips for games and benchmarks"
+reexports = ["sunrisepeak.hanim.core", "mlibs.math"]  # what its interface re-exports (lint module-closure)
+kind  = "module"
+agent = "subject"
+
+[targets.hanim-skeleton]
+kind = "lib"
+
+[build]
+sources  = ["src/*.cppm", "src/*.cpp", "src/native/*.cpp"]
+cxxflags = ["-fno-fast-math", "-ffp-contract=off"]
+
+[dependencies]
+sunrisepeak.hanim.core = { path = "../core" }
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+# Whether the target can start threads (the Web cannot): step_all's workers.
+mcpplibs.os        = "0.4.14"
+mcpplibs.mwrap.acl = "2.1.0"
+
+[features]
+# glTF's skins and animations (mrender.asset reads them as numbers) as skeletons and clips: module hanim.skeleton.gltf.
+gltf  = { sources = ["src/gltf/*.cppm", "src/gltf/*.cpp"] }
+# Characters as an agent's subject (src/agent/, module hanim.skeleton.agent; D-174).
+agent = { sources = ["src/agent/*.cppm", "src/agent/*.cpp"] }
+
+[feature-deps.gltf]
+mrender.asset = { git = "https://github.com/meng-engine/mrender", rev = "4d5de349c916ea6f025c2a2f6a866b721f49b642" }
+
+[feature-deps.agent]
+mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mlibs.control = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+openlifa.openas = "0.2.1"

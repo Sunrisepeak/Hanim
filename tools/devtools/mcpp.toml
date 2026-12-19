@@ -1,0 +1,29 @@
+# sunrisepeak.hanim.devtools — hanim's tool (design 2026-12-17 §5.1, D-312): the repositories' common commands
+# (mlibs.devtools: the lint, ci and its lanes, govern, api, docs …) as this repository's own program, `hanim-devtools`
+# (`mcpp run` runs no program of a dependency). Checks of hanim's own join them here.
+[package]
+namespace   = "sunrisepeak.hanim"
+name        = "devtools"
+version     = "0.1.0"
+description = "Hanim's tool: the repositories' common commands for this repository"
+license     = "Apache-2.0"
+repo        = "https://github.com/Sunrisepeak/hanim"
+
+[package.metadata.openmui]
+maturity = "stable"  # its project's label (release plan §2.1): stable, preview or experimental (lint maturity)
+separate = "product: hanim's tool"
+kind = "tool"
+agent = { library = "a contributors' tool: its commands are CI's and a person's, its records JSON reports; no subject of its own" }
+
+[targets.hanim-devtools]
+kind = "bin"
+main = "src/main.cpp"
+
+[build]
+sources = ["src/*.cpp"]
+
+[dependencies]
+mlibs.devtools = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }  # the common commands
+
+[dev-dependencies]
+mcpplibs.mtest = "0.11.6"
