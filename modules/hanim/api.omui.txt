@@ -4,25 +4,25 @@ export import :selected;
 export import hanim.engine;
 export import hanim.control;
 namespace hanim::agent {
-  class Stage : public mlibs::agent::Subject {
+  class Stage : public meng::agent::Subject {
     explicit Stage(Engine& engine) : engine_(engine);
     void offer(std::string name, Program program);
     [[nodiscard]] std::string_view name() const noexcept override;
     [[nodiscard]] std::string_view interface_name() const noexcept override;
-    [[nodiscard]] mlibs::agent::Capabilities capabilities() const noexcept override;
-    [[nodiscard]] std::span<const mlibs::control::CatalogEntry> operations() const noexcept override;
+    [[nodiscard]] meng::agent::Capabilities capabilities() const noexcept override;
+    [[nodiscard]] std::span<const meng::agent::control::CatalogEntry> operations() const noexcept override;
     [[nodiscard]] std::string_view listing() const noexcept override;
-    [[nodiscard]] mlibs::control::Guide guide() const noexcept override;
+    [[nodiscard]] meng::agent::control::Guide guide() const noexcept override;
     [[nodiscard]] std::uint64_t state_hash() const override;
-    void operate(std::string_view operation, const mlibs::agent::Request& request, mlibs::agent::Answer& answer) override;
+    void operate(std::string_view operation, const meng::agent::Request& request, meng::agent::Answer& answer) override;
   };
 }
 == hanim.control
 export import hanim.engine;
-export import mlibs.control;
+export import meng.agent.control;
 export import :catalog;
 namespace hanim::control {
-  [[nodiscard]] std::span<const mlibs::control::CatalogEntry> operations() noexcept;
+  [[nodiscard]] std::span<const meng::agent::control::CatalogEntry> operations() noexcept;
   enum class Error : std::uint8_t { admission, engine };
   struct Failure {
     Error code = Error::admission;
@@ -38,39 +38,39 @@ namespace hanim::control {
   };
   template<class T> using Reply = std::expected<Receipt<T>,Failure>;
   class Controller {
-    Controller(Engine& engine,std::shared_ptr<const mlibs::control::Access> access, mlibs::control::InvocationContext& context) : engine_(engine),access_(std::move(access)),context_(context);
+    Controller(Engine& engine,std::shared_ptr<const meng::agent::control::Access> access, meng::agent::control::InvocationContext& context) : engine_(engine),access_(std::move(access)),context_(context);
     Controller(const Controller&) = delete;
     Controller& operator=(const Controller&) = delete;
-    [[nodiscard]] Reply<PreparedProgram> prepare(const mlibs::control::Invocation&,const Program&,ProgramLimits = {…});
-    [[nodiscard]] Reply<PlaybackRef> play(const mlibs::control::Invocation&,const Program&,ProgramLimits = {…});
-    [[nodiscard]] Reply<PlaybackRef> play(const mlibs::control::Invocation&,PreparedProgram);
-    [[nodiscard]] Reply<std::vector<PlaybackInfo>> list(const mlibs::control::Invocation&);
-    [[nodiscard]] Reply<PlaybackInfo> inspect(const mlibs::control::Invocation&,PlaybackRef);
-    [[nodiscard]] Reply<PreparedProgram> plan(const mlibs::control::Invocation&,PlaybackRef);
-    [[nodiscard]] Reply<void> seek(const mlibs::control::Invocation&,PlaybackRef,seconds);
-    [[nodiscard]] Reply<void> seek_progress(const mlibs::control::Invocation&,PlaybackRef,double);
-    [[nodiscard]] Reply<void> pause(const mlibs::control::Invocation&,PlaybackRef);
-    [[nodiscard]] Reply<void> resume(const mlibs::control::Invocation&,PlaybackRef);
-    [[nodiscard]] Reply<void> reverse(const mlibs::control::Invocation&,PlaybackRef);
-    [[nodiscard]] Reply<void> rate(const mlibs::control::Invocation&,PlaybackRef,double);
-    [[nodiscard]] Reply<void> cancel(const mlibs::control::Invocation&,PlaybackRef,CancelMode = CancelMode::hold);
-    [[nodiscard]] Reply<void> release(const mlibs::control::Invocation&,PlaybackRef);
+    [[nodiscard]] Reply<PreparedProgram> prepare(const meng::agent::control::Invocation&,const Program&,ProgramLimits = {…});
+    [[nodiscard]] Reply<PlaybackRef> play(const meng::agent::control::Invocation&,const Program&,ProgramLimits = {…});
+    [[nodiscard]] Reply<PlaybackRef> play(const meng::agent::control::Invocation&,PreparedProgram);
+    [[nodiscard]] Reply<std::vector<PlaybackInfo>> list(const meng::agent::control::Invocation&);
+    [[nodiscard]] Reply<PlaybackInfo> inspect(const meng::agent::control::Invocation&,PlaybackRef);
+    [[nodiscard]] Reply<PreparedProgram> plan(const meng::agent::control::Invocation&,PlaybackRef);
+    [[nodiscard]] Reply<void> seek(const meng::agent::control::Invocation&,PlaybackRef,seconds);
+    [[nodiscard]] Reply<void> seek_progress(const meng::agent::control::Invocation&,PlaybackRef,double);
+    [[nodiscard]] Reply<void> pause(const meng::agent::control::Invocation&,PlaybackRef);
+    [[nodiscard]] Reply<void> resume(const meng::agent::control::Invocation&,PlaybackRef);
+    [[nodiscard]] Reply<void> reverse(const meng::agent::control::Invocation&,PlaybackRef);
+    [[nodiscard]] Reply<void> rate(const meng::agent::control::Invocation&,PlaybackRef,double);
+    [[nodiscard]] Reply<void> cancel(const meng::agent::control::Invocation&,PlaybackRef,CancelMode = CancelMode::hold);
+    [[nodiscard]] Reply<void> release(const meng::agent::control::Invocation&,PlaybackRef);
   };
 }
 == hanim.control:catalog
 namespace hanim::control {
-  inline constexpr std::array<mlibs::control::Parameter, 1> parameters_animation_prepare{…};
-  inline constexpr std::array<mlibs::control::Parameter, 1> parameters_animation_play{…};
-  inline constexpr std::array<mlibs::control::Parameter, 1> parameters_animation_inspect{…};
-  inline constexpr std::array<mlibs::control::Parameter, 1> parameters_animation_plan{…};
-  inline constexpr std::array<mlibs::control::Parameter, 2> parameters_animation_seek{…};
-  inline constexpr std::array<mlibs::control::Parameter, 2> parameters_animation_seek_progress{…};
-  inline constexpr std::array<mlibs::control::Parameter, 1> parameters_animation_pause{…};
-  inline constexpr std::array<mlibs::control::Parameter, 1> parameters_animation_resume{…};
-  inline constexpr std::array<mlibs::control::Parameter, 1> parameters_animation_reverse{…};
-  inline constexpr std::array<mlibs::control::Parameter, 2> parameters_animation_rate{…};
-  inline constexpr std::array<mlibs::control::Parameter, 2> parameters_animation_cancel{…};
-  inline constexpr std::array<mlibs::control::Parameter, 1> parameters_animation_release{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_prepare{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_play{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_inspect{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_plan{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_animation_seek{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_animation_seek_progress{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_pause{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_resume{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_reverse{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_animation_rate{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_animation_cancel{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_release{…};
   inline constexpr std::array<std::string_view, 1> examples_animation_prepare{…};
   inline constexpr std::array<std::string_view, 1> examples_animation_play{…};
   inline constexpr std::array<std::string_view, 1> examples_animation_list{…};
@@ -84,7 +84,7 @@ namespace hanim::control {
   inline constexpr std::array<std::string_view, 1> examples_animation_rate{…};
   inline constexpr std::array<std::string_view, 1> examples_animation_cancel{…};
   inline constexpr std::array<std::string_view, 1> examples_animation_release{…};
-  inline constexpr std::array<mlibs::control::CatalogEntry, 13> catalog{…};
+  inline constexpr std::array<meng::agent::control::CatalogEntry, 13> catalog{…};
   inline constexpr std::array<std::string_view, 1> steps_see_what_is_playing{…};
   inline constexpr std::array<std::string_view, 2> steps_inspect_a_playback{…};
   inline constexpr std::array<std::string_view, 3> steps_scrub_to_the_middle{…};
@@ -92,8 +92,8 @@ namespace hanim::control {
   inline constexpr std::array<std::string_view, 3> steps_prepare_and_play{…};
   inline constexpr std::array<std::string_view, 7> steps_look_at_the_whole_course{…};
   inline constexpr std::array<std::string_view, 2> steps_finish_a_playback{…};
-  inline constexpr std::array<mlibs::control::Task, 7> guide_tasks{…};
-  inline constexpr mlibs::control::Guide guide{…};
+  inline constexpr std::array<meng::agent::control::Task, 7> guide_tasks{…};
+  inline constexpr meng::agent::control::Guide guide{…};
 }
 namespace hanim::control {
   inline constexpr std::string_view listing{…};

@@ -1,16 +1,16 @@
 // hanim.studio:sources — animation documents as a design's sources (D-160's L0; hanim's design adapter, D-204): the
-// `*.animation.xdef.json` of a directory, for Live Design's history and a workspace (mlibs.agent's Workspace) to
+// `*.animation.xdef.json` of a directory, for Live Design's history and a workspace (meng.agent's Workspace) to
 // hold beside other domains. An edit is checked whole before anything is written — every document must read and
 // open — and what runs is what the documents do: each one sampled at sixteen moments across its length, every
-// object's drawn state hashed. Its contract is mlibs.agent.sources@1 (mlibs.agent.cts).
+// object's drawn state hashed. Its contract is meng.agent.sources@1 (meng.agent.cts).
 export module hanim.studio:sources;
 
 import std;
-import mlibs.agent;
+import meng.agent;
 
 export namespace hanim::studio {
 
-class DocumentSources final : public mlibs::agent::Sources {
+class DocumentSources final : public meng::agent::Sources {
 public:
     // The documents of `directory` (each `<name>.animation.xdef.json`, the directory's own, not below it).
     explicit DocumentSources(std::filesystem::path directory) : directory_(std::move(directory)) {}

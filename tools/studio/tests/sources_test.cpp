@@ -1,14 +1,14 @@
-// hanim's design adapter (hanim.studio:sources) keeps the design adapter's contract (mlibs.agent.sources@1): a
+// hanim's design adapter (hanim.studio:sources) keeps the design adapter's contract (meng.agent.sources@1): a
 // directory of animation documents read the same twice, its own texts no change, an edit to the timing seen in
 // what runs and taken back, a document that does not read refused with nothing written.
 import std;
-import mlibs.agent.cts;
+import meng.agent.cts;
 import hanim.studio;
 import mcpplibs.mtest;
 import mcpplibs.os;
 
 using namespace mcpplibs::mtest;
-namespace contract = mlibs::agent::cts;
+namespace contract = meng::agent::cts;
 
 namespace {
 
@@ -17,7 +17,7 @@ std::filesystem::path here() { return std::filesystem::path(std::source_location
 std::string bounce() { return mcpplibs::os::fs::read(here().parent_path() / "examples" / "bounce.animation.xdef.json").value_or(""); }
 
 // A directory of its own with the example in it, the same first state each time.
-std::unique_ptr<mlibs::agent::Sources> made() {
+std::unique_ptr<meng::agent::Sources> made() {
     static int made_so_far = 0;
     const auto directory = temp_dir() / std::format("documents-{}", ++made_so_far);
     std::error_code error;
@@ -48,10 +48,10 @@ static UTest cases{"hanim.studio.sources", [] {
         expect(eq(texts.size(), std::size_t{1}));
         texts["drop.animation.xdef.json"] = bounce();
         texts.erase("bounce.animation.xdef.json");
-        const auto applied = sources->apply(texts, mlibs::agent::Sources::Reason::edit);
+        const auto applied = sources->apply(texts, meng::agent::Sources::Reason::edit);
         expect(applied && applied->contains("drop.animation.xdef.json") && applied->contains(R"("removed":["bounce.animation.xdef.json"])")) << (applied ? *applied : applied.error());
         expect(sources->texts().size() == 1u && sources->texts().contains("drop.animation.xdef.json"));
-        const auto stray = sources->apply({{"notes.txt", "hello"}}, mlibs::agent::Sources::Reason::edit);
+        const auto stray = sources->apply({{"notes.txt", "hello"}}, meng::agent::Sources::Reason::edit);
         expect(!stray && stray.error().contains("no animation document")) << "only the directory's animation documents";
     };
 }};

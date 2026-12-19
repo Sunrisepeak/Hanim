@@ -30,12 +30,12 @@ sources  = ["src/*.cppm", "src/*.cpp"]
 cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
 
 [dependencies]
-mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
-mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "bbb42e6ab1746c3650a674d0f58d8b348780d4f5" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "bbb42e6ab1746c3650a674d0f58d8b348780d4f5" }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "bbb42e6ab1746c3650a674d0f58d8b348780d4f5" }
 "sunrisepeak.hanim.core" = { path = "../core" }
 sunrisepeak.hanim = { path = "../hanim", default-features = false, features = ["object"] }
-mrender.vector = { git = "https://github.com/meng-engine/mrender", rev = "4d5de349c916ea6f025c2a2f6a866b721f49b642" }
+mrender.vector = { git = "https://github.com/meng-engine/mrender", rev = "2f7617a56f7dc745ff6999f4baf783e078a8be5e" }
 
 # The files of tests/visual/ are one program, run a file at a time: one link of the closure for all of them. Files
 # directly in tests/ stay a program each: they count allocations with an operator new of their own.
@@ -44,7 +44,7 @@ programs = "directory"
 
 [dev-dependencies]
 mcpplibs.mtest = "0.11.6"
-mrender.raster = { git = "https://github.com/meng-engine/mrender", rev = "4d5de349c916ea6f025c2a2f6a866b721f49b642" }
+mrender.raster = { git = "https://github.com/meng-engine/mrender", rev = "2f7617a56f7dc745ff6999f4baf783e078a8be5e" }
 # shape_morph_test: a prepared morph drawn by the renderer, written out as pictures.
-mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "bbb42e6ab1746c3650a674d0f58d8b348780d4f5" }
 mcpplibs.os     = "0.4.14"

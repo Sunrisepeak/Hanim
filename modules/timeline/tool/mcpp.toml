@@ -18,7 +18,7 @@ primary-module = "hanim.timeline.tool"  # the package is sunrisepeak.hanim.timel
 maturity = "stable"  # release plan §2.1: stable, preview or experimental (lint maturity)
 separate = "product: the hanim-timeline command"
 kind = "tool"
-reexports = ["mlibs.agent"]  # what its interface re-exports (lint module-closure)
+reexports = ["meng.agent"]  # what its interface re-exports (lint module-closure)
 agent = "tool"
 
 [targets.hanim-timeline-tool]
@@ -32,12 +32,12 @@ main = "src/main.cpp"
 sources = ["src/*.cppm", "src/*.cpp", "src/catalog/*.cppm"]
 
 [dependencies]
-# The command is the subject `timeline` behind the tool kernel's entries (mlibs.agent:host, T0).
-mlibs.agent = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
-mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+# The command is the subject `timeline` behind the tool kernel's entries (meng.agent:host, T0).
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "6f6746217feafe19640827acb2e0bf9e1db12b75" }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "bbb42e6ab1746c3650a674d0f58d8b348780d4f5" }
 openlifa.openas  = "0.2.1"
 sunrisepeak.hanim.timeline = { path = ".." }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "54c330639b509c410c7c89708954d8bab3998031" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "bbb42e6ab1746c3650a674d0f58d8b348780d4f5" }
 mcpplibs.os      = "0.4.14"
 nlohmann.json    = "3.12.0"
 

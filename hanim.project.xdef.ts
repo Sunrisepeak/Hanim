@@ -10,7 +10,7 @@ export default defineProject({
     tier: "foundation",
     layer: 2,
     repository: "https://github.com/Sunrisepeak/hanim",
-    dependsOn: ["mlibs", "mrender"],
+    dependsOn: ["mlibs", "magent", "mrender"],
     // What the lint keeps of its paths (design 2026-12-17 §5.1), each a path of this repository.
     lint: {
         // Its core and its timeline (tracks of clips, their file and edits) are of base, on hanim.core and mlibs alone;
@@ -19,9 +19,9 @@ export default defineProject({
         deterministic: ["modules/core", "modules/hanim"],
         closures: [
             // hanim by default is its engine: control and the stage as an agent's subject are features a consumer asks for
-            { package: "sunrisepeak.hanim", never: ["omui", "mlibs.agent", "mlibs.json", "mlibs.control", "mrender", "meng.matter", "meng.cellular"] },
+            { package: "sunrisepeak.hanim", never: ["omui", "meng.agent", "mlibs.json", "meng.agent.control", "mrender", "meng.matter", "meng.cellular"] },
             // skeletal animation by default is its channels, ACL and the player: glTF (mrender.asset) and the subject are features
-            { package: "sunrisepeak.hanim.skeleton", never: ["omui", "mrender", "mlibs.agent", "mlibs.json", "mlibs.control", "meng"] },
+            { package: "sunrisepeak.hanim.skeleton", never: ["omui", "mrender", "meng.agent", "mlibs.json", "meng.agent.control", "meng"] },
         ],
         agentSurface: ["modules", "tools"],
         scripts: [

@@ -3,48 +3,48 @@
 export module hanim.control:catalog;
 
 import std;
-import mlibs.control;
+import meng.agent.control;
 
 export namespace hanim::control {
 
-inline constexpr std::array<mlibs::control::Parameter, 1> parameters_animation_prepare{{
+inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_prepare{{
     {"program", "program", "the composition to prepare", false},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 1> parameters_animation_play{{
+inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_play{{
     {"program", "program", "a composition or a prepared plan", false},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 1> parameters_animation_inspect{{
+inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_inspect{{
     {"playback", "playback", "", false},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 1> parameters_animation_plan{{
+inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_plan{{
     {"playback", "playback", "", false},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 2> parameters_animation_seek{{
+inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_animation_seek{{
     {"playback", "playback", "", false},
     {"position", "seconds", "from its start", false},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 2> parameters_animation_seek_progress{{
+inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_animation_seek_progress{{
     {"playback", "playback", "", false},
     {"progress", "number", "0 to 1 (not for a program looping forever)", false},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 1> parameters_animation_pause{{
+inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_pause{{
     {"playback", "playback", "", false},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 1> parameters_animation_resume{{
+inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_resume{{
     {"playback", "playback", "", false},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 1> parameters_animation_reverse{{
+inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_reverse{{
     {"playback", "playback", "", false},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 2> parameters_animation_rate{{
+inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_animation_rate{{
     {"playback", "playback", "", false},
     {"rate", "number", "nonzero; negative plays backwards", false},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 2> parameters_animation_cancel{{
+inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_animation_cancel{{
     {"playback", "playback", "", false},
     {"restore", "bool", "back to its first pose", true},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 1> parameters_animation_release{{
+inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_release{{
     {"playback", "playback", "", false},
 }};
 inline constexpr std::array<std::string_view, 1> examples_animation_prepare{{
@@ -87,21 +87,21 @@ inline constexpr std::array<std::string_view, 1> examples_animation_release{{
     "{\"op\":\"animation.release\",\"playback\":{\"slot\":0,\"generation\":1}}",
 }};
 
-// Prepare, play, inspect and steer animations on a host's one Engine. Authoring in code (writing a Program) is hanim's C++ and script API; documents, which cover shapes and the common steps, are hanim.studio's catalog. Rendering is mrender's; permission is the person's (mlibs.control and openas).
-inline constexpr std::array<mlibs::control::CatalogEntry, 13> catalog{{
-    {{"animation.prepare", openas::Effect::read, false}, "Prepare an immutable animation plan", parameters_animation_prepare, "plan", mlibs::control::Cost::bounded, "", false, false, false, examples_animation_prepare},
-    {{"animation.play", openas::Effect::reversible, false}, "Start an authored or prepared animation", parameters_animation_play, "playback", mlibs::control::Cost::bounded, "animation.cancel with restore puts its objects back", false, false, false, examples_animation_play},
-    {{"animation.list", openas::Effect::read, false}, "List owned playback identities and transport state", {}, "json", mlibs::control::Cost::instant, "", false, false, false, examples_animation_list},
-    {{"animation.inspect", openas::Effect::read, false}, "Read one playback's transport state", parameters_animation_inspect, "json", mlibs::control::Cost::instant, "", false, false, false, examples_animation_inspect},
-    {{"animation.plan", openas::Effect::read, false}, "Read its immutable plan and channels", parameters_animation_plan, "plan", mlibs::control::Cost::instant, "", false, false, false, examples_animation_plan},
-    {{"animation.seek", openas::Effect::reversible, false}, "Sample absolute seconds", parameters_animation_seek, "", mlibs::control::Cost::frame, "seek back to the position animation.inspect read", false, false, false, examples_animation_seek},
-    {{"animation.seek-progress", openas::Effect::reversible, false}, "Sample normalized progress", parameters_animation_seek_progress, "", mlibs::control::Cost::frame, "seek back to the progress animation.inspect read", false, false, false, examples_animation_seek_progress},
-    {{"animation.pause", openas::Effect::reversible, false}, "Pause transport", parameters_animation_pause, "", mlibs::control::Cost::instant, "animation.resume", false, false, false, examples_animation_pause},
-    {{"animation.resume", openas::Effect::reversible, false}, "Resume transport", parameters_animation_resume, "", mlibs::control::Cost::instant, "animation.pause", false, false, false, examples_animation_resume},
-    {{"animation.reverse", openas::Effect::reversible, false}, "Reverse transport direction", parameters_animation_reverse, "", mlibs::control::Cost::instant, "animation.reverse again", false, false, false, examples_animation_reverse},
-    {{"animation.rate", openas::Effect::reversible, false}, "Set a nonzero signed rate", parameters_animation_rate, "", mlibs::control::Cost::instant, "animation.rate with the rate animation.inspect read", false, false, false, examples_animation_rate},
-    {{"animation.cancel", openas::Effect::irreversible, false}, "Cancel a playback; optionally restore its initial pose", parameters_animation_cancel, "", mlibs::control::Cost::instant, "none: a cancelled playback stays cancelled (play its program again)", false, false, false, examples_animation_cancel},
-    {{"animation.release", openas::Effect::irreversible, false}, "Release a playback and invalidate its handle", parameters_animation_release, "", mlibs::control::Cost::instant, "none: the handle is gone (play its program again for a new one)", false, false, false, examples_animation_release},
+// Prepare, play, inspect and steer animations on a host's one Engine. Authoring in code (writing a Program) is hanim's C++ and script API; documents, which cover shapes and the common steps, are hanim.studio's catalog. Rendering is mrender's; permission is the person's (meng.agent.control and openas).
+inline constexpr std::array<meng::agent::control::CatalogEntry, 13> catalog{{
+    {{"animation.prepare", openas::Effect::read, false}, "Prepare an immutable animation plan", parameters_animation_prepare, "plan", meng::agent::control::Cost::bounded, "", false, false, false, examples_animation_prepare},
+    {{"animation.play", openas::Effect::reversible, false}, "Start an authored or prepared animation", parameters_animation_play, "playback", meng::agent::control::Cost::bounded, "animation.cancel with restore puts its objects back", false, false, false, examples_animation_play},
+    {{"animation.list", openas::Effect::read, false}, "List owned playback identities and transport state", {}, "json", meng::agent::control::Cost::instant, "", false, false, false, examples_animation_list},
+    {{"animation.inspect", openas::Effect::read, false}, "Read one playback's transport state", parameters_animation_inspect, "json", meng::agent::control::Cost::instant, "", false, false, false, examples_animation_inspect},
+    {{"animation.plan", openas::Effect::read, false}, "Read its immutable plan and channels", parameters_animation_plan, "plan", meng::agent::control::Cost::instant, "", false, false, false, examples_animation_plan},
+    {{"animation.seek", openas::Effect::reversible, false}, "Sample absolute seconds", parameters_animation_seek, "", meng::agent::control::Cost::frame, "seek back to the position animation.inspect read", false, false, false, examples_animation_seek},
+    {{"animation.seek-progress", openas::Effect::reversible, false}, "Sample normalized progress", parameters_animation_seek_progress, "", meng::agent::control::Cost::frame, "seek back to the progress animation.inspect read", false, false, false, examples_animation_seek_progress},
+    {{"animation.pause", openas::Effect::reversible, false}, "Pause transport", parameters_animation_pause, "", meng::agent::control::Cost::instant, "animation.resume", false, false, false, examples_animation_pause},
+    {{"animation.resume", openas::Effect::reversible, false}, "Resume transport", parameters_animation_resume, "", meng::agent::control::Cost::instant, "animation.pause", false, false, false, examples_animation_resume},
+    {{"animation.reverse", openas::Effect::reversible, false}, "Reverse transport direction", parameters_animation_reverse, "", meng::agent::control::Cost::instant, "animation.reverse again", false, false, false, examples_animation_reverse},
+    {{"animation.rate", openas::Effect::reversible, false}, "Set a nonzero signed rate", parameters_animation_rate, "", meng::agent::control::Cost::instant, "animation.rate with the rate animation.inspect read", false, false, false, examples_animation_rate},
+    {{"animation.cancel", openas::Effect::irreversible, false}, "Cancel a playback; optionally restore its initial pose", parameters_animation_cancel, "", meng::agent::control::Cost::instant, "none: a cancelled playback stays cancelled (play its program again)", false, false, false, examples_animation_cancel},
+    {{"animation.release", openas::Effect::irreversible, false}, "Release a playback and invalidate its handle", parameters_animation_release, "", meng::agent::control::Cost::instant, "none: the handle is gone (play its program again for a new one)", false, false, false, examples_animation_release},
 }};
 
 inline constexpr std::array<std::string_view, 1> steps_see_what_is_playing{{
@@ -139,8 +139,8 @@ inline constexpr std::array<std::string_view, 2> steps_finish_a_playback{{
     "{\"op\":\"animation.list\"}",
     "{\"op\":\"animation.cancel\",\"playback\":{\"$last\":\"/playbacks/0/playback\"},\"restore\":true}",
 }};
-inline constexpr std::array<mlibs::control::Task, 7> guide_tasks{{
-    {"see-what-is-playing", "List the playbacks here: each one's handle (what every other operation takes as `playback`), its program and where its transport is", steps_see_what_is_playing, "Read the catalog listing first: `read` operations change nothing, `reversible` ones say their undo, `irreversible` ones (`animation.cancel`, `animation.release`) cannot be taken back. A host admits each call through `mlibs.control`: development sessions are pre-authorized, release profiles ask the person, and a refusal is an answer, not an error to retry around. Everything after names a playback by the handle `animation.list` or `animation.play` gives."},
+inline constexpr std::array<meng::agent::control::Task, 7> guide_tasks{{
+    {"see-what-is-playing", "List the playbacks here: each one's handle (what every other operation takes as `playback`), its program and where its transport is", steps_see_what_is_playing, "Read the catalog listing first: `read` operations change nothing, `reversible` ones say their undo, `irreversible` ones (`animation.cancel`, `animation.release`) cannot be taken back. A host admits each call through `meng.agent.control`: development sessions are pre-authorized, release profiles ask the person, and a refusal is an answer, not an error to retry around. Everything after names a playback by the handle `animation.list` or `animation.play` gives."},
     {"inspect-a-playback", "List the playbacks and read the first one whole: its transport, tracks and segments (`$last` takes its handle from the list's answer)", steps_inspect_a_playback},
     {"scrub-to-the-middle", "Put the first playback at half its length and see where its transport is", steps_scrub_to_the_middle},
     {"pause-a-playback", "Pause the first playback and see its state", steps_pause_a_playback, "Steer with `animation.pause`, `resume`, `reverse` and `rate`; each says its undo."},
@@ -148,17 +148,17 @@ inline constexpr std::array<mlibs::control::Task, 7> guide_tasks{{
     {"look-at-the-whole-course", "Seek to the start, a middle and the end of a playback and read it at each", steps_look_at_the_whole_course, "A motion is judged by its intermediate frames, not its ends: `animation.seek` (or `animation.seek-progress`) to the start, several middles and the end, reading `animation.inspect` and drawing each with the shared renderer (hanim.render.vector into mrender's CPU raster). Seeking is exact and repeatable: the same time gives the same frame, frames sampled at the same time twice are bit-identical, and out-of-order seeks give the same frames. At the end the objects are where the program says: `animation.inspect`, and a drawn frame, show it."},
     {"finish-a-playback", "Cancel a playback that is no longer needed and put its objects back", steps_finish_a_playback, "Finish with `animation.cancel` (with `restore` to put the objects back to their first pose) or `animation.release` when the playback is no longer needed. Both are irreversible."},
 }};
-inline constexpr mlibs::control::Guide guide{"Prepare, play, inspect and steer animations on a host's one Engine. Authoring in code (writing a Program) is hanim's C++ and script API; documents, which cover shapes and the common steps, are hanim.studio's catalog. Rendering is mrender's; permission is the person's (mlibs.control and openas).", guide_tasks};
+inline constexpr meng::agent::control::Guide guide{"Prepare, play, inspect and steer animations on a host's one Engine. Authoring in code (writing a Program) is hanim's C++ and script API; documents, which cover shapes and the common steps, are hanim.studio's catalog. Rendering is mrender's; permission is the person's (meng.agent.control and openas).", guide_tasks};
 }  // namespace hanim::control
 
 // The listing (hanim.ops.json), as written beside this file, after its mark (mlibs.apart: data a page
 // carries apart until it is first read — a reader asks for it through mlibs::apart::present).
 namespace hanim::control::carried {
-inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "11287\0" "" R"listing({
+inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "11297\0" "" R"listing({
   "kind": "omui.ops",
   "version": 2,
   "product": "hanim",
-  "doc": "Prepare, play, inspect and steer animations on a host's one Engine. Authoring in code (writing a Program) is hanim's C++ and script API; documents, which cover shapes and the common steps, are hanim.studio's catalog. Rendering is mrender's; permission is the person's (mlibs.control and openas).",
+  "doc": "Prepare, play, inspect and steer animations on a host's one Engine. Authoring in code (writing a Program) is hanim's C++ and script API; documents, which cover shapes and the common steps, are hanim.studio's catalog. Rendering is mrender's; permission is the person's (meng.agent.control and openas).",
   "tools": [
     {"name": "animation.prepare", "description": "Prepare an immutable animation plan", "effect": "read", "person": false, "delegated": false, "cost": "bounded", "undo": "", "undoable": false, "cancellable": false, "result": "plan",
      "examples": [{"op":"animation.prepare","program":"rise"}],
@@ -202,7 +202,7 @@ inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "11287\0" "" R"li
   ],
   "tiers": [],
   "tasks": [
-    {"name": "see-what-is-playing", "summary": "List the playbacks here: each one's handle (what every other operation takes as `playback`), its program and where its transport is", "doc": "Read the catalog listing first: `read` operations change nothing, `reversible` ones say their undo, `irreversible` ones (`animation.cancel`, `animation.release`) cannot be taken back. A host admits each call through `mlibs.control`: development sessions are pre-authorized, release profiles ask the person, and a refusal is an answer, not an error to retry around. Everything after names a playback by the handle `animation.list` or `animation.play` gives.", "steps": [
+    {"name": "see-what-is-playing", "summary": "List the playbacks here: each one's handle (what every other operation takes as `playback`), its program and where its transport is", "doc": "Read the catalog listing first: `read` operations change nothing, `reversible` ones say their undo, `irreversible` ones (`animation.cancel`, `animation.release`) cannot be taken back. A host admits each call through `meng.agent.control`: development sessions are pre-authorized, release profiles ask the person, and a refusal is an answer, not an error to retry around. Everything after names a playback by the handle `animation.list` or `animation.play` gives.", "steps": [
       {"op":"animation.list"}
     ]},
     {"name": "inspect-a-playback", "summary": "List the playbacks and read the first one whole: its transport, tracks and segments (`$last` takes its handle from the list's answer)", "steps": [
@@ -243,5 +243,5 @@ inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "11287\0" "" R"li
 }  // namespace hanim::control::carried
 
 export namespace hanim::control {
-inline constexpr std::string_view listing{carried::listing + 23, 11287};
+inline constexpr std::string_view listing{carried::listing + 23, 11297};
 }  // namespace hanim::control

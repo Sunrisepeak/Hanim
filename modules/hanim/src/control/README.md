@@ -1,7 +1,7 @@
 # hanim.control
 
 Optional native control of the same public Engine, selected by the existing
-product's `control` feature. It implies `engine` and adds `mlibs.control` /
+product's `control` feature. It implies `engine` and adds `meng.agent.control` /
 openas; it adds no UI, renderer, network, model or alternate player. Default
 Hanim and renderer-only consumers do not acquire this dependency.
 
@@ -17,12 +17,12 @@ import hanim; // exports hanim.control when selected
 auto made = hanim::Engine::make();
 if (!made) return;
 auto engine = std::move(*made);
-auto access = std::make_shared<mlibs::control::Access>(
-    mlibs::control::policy_for_profile("dev"));
-mlibs::control::InvocationContext context;
+auto access = std::make_shared<meng::agent::control::Access>(
+    meng::agent::control::policy_for_profile("dev"));
+meng::agent::control::InvocationContext context;
 hanim::control::Controller controller(engine, access, context);
 // Only the trusted host creates sessions and marks incoming requests remote.
-mlibs::control::Invocation request{
+meng::agent::control::Invocation request{
     .actor={openas::Kind::agent, "animator", {}}, .remote=true,
     .access=access, .session=access->open_session()};
 auto available = hanim::control::operations();
@@ -73,7 +73,7 @@ irreversible because their old handles cannot be resumed/restored by Controller.
 Normal Engine errors, including occupied objects and stale handles, remain in
 force; control does not bypass ownership to make a command succeed.
 
-Authorization belongs to `mlibs.control::OperationScope`, not a duplicated
+Authorization belongs to `meng.agent.control::OperationScope`, not a duplicated
 Hanim policy evaluator. It binds the originating actor/session and operation
 before authorization/domain callbacks; nested calls retain that authority and
 preview state. Current entered operations are checked separately from the

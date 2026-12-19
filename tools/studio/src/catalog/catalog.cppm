@@ -3,23 +3,23 @@
 export module hanim.studio:catalog;
 
 import std;
-import mlibs.control;
+import meng.agent.control;
 
 export namespace hanim::studio {
 
-inline constexpr std::array<mlibs::control::Parameter, 1> parameters_document_check{{
+inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_document_check{{
     {"file", "path", "a <name>.animation.xdef.json", false},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 2> parameters_document_sample{{
+inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_document_sample{{
     {"file", "path", "", false},
     {"at", "json", "the moments in seconds, one --at each", false},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 3> parameters_document_at{{
+inline constexpr std::array<meng::agent::control::Parameter, 3> parameters_document_at{{
     {"file", "path", "", false},
     {"at", "number", "the moment in seconds", false},
     {"object", "string", "only the steps that move this object", true},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 6> parameters_document_vary{{
+inline constexpr std::array<meng::agent::control::Parameter, 6> parameters_document_vary{{
     {"file", "path", "", false},
     {"set", "string", "the JSON pointer of the value to vary (a key the step lacks is added)", false},
     {"value", "json", "each value, as JSON, one --value each (15 at most)", false},
@@ -27,7 +27,7 @@ inline constexpr std::array<mlibs::control::Parameter, 6> parameters_document_va
     {"frames", "integer", "evenly spaced over the longest variant (8 by default)", true},
     {"at", "json", "given moments instead", true},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 6> parameters_document_render{{
+inline constexpr std::array<meng::agent::control::Parameter, 6> parameters_document_render{{
     {"file", "path", "", false},
     {"out", "path", "the prefix of the files written", false},
     {"frames", "integer", "1 … 240 evenly spaced (9 by default)", true},
@@ -52,12 +52,12 @@ inline constexpr std::array<std::string_view, 1> examples_document_render{{
 }};
 
 // Check, sample, point into, vary and render hanim animation documents (<name>.animation.xdef.json) headless, as the `hanim` command by each operation's name (`hanim document.check --file FILE`) or a tool of `hanim mcp`: a line of record each, exit 0 done, 1 the document's problems, 2 arguments that make no request. Operating a running host's Engine is hanim's own catalog; authoring in code is hanim's C++ API.
-inline constexpr std::array<mlibs::control::CatalogEntry, 5> catalog{{
-    {{"document.check", openas::Effect::read, false}, "The document's plan (duration, tracks, segments, markers, stage size) and the operations it took, or every problem at its JSON pointer (syntax at line and column)", parameters_document_check, "json", mlibs::control::Cost::bounded, "", false, false, false, examples_document_check},
-    {{"document.sample", openas::Effect::read, false}, "Every object at given moments: drawn or not, position, scale, rotation, fill, group opacity and the bounds it covers", parameters_document_sample, "json", mlibs::control::Cost::bounded, "", false, false, false, examples_document_sample},
-    {{"document.at", openas::Effect::read, false}, "What governs a moment someone points at: the steps that run then (of one object, if given), innermost first — each one's JSON pointer, start, end, how far through it is, the objects it moves and its own JSON: what to change to change what is seen", parameters_document_at, "json", mlibs::control::Cost::bounded, "", false, false, false, examples_document_at},
-    {{"document.vary", openas::Effect::reversible, false}, "Alternatives a person picks from by looking: one value (at a JSON pointer) set several ways, every variant drawn at the same moments, a row each under the document as written — a sheet, each variant's document, and a report with each one's duration, frame hashes or problems", parameters_document_vary, "json", mlibs::control::Cost::heavy, "delete the written files", false, false, false, examples_document_vary},
-    {{"document.render", openas::Effect::reversible, false}, "The stage drawn at evenly spaced or given moments: PNG frames (and SVG), a strip of them, an optional animated WebP and a report with each frame's pixel hash and objects", parameters_document_render, "json", mlibs::control::Cost::heavy, "delete the written files", false, false, false, examples_document_render},
+inline constexpr std::array<meng::agent::control::CatalogEntry, 5> catalog{{
+    {{"document.check", openas::Effect::read, false}, "The document's plan (duration, tracks, segments, markers, stage size) and the operations it took, or every problem at its JSON pointer (syntax at line and column)", parameters_document_check, "json", meng::agent::control::Cost::bounded, "", false, false, false, examples_document_check},
+    {{"document.sample", openas::Effect::read, false}, "Every object at given moments: drawn or not, position, scale, rotation, fill, group opacity and the bounds it covers", parameters_document_sample, "json", meng::agent::control::Cost::bounded, "", false, false, false, examples_document_sample},
+    {{"document.at", openas::Effect::read, false}, "What governs a moment someone points at: the steps that run then (of one object, if given), innermost first — each one's JSON pointer, start, end, how far through it is, the objects it moves and its own JSON: what to change to change what is seen", parameters_document_at, "json", meng::agent::control::Cost::bounded, "", false, false, false, examples_document_at},
+    {{"document.vary", openas::Effect::reversible, false}, "Alternatives a person picks from by looking: one value (at a JSON pointer) set several ways, every variant drawn at the same moments, a row each under the document as written — a sheet, each variant's document, and a report with each one's duration, frame hashes or problems", parameters_document_vary, "json", meng::agent::control::Cost::heavy, "delete the written files", false, false, false, examples_document_vary},
+    {{"document.render", openas::Effect::reversible, false}, "The stage drawn at evenly spaced or given moments: PNG frames (and SVG), a strip of them, an optional animated WebP and a report with each frame's pixel hash and objects", parameters_document_render, "json", meng::agent::control::Cost::heavy, "delete the written files", false, false, false, examples_document_render},
 }};
 
 inline constexpr std::array<std::string_view, 2> steps_check_and_look{{
@@ -73,13 +73,13 @@ inline constexpr std::array<std::string_view, 1> steps_find_the_step_at_a_moment
 inline constexpr std::array<std::string_view, 1> steps_try_values_side_by_side{{
     "{\"op\":\"document.vary\",\"file\":\"studio/examples/bounce.animation.xdef.json\",\"set\":\"/program/items/0/duration\",\"value\":[0.8,1.2,1.6],\"out\":\"bounce-duration\"}",
 }};
-inline constexpr std::array<mlibs::control::Task, 4> guide_tasks{{
+inline constexpr std::array<meng::agent::control::Task, 4> guide_tasks{{
     {"check-and-look", "Check a document, then look at five of its frames", steps_check_and_look, "Start from an example close to the task: twenty, each composed from hanim's recipe library (`studio/examples/README.md`). Write `<name>.animation.xdef.json`: the stage, and objects each with a stable id, a shape (`rect`, `circle`, `ellipse`, `polygon`, `star`, or SVG `path` data), a fill or a stroke and where it stands. The program is steps: the recipes (entrances, exits, cues, idle loops, moves) for the common motions, `move_to`, `scale_to`, `morph` and the like with an ease or a spring for the rest, composed in `sequence`, `parallel`, `stagger` and `loop`. Put a `marker` at each moment the task names. `document.check` answers the plan, or every problem at its JSON pointer: fix them all, then check again; a composition hanim refuses (two recipes with effects on one object at once) is said there too. `document.render` with `frames` (8 is a good strip) gives the frames, a strip of them and a report with each frame's pixel hash: look at the whole course, not only its ends, as entrances appear only when they begin and later objects draw over earlier ones in the document's order. With `svg` each frame is written as SVG too: vectors at any size, to read exact positions, paths and colours rather than estimate them from pixels, and a frame's `islands` counts what had to stay pixels (none in the examples). The strip shows the motion asked for; keep the document, its samples and its strip's frame hashes as the record."},
     {"sample-the-moments", "Read every object's numbers at the moments that matter and between them", steps_sample_the_moments, "`document.sample` at the markers and between them gives positions, scales, rotations, fills, opacity and bounds: the numbers to hold against the task (where things end, how high, when, how many times). Every object stays where the task allows: compare the bounds at many moments against the stage."},
     {"find-the-step-at-a-moment", "Name the steps that govern a moment the person points at", steps_find_the_step_at_a_moment, "When the person points at a moment (and an object), such as \"here it is too slow\" or \"this bounce is too high\", `document.at` names the steps that govern it, innermost first. Change the innermost one's numbers at its JSON pointer, not a guess at which step it is; check, sample and render again, and show the person the same moment before and after."},
     {"try-values-side-by-side", "Draw one value set several ways, a row each, for the person to choose from", steps_try_values_side_by_side, "When the right value is a matter of taste (how high, how long, which ease), it is not picked for the person: `document.vary` draws each beside the document as written, a row each at the same moments. Show them the sheet, and apply the row they choose (its document is written beside it)."},
 }};
-inline constexpr mlibs::control::Guide guide{"Check, sample, point into, vary and render hanim animation documents (<name>.animation.xdef.json) headless, as the `hanim` command by each operation's name (`hanim document.check --file FILE`) or a tool of `hanim mcp`: a line of record each, exit 0 done, 1 the document's problems, 2 arguments that make no request. Operating a running host's Engine is hanim's own catalog; authoring in code is hanim's C++ API.", guide_tasks};
+inline constexpr meng::agent::control::Guide guide{"Check, sample, point into, vary and render hanim animation documents (<name>.animation.xdef.json) headless, as the `hanim` command by each operation's name (`hanim document.check --file FILE`) or a tool of `hanim mcp`: a line of record each, exit 0 done, 1 the document's problems, 2 arguments that make no request. Operating a running host's Engine is hanim's own catalog; authoring in code is hanim's C++ API.", guide_tasks};
 }  // namespace hanim::studio
 
 // The listing (studio.ops.json), as written beside this file, after its mark (mlibs.apart: data a page

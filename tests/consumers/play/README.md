@@ -11,7 +11,7 @@ public `hanim::import_path`, using the shared geometry view and owning contours.
 All playback modes exercise that representation boundary before the same public
 player and renderer produce their process pixels; no consumer-local parser is used.
 
-The host explicitly selects `mlibs.control` for shared openas authorization;
+The host explicitly selects `meng.agent.control` for shared openas authorization;
 hanim's default dependency graph does not import it. Both profiles also run
 `--agent-review`: 61 real CPU frames each for linear and curved morph paths and
 the `--properties` partial-target animation (translation/rotation/scale/color),
@@ -90,7 +90,7 @@ offline process review is not a real-time timing or human aesthetic acceptance.
 
 The validation host selects the product's optional `control` feature and uses
 public `hanim::control::Controller` for typed playback/query operations. Capture
-and its PNG output share `mlibs::control::OperationScope` and the same context.
+and its PNG output share `meng::agent::control::OperationScope` and the same context.
 Discovery, dry-run receipts, domain errors, object ownership conflicts, nested
 operation restrictions and revocation are checked on the actual Engine. This
 is still a validation host with trusted session construction, not a generic RPC

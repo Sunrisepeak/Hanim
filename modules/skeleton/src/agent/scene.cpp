@@ -2,7 +2,7 @@ module hanim.skeleton.agent;
 
 import std;
 import openas;
-import mlibs.agent;
+import meng.agent;
 import mlibs.json;
 
 namespace hanim::skeleton::agent {
@@ -136,7 +136,7 @@ std::string Scene::observed(const Crowd& crowd, std::optional<std::int64_t> budg
     return out + std::format("],\"more\":{}}}", count - shown);
 }
 
-void Scene::operate(std::string_view operation, const mlibs::agent::Request& request, mlibs::agent::Answer& answer) {
+void Scene::operate(std::string_view operation, const meng::agent::Request& request, meng::agent::Answer& answer) {
     const auto invalid = [&](std::string_view why) { answer.fail(openas::error_code::invalid_argument, why); };
     const Rig& rig = *crowd_.rig();
     const auto steps_of = [&]() -> std::optional<std::int64_t> {

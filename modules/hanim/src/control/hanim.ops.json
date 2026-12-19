@@ -2,7 +2,7 @@
   "kind": "omui.ops",
   "version": 2,
   "product": "hanim",
-  "doc": "Prepare, play, inspect and steer animations on a host's one Engine. Authoring in code (writing a Program) is hanim's C++ and script API; documents, which cover shapes and the common steps, are hanim.studio's catalog. Rendering is mrender's; permission is the person's (mlibs.control and openas).",
+  "doc": "Prepare, play, inspect and steer animations on a host's one Engine. Authoring in code (writing a Program) is hanim's C++ and script API; documents, which cover shapes and the common steps, are hanim.studio's catalog. Rendering is mrender's; permission is the person's (meng.agent.control and openas).",
   "tools": [
     {"name": "animation.prepare", "description": "Prepare an immutable animation plan", "effect": "read", "person": false, "delegated": false, "cost": "bounded", "undo": "", "undoable": false, "cancellable": false, "result": "plan",
      "examples": [{"op":"animation.prepare","program":"rise"}],
@@ -46,7 +46,7 @@
   ],
   "tiers": [],
   "tasks": [
-    {"name": "see-what-is-playing", "summary": "List the playbacks here: each one's handle (what every other operation takes as `playback`), its program and where its transport is", "doc": "Read the catalog listing first: `read` operations change nothing, `reversible` ones say their undo, `irreversible` ones (`animation.cancel`, `animation.release`) cannot be taken back. A host admits each call through `mlibs.control`: development sessions are pre-authorized, release profiles ask the person, and a refusal is an answer, not an error to retry around. Everything after names a playback by the handle `animation.list` or `animation.play` gives.", "steps": [
+    {"name": "see-what-is-playing", "summary": "List the playbacks here: each one's handle (what every other operation takes as `playback`), its program and where its transport is", "doc": "Read the catalog listing first: `read` operations change nothing, `reversible` ones say their undo, `irreversible` ones (`animation.cancel`, `animation.release`) cannot be taken back. A host admits each call through `meng.agent.control`: development sessions are pre-authorized, release profiles ask the person, and a refusal is an answer, not an error to retry around. Everything after names a playback by the handle `animation.list` or `animation.play` gives.", "steps": [
       {"op":"animation.list"}
     ]},
     {"name": "inspect-a-playback", "summary": "List the playbacks and read the first one whole: its transport, tracks and segments (`$last` takes its handle from the list's answer)", "steps": [

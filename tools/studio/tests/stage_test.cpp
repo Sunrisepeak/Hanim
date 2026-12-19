@@ -4,13 +4,13 @@
 // same session an agent has.
 import std;
 import hanim.agent;
-import mlibs.agent.cts;
+import meng.agent.cts;
 import mlibs.json;
 import mcpplibs.mtest;
 
 using namespace hanim;
 using namespace mcpplibs::mtest;
-namespace contract = mlibs::agent::cts;
+namespace contract = meng::agent::cts;
 
 namespace {
 
@@ -45,7 +45,7 @@ struct Answered {
     std::string                          error;
     [[nodiscard]] mlibs::json::Node operator[](std::string_view key) const { return data->root()["data"][key]; }
 };
-Answered ask(mlibs::agent::SubjectSession& session, std::string_view line) {
+Answered ask(meng::agent::SubjectSession& session, std::string_view line) {
     Answered out;
     session.request(line, [&](std::string_view record) {
         auto parsed = mlibs::json::Document::parse(record, "record");
@@ -68,7 +68,7 @@ UTest cases{"hanim.agent", [] {
         }
         const std::string playback = std::format(R"("playback":{{"slot":{},"generation":{}}})", playing.slot, playing.generation);
         const contract::Probe probe{
-            .make = []() -> std::unique_ptr<mlibs::agent::Subject> { return std::make_unique<Shown>(); },
+            .make = []() -> std::unique_ptr<meng::agent::Subject> { return std::make_unique<Shown>(); },
             .read = R"({"op":"animation.list"})",
             .change = std::format(R"({{"op":"animation.seek",{},"position":0.4}})", playback),
             .undo = std::format(R"({{"op":"animation.seek",{},"position":0}})", playback),
@@ -85,7 +85,7 @@ UTest cases{"hanim.agent", [] {
 
     "a program played by name is sought to a pose, held, turned back and let go"_test = [] {
         Shown stage;
-        mlibs::agent::SubjectSession session({&stage});
+        meng::agent::SubjectSession session({&stage});
         const auto prepared = ask(session, R"({"op":"animation.prepare","program":"rise"})");
         expect(prepared["duration"].number() == 2.0);
         const auto played = ask(session, R"({"op":"animation.play","program":"rise"})");

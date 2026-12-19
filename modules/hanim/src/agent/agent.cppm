@@ -5,7 +5,7 @@
 //
 //     hanim::agent::Stage stage(engine);
 //     stage.offer("intro", anim::to(card, PropertyTargets{.position = Vec2{200, 50}}).duration(seconds(1)));
-//     mlibs::agent::SubjectSession session({&stage});
+//     meng::agent::SubjectSession session({&stage});
 //     // → {"op":"animation.play","program":"intro"}        ← {"playback":{"slot":0,"generation":1}}
 //     // → {"op":"animation.seek-progress","playback":{"slot":0,"generation":1},"progress":0.5}
 //
@@ -22,14 +22,14 @@ export module hanim.agent;
 
 import std;
 import openas;
-import mlibs.agent;
-import mlibs.control;
+import meng.agent;
+import meng.agent.control;
 export import hanim.engine;
 export import hanim.control;
 
 export namespace hanim::agent {
 
-class Stage : public mlibs::agent::Subject {
+class Stage : public meng::agent::Subject {
 public:
     // The engine outlives the stage; whoever owns it advances its clock.
     explicit Stage(Engine& engine) : engine_(engine) {}
@@ -38,13 +38,13 @@ public:
 
     [[nodiscard]] std::string_view name() const noexcept override { return "animation"; }
     [[nodiscard]] std::string_view interface_name() const noexcept override { return "hanim.animation@0.1"; }
-    [[nodiscard]] mlibs::agent::Capabilities capabilities() const noexcept override { return {.observation = true, .control = true, .time = true}; }
-    [[nodiscard]] std::span<const mlibs::control::CatalogEntry> operations() const noexcept override { return hanim::control::operations(); }
+    [[nodiscard]] meng::agent::Capabilities capabilities() const noexcept override { return {.observation = true, .control = true, .time = true}; }
+    [[nodiscard]] std::span<const meng::agent::control::CatalogEntry> operations() const noexcept override { return hanim::control::operations(); }
     [[nodiscard]] std::string_view listing() const noexcept override { return hanim::control::listing; }
-    [[nodiscard]] mlibs::control::Guide guide() const noexcept override { return hanim::control::guide; }
+    [[nodiscard]] meng::agent::control::Guide guide() const noexcept override { return hanim::control::guide; }
     // The engine's time and every playback's place in its program: the same stage, the same hash.
     [[nodiscard]] std::uint64_t state_hash() const override;
-    void operate(std::string_view operation, const mlibs::agent::Request& request, mlibs::agent::Answer& answer) override;
+    void operate(std::string_view operation, const meng::agent::Request& request, meng::agent::Answer& answer) override;
 
 private:
     [[nodiscard]] std::vector<PlaybackInfo> playing() const;

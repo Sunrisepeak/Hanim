@@ -2,7 +2,7 @@ module hanim.agent;
 
 import std;
 import openas;
-import mlibs.agent;
+import meng.agent;
 import mlibs.error;
 import mlibs.hash;
 import mlibs.json;
@@ -32,7 +32,7 @@ std::string described(const PlaybackInfo& info) {
 }
 
 // The engine's failure as the kernel's error: its own code's name kept in the text.
-void failed(mlibs::agent::Answer& answer, const EngineFailure& failure) {
+void failed(meng::agent::Answer& answer, const EngineFailure& failure) {
     const mlibs::error::Description description = failure.description();
     // mlibs.error's kinds are openas's codes by name (invalid-argument, stale, refused, …).
     answer.fail(mlibs::error::name(failure.kind()), failure.message.empty() ? std::string(description.name) : std::format("{}: {}", description.name, failure.message));
@@ -64,7 +64,7 @@ std::uint64_t Stage::state_hash() const {
     return hash.value();
 }
 
-void Stage::operate(std::string_view operation, const mlibs::agent::Request& request, mlibs::agent::Answer& answer) {
+void Stage::operate(std::string_view operation, const meng::agent::Request& request, meng::agent::Answer& answer) {
     const auto invalid = [&](std::string_view why) { answer.fail(openas::error_code::invalid_argument, why); };
 
     if (operation == "animation.list") {
@@ -88,7 +88,7 @@ void Stage::operate(std::string_view operation, const mlibs::agent::Request& req
         if (operation == "animation.prepare") {
             const auto prepared = engine_.prepare(offered->second);
             if (!prepared) return failed(answer, prepared.error());
-            return answer.data(std::format("{{\"program\":{},\"duration\":{},\"natural_duration\":{},\"markers\":{}}}", mlibs::agent::json_text(*named),
+            return answer.data(std::format("{{\"program\":{},\"duration\":{},\"natural_duration\":{},\"markers\":{}}}", meng::agent::json_text(*named),
                                            number(prepared->duration().count()), number(prepared->natural_duration().count()), prepared->markers().size()));
         }
         const auto playback = engine_.play(offered->second);

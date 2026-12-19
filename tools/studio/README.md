@@ -13,7 +13,7 @@ hanim document.render --file examples/bounce.animation.xdef.json --out /tmp/boun
                                                                    # /tmp/bounce-000.png …, .strip.png, .webp, .report.xdef.json
 ```
 
-Its operations are a catalog ([`studio.ops.xdef.ts`](studio.ops.xdef.ts), listed in [`src/catalog`](src/catalog)); how an Agent authors with it is its tasks, [studio.ops.md](src/catalog/studio.ops.md). The command is the subject `document` behind the tool kernel's entries (mlibs.agent:host): every answer is records, a line each, the data first and the result last; exit 0 done, 1 the document or the work failed (its problems listed, with the ways out), 2 arguments that make no request. `hanim mcp` offers the same operations to an MCP client.
+Its operations are a catalog ([`studio.ops.xdef.ts`](studio.ops.xdef.ts), listed in [`src/catalog`](src/catalog)); how an Agent authors with it is its tasks, [studio.ops.md](src/catalog/studio.ops.md). The command is the subject `document` behind the tool kernel's entries (meng.agent:host): every answer is records, a line each, the data first and the result last; exit 0 done, 1 the document or the work failed (its problems listed, with the ways out), 2 arguments that make no request. `hanim mcp` offers the same operations to an MCP client.
 
 ## The document (`<name>.animation.xdef.json`, version 1)
 
@@ -34,17 +34,17 @@ An object whose first step is an entrance is not on the stage before that entran
 
 ## As a design's sources
 
-`DocumentSources` (`:sources`, D-160's L0, D-204) is a directory's animation documents as `mlibs::agent::Sources`, so Live Design's history and a workspace hold them beside another domain's (meng composes them with the interface's view documents).
+`DocumentSources` (`:sources`, D-160's L0, D-204) is a directory's animation documents as `meng::agent::Sources`, so Live Design's history and a workspace hold them beside another domain's (meng composes them with the interface's view documents).
 
 - An edit is read and opened whole before anything is written.
 - Documents may be added and removed.
 - Its state is what the documents do: each one sampled at sixteen moments, every object's drawn state hashed.
 
-It keeps the design adapter's contract (mlibs.agent.sources@1, `tests/sources_test.cpp`).
+It keeps the design adapter's contract (meng.agent.sources@1, `tests/sources_test.cpp`).
 
 ## How it runs
 
-`Studio::open` makes the objects in an Engine of its own and the steps a hanim Program, then operates it through `hanim.control` — `animation.prepare`, `animation.play`, `animation.pause`, `animation.seek` — each call admitted by `mlibs.control` and listed in the answer. Any moment can be asked for in any order and gives the same numbers and the same pixels. Frames are drawn by `hanim.render.vector` into mrender's CPU raster.
+`Studio::open` makes the objects in an Engine of its own and the steps a hanim Program, then operates it through `hanim.control` — `animation.prepare`, `animation.play`, `animation.pause`, `animation.seek` — each call admitted by `meng.agent.control` and listed in the answer. Any moment can be asked for in any order and gives the same numbers and the same pixels. Frames are drawn by `hanim.render.vector` into mrender's CPU raster.
 
 Tests (`mcpp test -p sunrisepeak.hanim.studio`): the example's whole course sampled (the fall, two bounces lower each time, the landing, the travel, the star's spring overshooting and settling, the morph into the box); frames differing through the course and repeating exactly; every kind of problem reported where it is.
 

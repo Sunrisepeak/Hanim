@@ -1,6 +1,6 @@
 // A document opened: its shapes made objects of an Engine, its steps made a
 // hanim Program, operated through hanim.control — prepared, played, paused
-// and sought, each call admitted by mlibs.control and recorded — and drawn
+// and sought, each call admitted by meng.agent.control and recorded — and drawn
 // by hanim.render.vector into mrender's CPU raster.
 module hanim.studio;
 
@@ -222,9 +222,9 @@ struct Studio::Data {
     Document document;
     Engine engine;
     std::vector<ObjectRef> refs;          // the document's objects, in its order
-    std::shared_ptr<mlibs::control::Access> access;
-    mlibs::control::Invocation call;
-    mlibs::control::InvocationContext context;
+    std::shared_ptr<meng::agent::control::Access> access;
+    meng::agent::control::Invocation call;
+    meng::agent::control::InvocationContext context;
     std::optional<control::Controller> controller;
     PreparedProgram plan;
     PlaybackRef playback;
@@ -310,7 +310,7 @@ std::expected<Studio, Problems> Studio::open(const Document& document) {
     scene.push_back(builder.program(document.program));
     const Program program = scene.size() == 1 ? scene.front() : parallel(std::span<const Program>(scene));
 
-    namespace control_ns = mlibs::control;
+    namespace control_ns = meng::agent::control;
     data->access = std::make_shared<control_ns::Access>(control_ns::policy_for_profile("dev"));
     data->call = {.actor = {openas::Kind::agent, "hanim-studio", {}}, .access = data->access, .session = data->access->open_session()};
     data->controller.emplace(data->engine, data->access, data->context);

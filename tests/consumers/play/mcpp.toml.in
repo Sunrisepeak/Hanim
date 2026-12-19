@@ -18,7 +18,7 @@ sunrisepeak.hanim = { path = {{engine_path}}, features = ["render-vector", "cont
 mrender.raster = { path = {{raster_path}} }
 mlibs.image = { path = {{image_path}} }
 mlibs.utils = { path = {{utils_path}} }
-mlibs.control = { path = {{control_path}} }
+meng.agent.control = { path = {{control_path}} }
 openlifa.openas = "0.2.1"
 mcpplibs.os = "0.4.14"
 nlohmann.json = "3.12.0"

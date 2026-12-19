@@ -1,5 +1,5 @@
 // hanim — the animation tool without a GUI: hanim.studio's subject `document` behind the tool kernel's entries
-// (mlibs.agent:host, T0). Its operations are the catalog's (studio.ops.xdef.ts):
+// (meng.agent:host, T0). Its operations are the catalog's (studio.ops.xdef.ts):
 //
 //   hanim subjects | hanim describe document.render | hanim find render frames
 //   hanim document.check  --file rise.animation.xdef.json
@@ -13,9 +13,9 @@ import hanim.studio;
 
 int main(int argc, char** argv) {
     hanim::studio::Documents documents;
-    mlibs::agent::SubjectSession session({&documents});
+    meng::agent::SubjectSession session({&documents});
     const std::vector<std::string_view> arguments(argv + 1, argv + argc);
     if (!arguments.empty() && arguments.front() == "mcp")
-        return mlibs::agent::serve_mcp(session, std::cin, std::cout, {.name = "hanim", .version = "0.1.0"});
-    return mlibs::agent::command_line(session, arguments, std::cout, std::cerr);
+        return meng::agent::serve_mcp(session, std::cin, std::cout, {.name = "hanim", .version = "0.1.0"});
+    return meng::agent::command_line(session, arguments, std::cout, std::cerr);
 }

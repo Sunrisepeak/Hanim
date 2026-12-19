@@ -2,7 +2,7 @@
 // it cannot do yet reported so, never passed — and the characters read, sent, set, layered, sought and branched
 // through the same session an agent has; the guided tasks of its catalog run as they are written.
 import std;
-import mlibs.agent.cts;
+import meng.agent.cts;
 import mlibs.json;
 import hanim.skeleton;
 import hanim.skeleton.cts;
@@ -10,8 +10,8 @@ import hanim.skeleton.agent;
 import mcpplibs.mtest;
 
 using namespace mcpplibs::mtest;
-namespace agent = mlibs::agent;
-namespace contract = mlibs::agent::cts;
+namespace agent = meng::agent;
+namespace contract = meng::agent::cts;
 namespace skeleton = hanim::skeleton;
 
 namespace {

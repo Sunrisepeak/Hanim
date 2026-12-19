@@ -3,18 +3,18 @@
 export module hanim.timeline.tool:catalog;
 
 import std;
-import mlibs.control;
+import meng.agent.control;
 
 export namespace hanim::timeline::tool {
 
-inline constexpr std::array<mlibs::control::Parameter, 1> parameters_timeline_check{{
+inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_timeline_check{{
     {"file", "path", "a *.timeline.xdef.json (what a .timeline.xdef.ts evaluates to: xdef snapshot)", false},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 2> parameters_timeline_at{{
+inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_timeline_at{{
     {"file", "path", "", false},
     {"time", "string", "90f, 1.5s, 250ms or 123fl", false},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 8> parameters_timeline_edit{{
+inline constexpr std::array<meng::agent::control::Parameter, 8> parameters_timeline_edit{{
     {"file", "path", "", false},
     {"edit", "string", "split, trim, move, remove or ripple-remove", false, "split trim move remove ripple-remove"},
     {"track", "integer", "the track's index (0: the first)", false},
@@ -24,7 +24,7 @@ inline constexpr std::array<mlibs::control::Parameter, 8> parameters_timeline_ed
     {"to_track", "integer", "move: another track of its kind", true},
     {"dry_run", "bool", "only say what it would leave", true},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 1> parameters_timeline_undo{{
+inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_timeline_undo{{
     {"file", "path", "", false},
 }};
 inline constexpr std::array<std::string_view, 1> examples_timeline_check{{
@@ -41,11 +41,11 @@ inline constexpr std::array<std::string_view, 1> examples_timeline_undo{{
 }};
 
 // Check timelines, read what plays at a moment, make the usual edits and take them back. Each operation is `hanim-timeline` by its name (`hanim-timeline timeline.check --file F`), or a tool of `hanim-timeline mcp`: a line of record each, exit 0 done, 1 refused or failed with why and the ways out, 2 arguments that make no request. Playing a timeline (pictures, sound) is its players': the promo video's renderer, the mixer; a game's agent player has its own catalog (breakout's), and the cellular workspace is the Inspector's.
-inline constexpr std::array<mlibs::control::CatalogEntry, 4> catalog{{
-    {{"timeline.check", openas::Effect::read, false}, "The timeline (rate, size, tracks and clips, markers, length), or every problem at its line and column", parameters_timeline_check, "json", mlibs::control::Cost::instant, "", false, false, false, examples_timeline_check},
-    {{"timeline.at", openas::Effect::read, false}, "What plays at a moment: each clip, where in its source, at what level", parameters_timeline_at, "json", mlibs::control::Cost::instant, "", false, false, false, examples_timeline_at},
-    {{"timeline.edit", openas::Effect::reversible, false}, "Split, trim, move, remove or ripple-remove a clip; the file written as the edit leaves it (or only said, with dry_run)", parameters_timeline_edit, "json", mlibs::control::Cost::instant, "timeline.undo", false, false, false, examples_timeline_edit},
-    {{"timeline.undo", openas::Effect::reversible, false}, "Take back the last edit this command made to the file (its text before it restored exactly; the last 64 kept)", parameters_timeline_undo, "json", mlibs::control::Cost::instant, "make the edit again (timeline.edit)", false, false, false, examples_timeline_undo},
+inline constexpr std::array<meng::agent::control::CatalogEntry, 4> catalog{{
+    {{"timeline.check", openas::Effect::read, false}, "The timeline (rate, size, tracks and clips, markers, length), or every problem at its line and column", parameters_timeline_check, "json", meng::agent::control::Cost::instant, "", false, false, false, examples_timeline_check},
+    {{"timeline.at", openas::Effect::read, false}, "What plays at a moment: each clip, where in its source, at what level", parameters_timeline_at, "json", meng::agent::control::Cost::instant, "", false, false, false, examples_timeline_at},
+    {{"timeline.edit", openas::Effect::reversible, false}, "Split, trim, move, remove or ripple-remove a clip; the file written as the edit leaves it (or only said, with dry_run)", parameters_timeline_edit, "json", meng::agent::control::Cost::instant, "timeline.undo", false, false, false, examples_timeline_edit},
+    {{"timeline.undo", openas::Effect::reversible, false}, "Take back the last edit this command made to the file (its text before it restored exactly; the last 64 kept)", parameters_timeline_undo, "json", meng::agent::control::Cost::instant, "make the edit again (timeline.edit)", false, false, false, examples_timeline_undo},
 }};
 
 inline constexpr std::array<std::string_view, 3> steps_cut_a_clip{{
@@ -60,12 +60,12 @@ inline constexpr std::array<std::string_view, 2> steps_take_an_edit_back{{
     "{\"op\":\"timeline.edit\",\"file\":\"short.timeline.xdef.json\",\"edit\":\"split\",\"track\":0,\"clip\":0,\"at\":\"15f\"}",
     "{\"op\":\"timeline.undo\",\"file\":\"short.timeline.xdef.json\"}",
 }};
-inline constexpr std::array<mlibs::control::Task, 3> guide_tasks{{
+inline constexpr std::array<meng::agent::control::Task, 3> guide_tasks{{
     {"cut-a-clip", "See what plays, try a split, then make it (timeline.undo takes it back)", steps_cut_a_clip, "Ask before changing: `timeline.at` a moment says what plays there, and `timeline.edit` with `dry_run` says what an edit would leave. Edit with `split` (a clip at a moment), `trim` (new start and length, its source staying under the same time), `move` (on its track or another of its kind), `remove`, or `ripple-remove` (later clips moved back by its length). An edit that cannot be made is refused whole: the file stays as it was. After every edit `timeline.check` is clean, and `timeline.at` the moments the task names says what the task asked; keep the edits and their answers as the record."},
     {"check-a-timeline", "Read the tracks, clips, markers and length, or every problem found", steps_check_a_timeline, "`timeline.check` answers the tracks and clips, the markers and the length, or every problem at its line and column with the nearest right word. A file is fixed until it checks clean before it is edited. Times are exact: `90f` (frames at the timeline's rate), `1.5s`, `250ms`, `123fl` (flicks); a frame is never a rounding."},
     {"take-an-edit-back", "Make an edit and take it back to the file's exact bytes", steps_take_an_edit_back, "`timeline.undo` gives back the file's text before the last edit, exactly: the very bytes the file had, which a hash before and after confirms."},
 }};
-inline constexpr mlibs::control::Guide guide{"Check timelines, read what plays at a moment, make the usual edits and take them back. Each operation is `hanim-timeline` by its name (`hanim-timeline timeline.check --file F`), or a tool of `hanim-timeline mcp`: a line of record each, exit 0 done, 1 refused or failed with why and the ways out, 2 arguments that make no request. Playing a timeline (pictures, sound) is its players': the promo video's renderer, the mixer; a game's agent player has its own catalog (breakout's), and the cellular workspace is the Inspector's.", guide_tasks};
+inline constexpr meng::agent::control::Guide guide{"Check timelines, read what plays at a moment, make the usual edits and take them back. Each operation is `hanim-timeline` by its name (`hanim-timeline timeline.check --file F`), or a tool of `hanim-timeline mcp`: a line of record each, exit 0 done, 1 refused or failed with why and the ways out, 2 arguments that make no request. Playing a timeline (pictures, sound) is its players': the promo video's renderer, the mixer; a game's agent player has its own catalog (breakout's), and the cellular workspace is the Inspector's.", guide_tasks};
 }  // namespace hanim::timeline::tool
 
 // The listing (timeline.ops.json), as written beside this file, after its mark (mlibs.apart: data a page

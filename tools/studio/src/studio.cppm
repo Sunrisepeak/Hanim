@@ -9,7 +9,7 @@
 // and reports every problem where it is (a JSON pointer, or the line and
 // column of a syntax error); `build` makes the objects in a host's Engine and
 // the program hanim plays. `Studio` operates it through hanim.control (each
-// call admitted by mlibs.control, recorded) and draws any moment with the
+// call admitted by meng.agent.control, recorded) and draws any moment with the
 // shared renderer (hanim.render.vector into mrender's CPU raster); `state`
 // says where every object is and what it covers, so a check needs no pixels.
 //
@@ -24,8 +24,8 @@ export import hanim;
 export import hanim.control;
 export import hanim.render.vector;
 export import mrender.raster;
-export import mlibs.control;
-export import mlibs.agent;
+export import meng.agent.control;
+export import meng.agent;
 export import :catalog;
 export import :sources;
 
@@ -184,18 +184,18 @@ private:
 
 // The studio's operations as an agent's subject, `document` (its catalog: studio.ops.xdef.ts): each reads a
 // document from a file and answers as JSON — the plan, what governs a moment, objects' states, variants side by
-// side, frames written. The `hanim` command is this subject behind the tool kernel's entries (mlibs.agent:host):
+// side, frames written. The `hanim` command is this subject behind the tool kernel's entries (meng.agent:host):
 // `hanim document.check --file F`, `hanim mcp`; a test or a host session asks it the same way.
-class Documents final : public mlibs::agent::Subject {
+class Documents final : public meng::agent::Subject {
 public:
     [[nodiscard]] std::string_view name() const noexcept override { return "document"; }
     [[nodiscard]] std::string_view interface_name() const noexcept override { return "hanim.studio@1"; }
-    [[nodiscard]] mlibs::agent::Capabilities capabilities() const noexcept override { return {.observation = true}; }
-    [[nodiscard]] std::span<const mlibs::control::CatalogEntry> operations() const noexcept override { return catalog; }
-    [[nodiscard]] mlibs::control::Guide guide() const noexcept override;
+    [[nodiscard]] meng::agent::Capabilities capabilities() const noexcept override { return {.observation = true}; }
+    [[nodiscard]] std::span<const meng::agent::control::CatalogEntry> operations() const noexcept override { return catalog; }
+    [[nodiscard]] meng::agent::control::Guide guide() const noexcept override;
     [[nodiscard]] std::string_view listing() const noexcept override { return studio::listing; }
     [[nodiscard]] std::uint64_t state_hash() const override { return 0; }  // it keeps nothing between requests
-    void operate(std::string_view operation, const mlibs::agent::Request& request, mlibs::agent::Answer& answer) override;
+    void operate(std::string_view operation, const meng::agent::Request& request, meng::agent::Answer& answer) override;
 };
 
 }  // namespace hanim::studio

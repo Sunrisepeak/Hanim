@@ -16,8 +16,8 @@ namespace {
 namespace tl = hanim::timeline;
 namespace os = mcpplibs::os;
 using Json = nlohmann::json;
-using mlibs::agent::Answer;
-using mlibs::agent::Request;
+using meng::agent::Answer;
+using meng::agent::Request;
 
 constexpr std::size_t history_kept = 64;
 
@@ -201,7 +201,7 @@ void undo(Answer& answer, const std::filesystem::path& file) {
 
 }  // namespace
 
-mlibs::control::Guide Timelines::guide() const noexcept {
+meng::agent::control::Guide Timelines::guide() const noexcept {
     return ::hanim::timeline::tool::guide;  // the catalog's: its doc and its tasks
 }
 

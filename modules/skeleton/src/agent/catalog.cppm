@@ -3,24 +3,24 @@
 export module hanim.skeleton.agent:catalog;
 
 import std;
-import mlibs.control;
+import meng.agent.control;
 
 export namespace hanim::skeleton::agent {
 
-inline constexpr std::array<mlibs::control::Parameter, 1> parameters_skeleton_observe{{
+inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_skeleton_observe{{
     {"budget", "integer", "the most bytes of answer; characters are left out from the last, and `more` says how many", true},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 3> parameters_skeleton_play{{
+inline constexpr std::array<meng::agent::control::Parameter, 3> parameters_skeleton_play{{
     {"character", "integer", "", false},
     {"state", "string", "a state of the machine (skeleton.observe lists them)", false},
     {"fade", "number", "seconds (0.2 when none is given)", true},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 3> parameters_skeleton_set{{
+inline constexpr std::array<meng::agent::control::Parameter, 3> parameters_skeleton_set{{
     {"character", "integer", "", false},
     {"parameter", "string", "", false},
     {"value", "number", "", false},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 7> parameters_skeleton_blend{{
+inline constexpr std::array<meng::agent::control::Parameter, 7> parameters_skeleton_blend{{
     {"character", "integer", "", false},
     {"layer", "integer", "0 … 3 (0 when none is given)", true},
     {"clip", "string", "a clip of the rig", true},
@@ -29,23 +29,23 @@ inline constexpr std::array<mlibs::control::Parameter, 7> parameters_skeleton_bl
     {"additive", "boolean", "added rather than mixed (false when none is given)", true},
     {"speed", "number", "1 when none is given", true},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 2> parameters_skeleton_joint{{
+inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_skeleton_joint{{
     {"character", "integer", "", false},
     {"joint", "string", "", false},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 4> parameters_skeleton_sample{{
+inline constexpr std::array<meng::agent::control::Parameter, 4> parameters_skeleton_sample{{
     {"clip", "string", "", false},
     {"time", "number", "seconds (clamped to the clip)", false},
     {"joint", "string", "every joint when none is given", true},
     {"budget", "integer", "every joint: the most bytes of answer", true},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 1> parameters_skeleton_step{{
+inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_skeleton_step{{
     {"steps", "integer", "1 when none is given", true},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 1> parameters_skeleton_seek{{
+inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_skeleton_seek{{
     {"frame", "integer", "the frame to return to", false},
 }};
-inline constexpr std::array<mlibs::control::Parameter, 3> parameters_skeleton_branch{{
+inline constexpr std::array<meng::agent::control::Parameter, 3> parameters_skeleton_branch{{
     {"steps", "integer", "how far ahead (1 when none is given)", true},
     {"character", "integer", "", true},
     {"state", "string", "", true},
@@ -77,27 +77,27 @@ inline constexpr std::array<std::string_view, 1> examples_skeleton_seek{{
 inline constexpr std::array<std::string_view, 1> examples_skeleton_branch{{
     "{\"op\":\"skeleton.branch\",\"steps\":60,\"character\":0,\"state\":\"run\"}",
 }};
-inline constexpr std::array<mlibs::control::Way, 1> next_skeleton_play{{
+inline constexpr std::array<meng::agent::control::Way, 1> next_skeleton_play{{
     {"see the fade begin", "{\"op\":\"skeleton.observe\"}"},
 }};
-inline constexpr std::array<mlibs::control::Way, 1> next_skeleton_step{{
+inline constexpr std::array<meng::agent::control::Way, 1> next_skeleton_step{{
     {"see where the characters got to", "{\"op\":\"skeleton.observe\"}"},
 }};
-inline constexpr std::array<mlibs::control::Way, 1> next_skeleton_seek{{
+inline constexpr std::array<meng::agent::control::Way, 1> next_skeleton_seek{{
     {"read the characters at the frame returned to", "{\"op\":\"skeleton.observe\"}"},
 }};
 
 // Play skeletal characters: read the rig and each character's state, send one to a state or set its parameters, layer a clip on part of it, ask where a joint is, sample any clip at any time, step, return to a frame, and ask what would be. A character does not see the world: what it stands on and walks into are its owner's (a character controller, a navigation crowd), which places it. Why a parameter changed, which agent or game set it, as a record comes with the kernels' record of causes; `skeleton.observe` gives the last transition and its conditions.
-inline constexpr std::array<mlibs::control::CatalogEntry, 9> catalog{{
-    {{"skeleton.observe", openas::Effect::read, false}, "The frame, the state's hash, the rig (joints; clips with their length, raw and compressed bytes and compression error; the machine's states and parameters) and each character: its state, how far its fade is, the last transition and why, its parameters, layers and where it stands", parameters_skeleton_observe, "json", mlibs::control::Cost::instant, "", false, false, false, examples_skeleton_observe},
-    {{"skeleton.play", openas::Effect::reversible, false}, "Sends a character to a state of its machine now, fading over some seconds (no condition asked)", parameters_skeleton_play, "json", mlibs::control::Cost::bounded, "skeleton.seek to the frame it was given at", false, false, false, examples_skeleton_play, "", next_skeleton_play},
-    {{"skeleton.set", openas::Effect::reversible, false}, "Sets a parameter of a character's machine (a trigger: 1); its transitions read it from the next step", parameters_skeleton_set, "json", mlibs::control::Cost::bounded, "skeleton.seek to the frame it was given at", false, false, false, examples_skeleton_set},
-    {{"skeleton.blend", openas::Effect::reversible, false}, "Layers a clip over what the machine plays: mixed in by a weight (on a joint's subtree when a mask is given) or added (its difference from its own start); a weight of 0 takes the layer away", parameters_skeleton_blend, "json", mlibs::control::Cost::bounded, "skeleton.blend with weight 0, or skeleton.seek", false, false, false, examples_skeleton_blend},
-    {{"skeleton.joint", openas::Effect::read, false}, "Where a joint is: in the world (the character's place, then the joint in the model's space), its turn and its place relative to the model", parameters_skeleton_joint, "json", mlibs::control::Cost::instant, "", false, false, false, examples_skeleton_joint},
-    {{"skeleton.sample", openas::Effect::read, false}, "Any clip at any time, as a pure function of it: a joint's place in the model (or every joint's, within a budget), the root motion from the clip's start, and the error compression left there", parameters_skeleton_sample, "json", mlibs::control::Cost::instant, "", false, false, false, examples_skeleton_sample},
-    {{"skeleton.step", openas::Effect::reversible, false}, "Steps every character (1/60 s a step): machines choose, clips play, root motion carries them", parameters_skeleton_step, "json", mlibs::control::Cost::bounded, "skeleton.seek to the frame it began at", false, false, false, examples_skeleton_step, "", next_skeleton_step},
-    {{"skeleton.seek", openas::Effect::reversible, false}, "Returns to a frame within the history kept, bit for bit (a checkpoint and the inputs since, given again); what is stepped from there is a new branch", parameters_skeleton_seek, "json", mlibs::control::Cost::bounded, "none within the world: what came after the frame is another branch's", false, false, false, examples_skeleton_seek, "", next_skeleton_seek},
-    {{"skeleton.branch", openas::Effect::read, false}, "What would be: the characters some steps ahead, one sent to a state first if one is given, observed as skeleton.observe does; the characters themselves untouched", parameters_skeleton_branch, "json", mlibs::control::Cost::bounded, "", false, false, false, examples_skeleton_branch},
+inline constexpr std::array<meng::agent::control::CatalogEntry, 9> catalog{{
+    {{"skeleton.observe", openas::Effect::read, false}, "The frame, the state's hash, the rig (joints; clips with their length, raw and compressed bytes and compression error; the machine's states and parameters) and each character: its state, how far its fade is, the last transition and why, its parameters, layers and where it stands", parameters_skeleton_observe, "json", meng::agent::control::Cost::instant, "", false, false, false, examples_skeleton_observe},
+    {{"skeleton.play", openas::Effect::reversible, false}, "Sends a character to a state of its machine now, fading over some seconds (no condition asked)", parameters_skeleton_play, "json", meng::agent::control::Cost::bounded, "skeleton.seek to the frame it was given at", false, false, false, examples_skeleton_play, "", next_skeleton_play},
+    {{"skeleton.set", openas::Effect::reversible, false}, "Sets a parameter of a character's machine (a trigger: 1); its transitions read it from the next step", parameters_skeleton_set, "json", meng::agent::control::Cost::bounded, "skeleton.seek to the frame it was given at", false, false, false, examples_skeleton_set},
+    {{"skeleton.blend", openas::Effect::reversible, false}, "Layers a clip over what the machine plays: mixed in by a weight (on a joint's subtree when a mask is given) or added (its difference from its own start); a weight of 0 takes the layer away", parameters_skeleton_blend, "json", meng::agent::control::Cost::bounded, "skeleton.blend with weight 0, or skeleton.seek", false, false, false, examples_skeleton_blend},
+    {{"skeleton.joint", openas::Effect::read, false}, "Where a joint is: in the world (the character's place, then the joint in the model's space), its turn and its place relative to the model", parameters_skeleton_joint, "json", meng::agent::control::Cost::instant, "", false, false, false, examples_skeleton_joint},
+    {{"skeleton.sample", openas::Effect::read, false}, "Any clip at any time, as a pure function of it: a joint's place in the model (or every joint's, within a budget), the root motion from the clip's start, and the error compression left there", parameters_skeleton_sample, "json", meng::agent::control::Cost::instant, "", false, false, false, examples_skeleton_sample},
+    {{"skeleton.step", openas::Effect::reversible, false}, "Steps every character (1/60 s a step): machines choose, clips play, root motion carries them", parameters_skeleton_step, "json", meng::agent::control::Cost::bounded, "skeleton.seek to the frame it began at", false, false, false, examples_skeleton_step, "", next_skeleton_step},
+    {{"skeleton.seek", openas::Effect::reversible, false}, "Returns to a frame within the history kept, bit for bit (a checkpoint and the inputs since, given again); what is stepped from there is a new branch", parameters_skeleton_seek, "json", meng::agent::control::Cost::bounded, "none within the world: what came after the frame is another branch's", false, false, false, examples_skeleton_seek, "", next_skeleton_seek},
+    {{"skeleton.branch", openas::Effect::read, false}, "What would be: the characters some steps ahead, one sent to a state first if one is given, observed as skeleton.observe does; the characters themselves untouched", parameters_skeleton_branch, "json", meng::agent::control::Cost::bounded, "", false, false, false, examples_skeleton_branch},
 }};
 
 inline constexpr std::array<std::string_view, 2> steps_read_the_rig{{
@@ -128,14 +128,14 @@ inline constexpr std::array<std::string_view, 5> steps_go_back_and_compare{{
     "{\"op\":\"skeleton.step\",\"steps\":30}",
     "{\"op\":\"skeleton.observe\"}",
 }};
-inline constexpr std::array<mlibs::control::Task, 5> guide_tasks{{
+inline constexpr std::array<meng::agent::control::Task, 5> guide_tasks{{
     {"read-the-rig", "Read the rig and the characters, then sample a clip where a foot lands", steps_read_the_rig, "Ask `subjects` first: the subject `skeleton` says what it can do (observation within a budget, control, time, preview) and what it cannot yet (causes as a record, the source of what it puts out, history). `skeleton.observe` gives the frame, the rig (its joints, its clips with length, raw and compressed bytes, the error compression left and whether the clip carries root motion, the machine's states and parameters) and each character: its state, how far the fade into it is, what plays with which weights, the last transition and the conditions it asked, its parameters, layers and where it stands. A place is metres, `[x, y, z]` with y up; a character is its index from 0. To see a clip without playing it, `skeleton.sample` any clip at any time: a joint's place in the model (or every joint's within a `budget`), the root motion from the clip's start, and the distance compression left there."},
     {"make-one-run", "Set a character's speed, step through the fade, and check where its hand is and that it moved forward", steps_make_one_run, "Let the machine choose: `skeleton.set` a parameter (`speed`; a trigger such as `halt` is set to 1 and taken by the transition that reads it); its transitions are read from the next step. `skeleton.step` plays every character on, 1/60 s a step, and root motion carries them; `skeleton.joint` says where a joint is in the world and in the model. Through a fade the weights of what plays sum to 1, and a joint moves no further in a step than the clips move it. A refusal says why and what to ask instead (a character, clip, state, parameter or joint that is not there, steps out of range): do not repeat it."},
     {"wave-while-walking", "Ask what a wave on the upper body would look like before giving it: a branch ahead, then the layer and a step", steps_wave_while_walking, "Before changing anything, `skeleton.branch` says what would be some steps ahead (a character sent to a state first if one is given), the characters themselves untouched. `skeleton.blend` then layers a clip over what the machine plays: mixed in on a joint's subtree (`mask`, e.g. `upper_chest` for a wave while walking) or `additive` (its difference from its own start, e.g. a lean). A `weight` of 0 takes the layer away."},
     {"send-to-a-state", "Choose for the machine: send a character to a state with a fade, then read how it stands", steps_send_to_a_state, "`skeleton.play` sends a character to a state with a `fade` in seconds; what was playing fades out keeping its shares, and a fade interrupted carries on from where it was."},
     {"go-back-and-compare", "Return to an earlier frame, play the same steps again and compare the hashes", steps_go_back_and_compare, "To try otherwise after the fact, `skeleton.seek` back to a frame within the history kept. The same requests give the same hash: run a sequence twice and compare; a branch's hash is the hash of the same steps played."},
 }};
-inline constexpr mlibs::control::Guide guide{"Play skeletal characters: read the rig and each character's state, send one to a state or set its parameters, layer a clip on part of it, ask where a joint is, sample any clip at any time, step, return to a frame, and ask what would be. A character does not see the world: what it stands on and walks into are its owner's (a character controller, a navigation crowd), which places it. Why a parameter changed, which agent or game set it, as a record comes with the kernels' record of causes; `skeleton.observe` gives the last transition and its conditions.", guide_tasks};
+inline constexpr meng::agent::control::Guide guide{"Play skeletal characters: read the rig and each character's state, send one to a state or set its parameters, layer a clip on part of it, ask where a joint is, sample any clip at any time, step, return to a frame, and ask what would be. A character does not see the world: what it stands on and walks into are its owner's (a character controller, a navigation crowd), which places it. Why a parameter changed, which agent or game set it, as a record comes with the kernels' record of causes; `skeleton.observe` gives the last transition and its conditions.", guide_tasks};
 }  // namespace hanim::skeleton::agent
 
 // The listing (skeleton.ops.json), as written beside this file, after its mark (mlibs.apart: data a page

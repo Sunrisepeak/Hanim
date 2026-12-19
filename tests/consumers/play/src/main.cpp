@@ -5,7 +5,7 @@ import hanim.render.vector;
 import mrender.raster;
 import mlibs.image;
 import mlibs.hash;
-import mlibs.control;
+import meng.agent.control;
 import hanim.control;
 import openas.conformance;
 import mcpplibs.os;
@@ -108,7 +108,7 @@ ObjectDescription describe(Contour shape,Rgba fill,int width,int height) {
 template<class Draw, class Save>
 std::expected<Json,std::string> review_agent(Engine& engine, PlaybackRef playback,
     const raster::Surface& pixels, const Options& options, Draw&& draw, Save&& save) {
-    namespace control = mlibs::control;
+    namespace control = meng::agent::control;
     auto access=std::make_shared<control::Access>(control::policy_for_profile("dev"));
     const control::Invocation request{.actor={openas::Kind::agent,"reviewer",{"person:forged"}},
         .remote=true,.access=access,.session=access->open_session()};
@@ -228,7 +228,7 @@ std::expected<Json,std::string> review_agent(Engine& engine, PlaybackRef playbac
     if(executions!=before_worker || engine.inspect(playback)->position!=saved_position || pixels.hash()!=saved_pixels)
         return std::unexpected("refused continuation changed state or pixels");
     return Json{{"provider","hanim.control Controller + shared capture scope"},{"discovered_operations",discovered.size()},
-        {"operations",control_catalog()},{"typed_receipts",true},{"authorization","mlibs.control/openas"},
+        {"operations",control_catalog()},{"typed_receipts",true},{"authorization","meng.agent.control/openas"},
         {"policy_source","profile:dev"},{"session_owner",request.session->owner()},
         {"frames",std::move(samples)},{"reverse_replayed",61},{"read_only_preserved_state",true},
         {"dry_run_preserved_state",true},{"foreign_session_refused",true},{"revoked_continuation_refused",true},

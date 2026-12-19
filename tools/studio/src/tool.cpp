@@ -1,10 +1,10 @@
 // hanim.studio's subject `document`: the studio's operations (studio.ops.xdef.ts) answered from a document
-// read from a file — what the `hanim` command runs through the tool kernel's entries (mlibs.agent:host).
+// read from a file — what the `hanim` command runs through the tool kernel's entries (meng.agent:host).
 module hanim.studio;
 
 import std;
 import openas;
-import mlibs.agent;
+import meng.agent;
 import mlibs.image;
 import mlibs.hash;
 import mlibs.json;
@@ -18,8 +18,8 @@ namespace {
 
 namespace os = mcpplibs::os;
 using Json = nlohmann::json;
-using mlibs::agent::Answer;
-using mlibs::agent::Request;
+using meng::agent::Answer;
+using meng::agent::Request;
 
 Json color(const std::optional<hanim::Rgba>& rgba) {
     if (!rgba) return nullptr;
@@ -241,7 +241,7 @@ void render(Answer& answer, const std::string& file, Studio& opened, const Docum
 
 }  // namespace
 
-mlibs::control::Guide Documents::guide() const noexcept {
+meng::agent::control::Guide Documents::guide() const noexcept {
     return ::hanim::studio::guide;  // the catalog's: its doc and its tasks
 }
 

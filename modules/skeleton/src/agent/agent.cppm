@@ -4,7 +4,7 @@
 // is at any time, steps them, returns to a frame and asks what would be — the same requests, the same bits.
 //
 //     hanim::skeleton::agent::Scene scene(hanim::skeleton::cts::crowd(8));
-//     mlibs::agent::SubjectSession session({&scene});
+//     meng::agent::SubjectSession session({&scene});
 //     // → {"op":"skeleton.set","character":0,"parameter":"speed","value":3}   → {"op":"skeleton.step","steps":60}
 //
 // Time: a checkpoint (the crowd's image) every `every` steps and the inputs given since; a frame is reached again
@@ -17,8 +17,8 @@ export module hanim.skeleton.agent;
 
 import std;
 import openas;
-import mlibs.agent;
-import mlibs.control;
+import meng.agent;
+import meng.agent.control;
 import mlibs.json;
 import hanim.skeleton;
 export import :catalog;
@@ -31,7 +31,7 @@ struct Options {
     std::int64_t most_steps = 3600;  // a request's most
 };
 
-class Scene final : public mlibs::agent::Subject {
+class Scene final : public meng::agent::Subject {
 public:
     explicit Scene(Crowd crowd, Options options = {});
 
@@ -43,14 +43,14 @@ public:
     // ── the crowd as a subject ────────────────────────────────────────
     [[nodiscard]] std::string_view name() const noexcept override { return "skeleton"; }
     [[nodiscard]] std::string_view interface_name() const noexcept override { return "hanim.skeleton@0.1"; }
-    [[nodiscard]] mlibs::agent::Capabilities capabilities() const noexcept override {
+    [[nodiscard]] meng::agent::Capabilities capabilities() const noexcept override {
         return {.observation = true, .budget = true, .control = true, .time = true, .causes = false, .provenance = false, .preview = true, .history = false};
     }
-    [[nodiscard]] std::span<const mlibs::control::CatalogEntry> operations() const noexcept override { return catalog; }
+    [[nodiscard]] std::span<const meng::agent::control::CatalogEntry> operations() const noexcept override { return catalog; }
     [[nodiscard]] std::string_view listing() const noexcept override { return hanim::skeleton::agent::listing; }
-    [[nodiscard]] mlibs::control::Guide guide() const noexcept override { return hanim::skeleton::agent::guide; }
+    [[nodiscard]] meng::agent::control::Guide guide() const noexcept override { return hanim::skeleton::agent::guide; }
     [[nodiscard]] std::uint64_t state_hash() const override { return crowd_.state_hash(); }
-    void operate(std::string_view operation, const mlibs::agent::Request& request, mlibs::agent::Answer& answer) override;
+    void operate(std::string_view operation, const meng::agent::Request& request, meng::agent::Answer& answer) override;
 
     // What an agent gives a character at a frame, before the step from it: given at once, and again when the frame
     // is played again.
