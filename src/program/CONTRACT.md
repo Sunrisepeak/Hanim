@@ -85,10 +85,14 @@ grouping is linear after sorting; mixed instantaneous cohorts currently use
 bounded pairwise dependency checks during preparation. This is not a constant-
 time cold-prepare guarantee for large instantaneous programs.
 
-Each concurrent group must have one shared image-scope membership and no leaf
-image effects. Use `composite(parallel(...)).with_effect(...)` for the composed
-object. A different image scope or leaf image effect reports `scope-conflict`;
-geometry path effects on concurrent property leaves report unsupported instead
+Each concurrent group has one shared image-scope membership. A leaf's own
+image effects (an entrance's fade beside another leaf's move) ride with the
+shared output: the segment's effect chain is the leaves' chains in author
+order, and each leaf's parameters are sampled at that leaf's own eased progress
+(`ProgramContribution::effects`, `effect_offset`), mirrored with the course when
+it is replayed backwards. `composite(parallel(...)).with_effect(...)` remains the
+form for one effect over the composed object. A different image scope reports
+`scope-conflict`; geometry path effects on concurrent property leaves report unsupported instead
 of being discarded. Translation-path effects belong to their translation
 channel. Nested effect scopes remain supported around the shared group.
 

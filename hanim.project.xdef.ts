@@ -15,8 +15,9 @@ export default defineProject({
     lint: {
         // The layout of a repository (D-327): the core at the root (the core, the engine, the timeline: gfx, on mlibs
         // alone), the modules below it (the bridge to mrender, the device kernels, skeletons: gfx), the hanim command
-        // in apps/ (D-82).
-        layers: { ".": "gfx", modules: "gfx", apps: "tools", tools: "tools", tests: "app" },
+        // in apps/ (D-82). The mathematical pictures (modules/math) read the text layer's formula layouts: content, as
+        // mrender's text is (design 2026-12-20 §25.2).
+        layers: { ".": "gfx", modules: "gfx", "modules/math": "content", apps: "tools", tools: "tools", tests: "app" },
         deterministic: ["."],
         closures: [
             // hanim by default is its core and engine: the timeline and the stage as an agent's subject are features a

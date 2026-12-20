@@ -29,18 +29,56 @@ concept Animatable = requires(const T& v, const std::array<double, lanes<T>::cou
 template <Animatable T>
 using lanes_of = std::array<double, lanes<T>::count>;
 
+// ── values that are not a vector space ─────────────────────────────────────
+//
+// A rotation does not move lane by lane: halfway between two quaternions' lanes
+// is neither halfway between the rotations nor of length 1. Such a type
+// specialises `geodesic` besides `lanes` (which still carries it: a channel's
+// storage, a file):
+//
+//   count                      its tangent's lanes (a rotation: 3)
+//   mix(a, b, t)               the way from a to b (a rotation: slerp)
+//   chart(base, value)         value seen from base, in tangent lanes
+//   place(base, coordinates)   back: place(base, chart(base, v)) is v
+//   rate(coordinates, change)  the velocity of place(base, x) while x changes
+//                              at `change`, in the value's own frame
+//   change(coordinates, rate)  the inverse
+//
+// Tweens and keyframes follow `mix`; springs and glides run lane by lane in a
+// chart (a spring's about its target), and a velocity is a rate (a rotation's:
+// its angular velocity, radians a second about its own axes), so a motion
+// retargeted in flight keeps its speed across charts.
+template <class T>
+struct geodesic {};
+
+template <class T>
+concept Curved = Animatable<T> && requires { geodesic<T>::count; };
+
+template <class T>
+struct tangent_size : std::integral_constant<int, lanes<T>::count> {};
+template <Curved T>
+struct tangent_size<T> : std::integral_constant<int, geodesic<T>::count> {};
+
+// A velocity: per lane for a vector space, a rate in the tangent for a curved value.
+template <Animatable T>
+using velocity_of = std::array<double, tangent_size<T>::value>;
+
 // a at t = 0, b at t = 1 (both exactly, whatever the lane conversion rounds),
-// and the straight line between their lanes in between. t outside [0, 1]
-// extrapolates, which overshooting curves rely on.
+// and the straight line between their lanes in between (a curved value: its
+// geodesic). t outside [0, 1] extrapolates, which overshooting curves rely on.
 template <Animatable T>
 [[nodiscard]] T lerp(const T& a, const T& b, double t) {
     if (t == 0.0) return a;
     if (t == 1.0) return b;
-    auto la = lanes<T>::to(a);
-    auto lb = lanes<T>::to(b);
-    lanes_of<T> out{};
-    for (std::size_t i = 0; i < out.size(); ++i) out[i] = dm::mix(la[i], lb[i], t);
-    return lanes<T>::from(out);
+    if constexpr (Curved<T>) {
+        return geodesic<T>::mix(a, b, t);
+    } else {
+        auto la = lanes<T>::to(a);
+        auto lb = lanes<T>::to(b);
+        lanes_of<T> out{};
+        for (std::size_t i = 0; i < out.size(); ++i) out[i] = dm::mix(la[i], lb[i], t);
+        return lanes<T>::from(out);
+    }
 }
 
 // ── numbers ────────────────────────────────────────────────────────────────
@@ -194,6 +232,64 @@ struct lanes<Transform2D> {
     static constexpr Transform2D from(const std::array<double, 6>& a) noexcept {
         return {a[0], a[1], a[2], a[3], a[4], a[5]};
     }
+};
+
+// ── rotations and placements in space ──────────────────────────────────────
+
+// mlibs.math's rotation (x, y, z, w; of length 1) and placement (translation,
+// rotation, scale), animated: a rotation along the shorter arc at an even
+// angular speed (mlibs.math's slerp), a placement's translation and scale by
+// lane. Their lanes carry them unchanged (4 and 10 lanes).
+using Rotation = ::mlibs::math::Quat;
+using Placement = ::mlibs::math::Transform;
+
+template <>
+struct lanes<Rotation> {
+    static constexpr int count = 4;
+    static constexpr std::array<double, 4> to(const Rotation& q) noexcept { return {q.x, q.y, q.z, q.w}; }
+    static constexpr Rotation from(const std::array<double, 4>& a) noexcept {
+        return {static_cast<float>(a[0]), static_cast<float>(a[1]), static_cast<float>(a[2]), static_cast<float>(a[3])};
+    }
+};
+
+template <>
+struct lanes<Placement> {
+    static constexpr int count = 10;
+    static constexpr std::array<double, 10> to(const Placement& p) noexcept {
+        return {p.translation.x, p.translation.y, p.translation.z, p.rotation.x, p.rotation.y,
+                p.rotation.z,    p.rotation.w,    p.scale.x,       p.scale.y,    p.scale.z};
+    }
+    static constexpr Placement from(const std::array<double, 10>& a) noexcept {
+        const auto f = [&](std::size_t i) { return static_cast<float>(a[i]); };
+        return {{f(0), f(1), f(2)}, {f(3), f(4), f(5), f(6)}, {f(7), f(8), f(9)}};
+    }
+};
+
+// A rotation's tangent is a rotation vector (axis times angle) in the base's
+// own frame; its rate an angular velocity about the rotation's own axes.
+template <>
+struct geodesic<Rotation> {
+    static constexpr int count = 3;
+    [[nodiscard]] static Rotation mix(const Rotation& from, const Rotation& to, double share) noexcept;
+    [[nodiscard]] static std::array<double, 3> chart(const Rotation& base, const Rotation& value) noexcept;
+    [[nodiscard]] static Rotation place(const Rotation& base, const std::array<double, 3>& coordinates) noexcept;
+    [[nodiscard]] static std::array<double, 3> rate(const std::array<double, 3>& coordinates,
+                                                    const std::array<double, 3>& change) noexcept;
+    [[nodiscard]] static std::array<double, 3> change(const std::array<double, 3>& coordinates,
+                                                      const std::array<double, 3>& rate) noexcept;
+};
+
+// A placement's tangent: translation (3), rotation vector (3), scale (3).
+template <>
+struct geodesic<Placement> {
+    static constexpr int count = 9;
+    [[nodiscard]] static Placement mix(const Placement& from, const Placement& to, double share) noexcept;
+    [[nodiscard]] static std::array<double, 9> chart(const Placement& base, const Placement& value) noexcept;
+    [[nodiscard]] static Placement place(const Placement& base, const std::array<double, 9>& coordinates) noexcept;
+    [[nodiscard]] static std::array<double, 9> rate(const std::array<double, 9>& coordinates,
+                                                    const std::array<double, 9>& change) noexcept;
+    [[nodiscard]] static std::array<double, 9> change(const std::array<double, 9>& coordinates,
+                                                      const std::array<double, 9>& rate) noexcept;
 };
 
 }  // namespace hanim

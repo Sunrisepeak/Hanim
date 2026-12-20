@@ -7,8 +7,8 @@ import mlibs.trace;
 
 namespace hanim::detail {
 struct MorphEndpoints { Transform2D from, to; std::optional<Rgba> from_fill, to_fill; std::optional<PartStroke> from_stroke, to_stroke; };
-struct PropertyValue { Vec2 vector; double scalar = 0; Rgba color; ch::Lanes lanes{}; };
-struct PropertyEndpoints { PropertyValue from, to; };
+struct PropertyValue { Vec2 vector; double scalar = 0; Rgba color; ch::Lanes lanes{}; bool rotation = false; };
+struct PropertyEndpoints { PropertyValue from, to; std::optional<std::array<Rotation, 2>> controls; };
 struct ChannelRun { std::size_t first=0, count=0; };
 struct ObjectMorphData {
     std::vector<std::string> ids;
@@ -124,6 +124,9 @@ std::expected<std::vector<PropertyWrite>,MorphFailure> resolve_properties(
         for(const auto& v:values.values) {
             // The built-in channels are the part's fields, written as such; a
             // value has its lanes, all finite; one write a channel a part.
+            // A rotation is four lanes, and it is turned, not scaled: no multiplied layer.
+            if(v.id.shape==ch::Shape::rotation && (v.id.lanes!=4 || values.blend==Blend::multiply))
+                return std::unexpected(failure(MorphError::invalid_property,part));
             if(ch::builtin(v.id.name) || v.id.name.empty() || !v.id.lanes || v.id.lanes>ch::max_lanes ||
                !std::ranges::all_of(v.lanes,[](double x){return std::isfinite(x);}) || !std::ranges::all_of(v.rest,[](double x){return std::isfinite(x);}))
                 return std::unexpected(failure(MorphError::invalid_property,part));
@@ -178,6 +181,13 @@ void assign_property(Transform2D& local,std::optional<Rgba>& fill,PropertyChanne
 MorphFailure channel_failure(MorphError code,const PropertyChannelInfo& info) {
     auto error=failure(code,info.part);error.where.clip=info.clip;error.where.channel=info.channel;return error;
 }
+// A rotation channel's value from its first four lanes, and back.
+Rotation rotation_of(const detail::PropertyValue& value) noexcept {
+    return lanes<Rotation>::from({value.lanes[0], value.lanes[1], value.lanes[2], value.lanes[3]});
+}
+void set_rotation(detail::PropertyValue& value, const Rotation& rotation) noexcept {
+    std::ranges::copy(lanes<Rotation>::to(rotation), value.lanes.begin());
+}
 // `beyond`: a plan's progress past its ends (an overshooting curve the
 // program applied, PreparedObjectAnimation::sample), taken by a clip spanning the
 // whole plan as its own linear progress.
@@ -209,6 +219,21 @@ std::expected<detail::PropertyValue,MorphFailure> sample_channel(
         case PropertyChannel::scale:result.vector=lerp(values.from.vector,values.to.vector,u);break;
         case PropertyChannel::fill:result.color=lerp(values.from.color,values.to.color,within);break;
         case PropertyChannel::value:
+            result.rotation=values.from.rotation;
+            if(values.from.rotation) {
+                // Along the shorter arc at an even angular speed (an overshooting curve: on along the same circle).
+                Rotation turned{};
+                if(u==1)turned=rotation_of(values.to);
+                else if(values.controls) {
+                    // Along its squad course: from (on its first control's side), through the controls, to.
+                    Rotation start=rotation_of(values.from);const Rotation& near=(*values.controls)[0];
+                    if(start.x*near.x+start.y*near.y+start.z*near.z+start.w*near.w<0)start={-start.x,-start.y,-start.z,-start.w};
+                    turned=mlibs::math::squad(start,(*values.controls)[0],(*values.controls)[1],rotation_of(values.to),static_cast<float>(u));
+                }
+                else turned=lerp(rotation_of(values.from),rotation_of(values.to),u);
+                std::ranges::copy(lanes<Rotation>::to(turned),result.lanes.begin());
+                break;
+            }
             for(std::size_t i=0;i<ch::max_lanes;++i)result.lanes[i]=values.from.lanes[i]+(values.to.lanes[i]-values.from.lanes[i])*u;
             if(!std::ranges::all_of(result.lanes,[](double x){return std::isfinite(x);}))
                 return std::unexpected(channel_failure(MorphError::nonfinite_transform,info));
@@ -612,8 +637,10 @@ std::expected<std::shared_ptr<const detail::ObjectMorphData>,MorphFailure> compi
                     !layered && (clip.anchor_source || (!clip.source && value_last[slot]!=none))};
                 info.easing=clip.easing;info.value_slot=slot;info.source_snapshot=clip.source.has_value();
                 if(layered){info.layer=1+clip_index;info.blend=blend;info.weight=write.target->weight;}
-                detail::PropertyValue from_value;from_value.lanes=data->value_slots[slot].rest;
+                const bool turning=v.id.shape==ch::Shape::rotation;
+                detail::PropertyValue from_value;from_value.lanes=data->value_slots[slot].rest;from_value.rotation=turning;
                 if(layered && blend!=Blend::mix)from_value.lanes.fill(blend==Blend::add?0:1);
+                if(turning && layered && blend==Blend::add)set_rotation(from_value,Rotation{});  // an added turn begins at none
                 if(value_last[slot]!=none && (!layered || blend==Blend::mix)) {
                     const auto& old=data->channels[value_last[slot]];
                     if(!layered && clip.start<old.start+old.duration)return std::unexpected(channel_failure(MorphError::property_conflict,info));
@@ -625,12 +652,17 @@ std::expected<std::shared_ptr<const detail::ObjectMorphData>,MorphFailure> compi
                 }
                 detail::PropertyValue to_value=from_value;
                 for(std::size_t i=0;i<v.id.lanes;++i)to_value.lanes[i]=v.relative?from_value.lanes[i]+v.lanes[i]:v.lanes[i];
+                if(turning) {
+                    // As written (its end exact); `by` turns it further, in its own frame.
+                    const Rotation written=lanes<Rotation>::from({v.lanes[0],v.lanes[1],v.lanes[2],v.lanes[3]});
+                    set_rotation(to_value,v.relative?mlibs::math::normalized(rotation_of(from_value)*written):written);
+                }
                 if(!std::ranges::all_of(to_value.lanes,[](double x){return std::isfinite(x);}))
                     return std::unexpected(channel_failure(MorphError::nonfinite_transform,info));
                 if(data->channels.size()>=limits.max_channels)return std::unexpected(channel_failure(MorphError::channel_budget,info));
                 if(!layered)value_last[slot]=data->channels.size();
                 data->channels.push_back(info);
-                data->channel_values.push_back({from_value,to_value});
+                data->channel_values.push_back({from_value,to_value,turning && !v.relative && !layered?v.controls:std::nullopt});
             }
         }
     }
@@ -718,7 +750,16 @@ detail::PropertyValue combine(const PropertyChannelInfo& info,const detail::Prop
             result.vector={mixed(current.vector.x,layer.vector.x),mixed(current.vector.y,layer.vector.y)};break;
         case PropertyChannel::rotation:result.scalar=mixed(current.scalar,layer.scalar);break;
         case PropertyChannel::fill:result.color=lerp(current.color,layer.color,std::clamp(weight,0.,1.));break;
-        case PropertyChannel::value:for(std::size_t lane=0;lane<ch::max_lanes;++lane)result.lanes[lane]=mixed(current.lanes[lane],layer.lanes[lane]);break;
+        case PropertyChannel::value:
+            if(layer.rotation) {
+                // An added turn: the layer's own, as much of it as its weight, after the base; a mixed one: toward it.
+                const Rotation base=rotation_of(current),turn=rotation_of(layer);
+                if(info.blend==Blend::add)set_rotation(result,mlibs::math::normalized(base*mlibs::math::slerp(Rotation{},turn,static_cast<float>(weight))));
+                else if(info.blend==Blend::mix)set_rotation(result,mlibs::math::slerp(base,turn,static_cast<float>(std::clamp(weight,0.,1.))));
+                else set_rotation(result,turn);
+                break;
+            }
+            for(std::size_t lane=0;lane<ch::max_lanes;++lane)result.lanes[lane]=mixed(current.lanes[lane],layer.lanes[lane]);break;
     }
     const bool finite_result=std::isfinite(result.vector.x) && std::isfinite(result.vector.y) && std::isfinite(result.scalar) &&
         std::ranges::all_of(result.lanes,[](double lane){return std::isfinite(lane);});

@@ -56,11 +56,16 @@ struct MorphOptions {
 // lanes<T>), its own until the consumer reads it.
 namespace ch {
 inline constexpr std::size_t max_lanes = 8;
-// A channel's identity: its name and how many lanes its values have.
+// How a channel's lanes move: each on its own line, or (a rotation's four) as one
+// rotation along the shorter arc — slerp between writes, a relative write and an
+// added layer turning it further, a mixed layer turning it toward their value.
+enum class Shape : std::uint8_t { lanes, rotation };
+// A channel's identity: its name, how many lanes its values have and how they move.
 struct Id {
     std::string_view name;
     std::uint8_t lanes = 1;
-    friend constexpr bool operator==(const Id& a, const Id& b) noexcept { return a.name == b.name && a.lanes == b.lanes; }
+    Shape shape = Shape::lanes;
+    friend constexpr bool operator==(const Id& a, const Id& b) noexcept { return a.name == b.name && a.lanes == b.lanes && a.shape == b.shape; }
 };
 using Lanes = std::array<double, max_lanes>;
 // A write to a channel, in its lanes: absolute (to) or relative (by: added
@@ -69,6 +74,9 @@ struct Value {
     Id    id;
     Lanes lanes{}, rest{};
     bool  relative = false;
+    // A rotation written along a squad course (RotationCourse, anim::turn_through): its segment's two controls,
+    // the way from where it is to the value squad(from, controls…, value) instead of slerp. Absolute writes only.
+    std::optional<std::array<Rotation, 2>> controls;
 };
 template <Animatable T> struct Channel;
 template <Animatable T>
@@ -92,7 +100,7 @@ struct Channel {
 };
 template <Animatable T> requires (lanes<T>::count >= 1 && static_cast<std::size_t>(lanes<T>::count) <= max_lanes)
 [[nodiscard]] consteval Channel<T> define(std::string_view name, T rest = {}) {
-    return {{name, static_cast<std::uint8_t>(lanes<T>::count)}, rest};
+    return {{name, static_cast<std::uint8_t>(lanes<T>::count), std::same_as<T, Rotation> ? Shape::rotation : Shape::lanes}, rest};
 }
 inline constexpr Channel<Vec2>   position = define<Vec2>("position");
 inline constexpr Channel<double> rotation = define<double>("rotation");
@@ -108,6 +116,21 @@ inline constexpr Channel<double> trim_offset = define<double>("trim.offset");
 // A part's squash and stretch, as scale factors about its contact point
 // (deform::squash turns it into geometry; anim::drop writes it).
 inline constexpr Channel<Vec2> squash = define<Vec2>("squash", {1, 1});
+// A part in space (what hanim.scene binds to a scene's node): where it is, how it
+// is turned (a rotation channel: slerp, never lane by lane) and its size.
+inline constexpr Channel<Vec3>     node_translation = define<Vec3>("node.translation");
+inline constexpr Channel<Rotation> node_rotation    = define<Rotation>("node.rotation");
+inline constexpr Channel<Vec3>     node_scale       = define<Vec3>("node.scale", {1, 1, 1});
+// A mesh's morph targets' weights, the first eight (glTF's `weights`).
+inline constexpr Channel<std::array<double, 8>> morph_weights = define<std::array<double, 8>>("morph.weights");
+// A surface's material, as a physically based renderer reads it: the base and
+// emitted colours in linear light, roughness (1 matt … 0 a mirror), metallic,
+// opacity.
+inline constexpr Channel<Vec3>   base_colour = define<Vec3>("material.base", {0.8, 0.8, 0.8});
+inline constexpr Channel<Vec3>   emissive    = define<Vec3>("material.emissive");
+inline constexpr Channel<double> roughness   = define<double>("material.roughness", 1);
+inline constexpr Channel<double> metallic    = define<double>("material.metallic");
+inline constexpr Channel<double> opacity     = define<double>("material.opacity", 1);
 // The channels a part's own fields carry: no Value may name them.
 [[nodiscard]] constexpr bool builtin(std::string_view name) noexcept {
     return name == "position" || name == "rotation" || name == "scale" || name == "fill";

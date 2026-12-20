@@ -9,6 +9,7 @@ namespace {
 using mlibs::math::conjugate;
 using mlibs::math::cross;
 using mlibs::math::dot;
+using mlibs::math::aligned;
 using mlibs::math::mix;
 using mlibs::math::normalized;
 using mlibs::math::rotate;
@@ -33,10 +34,6 @@ Value hermite(const Value& from, const Value& out_tangent, const Value& to, cons
     const float s2 = share * share, s3 = s2 * share;
     const float h00 = 2 * s3 - 3 * s2 + 1, h10 = s3 - 2 * s2 + share, h01 = -2 * s3 + 3 * s2, h11 = s3 - s2;
     return combine(from, h00, out_tangent, h10 * span, to, h01, in_tangent, h11 * span);
-}
-
-Quat aligned(const Quat& rotation, const Quat& toward) noexcept {
-    return dot(rotation, toward) < 0 ? Quat{-rotation.x, -rotation.y, -rotation.z, -rotation.w} : rotation;
 }
 
 }  // namespace

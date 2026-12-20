@@ -15,6 +15,7 @@
 //   :timeline  clips placed in time, nested, with markers
 //   :set       the batch of a running UI, evaluated in one pass
 //   :presence  entrances and exits defined once: a pose at the far end, a pace, a fade
+//   :camera    a camera's pose and its courses: orbit, dolly (and dolly zoom), follow, look at
 export module hanim.core;
 
 export import :math;
@@ -28,6 +29,7 @@ export import :timeline;
 export import :set;
 export import :choreography;
 export import :presence;
+export import :camera;
 
 export namespace hanim {
 

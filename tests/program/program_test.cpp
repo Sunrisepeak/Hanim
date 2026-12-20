@@ -646,13 +646,41 @@ UTest cases{"hanim.program", [] {
         const auto end=out.sample(plan,0,3).geometry.parts[0].local;expect(end.tx==30 && end.rotate==0);
         std::array<float,1> fx{};take(plan.sample_scopes(seconds(1.5),fx));expect(fx[0]==2);
     };
+    "a group's authors keep their own effects, each at its own eased progress, also replayed backwards"_test = [] {
+        Fixture f;
+        // A two-second move fading from 0.2 to 1 over its whole course, beside a one-second turn blurring 0 to 4 that starts at 0.5 s.
+        const auto authored=parallel(anim::move_to(f.a,{10,0}).duration(seconds(2)).easing(ease::linear).with_effect(fx::opacity(.2f,1)),
+            sequence(anim::rotate_to(f.a,0).duration(seconds(.5)).easing(ease::linear),
+                     anim::rotate_to(f.a,1).duration(seconds(1)).easing(ease::in_quad).with_effect(fx::blur(0,4))));
+        const auto plan=take(PreparedProgram::prepare(authored));
+        expect(fatal(plan.segments().size()==1 && plan.segments()[0].effects.parameter_count()==2));
+        Buffer out(plan.tracks()[0]);
+        const auto check=[&](double time,float opacity,float blur) {
+            const auto sampled=out.sample(plan,0,time);
+            expect(sampled.effect_parameters==2 && std::abs(out.effects[0]-opacity)<1e-6f && std::abs(out.effects[1]-blur)<1e-6f)
+                << "at " << time << ": " << out.effects[0] << ", " << out.effects[1];
+        };
+        check(0,.2f,0);
+        check(.5,.4f,0);       // the move a quarter on; the turn's blur not begun
+        check(1,.6f,1);        // half the turn, eased: 0.25 of 4
+        check(1.5,.8f,4);      // the turn done, its blur held
+        check(2,1,4);
+        expect(out.effects[2]==-123) << "nothing written past the segment's parameters";
+        // An alternating loop inside a program replays its second pass backwards: both effects mirrored with
+        // the course (half a second into that pass is the first pass's 1.5 s).
+        const auto looped=take(PreparedProgram::prepare(sequence(wait(seconds(1)),authored.loop(2).alternate())));
+        Buffer back(looped.tracks()[0]);
+        const auto sampled=back.sample(looped,0,3.5);
+        expect(sampled.effect_parameters==2 && std::abs(back.effects[0]-.8f)<1e-6f && std::abs(back.effects[1]-4)<1e-6f)
+            << back.effects[0] << ", " << back.effects[1];
+    };
     "parallel channel conflict scope and budget failures identify the responsible author node"_test = [] {
         Fixture f;
         const auto conflict=PreparedProgram::prepare(parallel(anim::move_to(f.a,{10,0}),anim::move_by(f.a,{1,0})));
         expect(!conflict && conflict.error().code==ProgramError::binding_conflict && conflict.error().where.node==2);
         expect(conflict.error().cause_of(MorphError::property_conflict) && conflict.error().cause_of(MorphError::property_conflict)->where.ends_with("channel translation"));
-        const auto scope=PreparedProgram::prepare(parallel(anim::move_to(f.a,{10,0}).with_effect(fx::blur(0,4)),anim::rotate_to(f.a,1)));
-        expect(!scope && scope.error().code==ProgramError::scope_conflict);
+        const auto own=PreparedProgram::prepare(parallel(anim::move_to(f.a,{10,0}).with_effect(fx::blur(0,4)),anim::rotate_to(f.a,1)));
+        expect(own.has_value()) << "an author's own effect rides with the shared output";
         const auto nested=PreparedProgram::prepare(parallel(composite(anim::move_to(f.a,{10,0})).with_effect(fx::blur(0,4)),anim::rotate_to(f.a,1)));
         expect(!nested && nested.error().code==ProgramError::scope_conflict);
         const auto reset=PreparedProgram::prepare(parallel(anim::move_to(f.a,{10,0}).source(ProgramSource::snapshot),anim::rotate_to(f.a,1)));

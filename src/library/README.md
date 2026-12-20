@@ -52,3 +52,12 @@ part selection, source chaining, image scope composition and route budgets are
 part of the [route contract](CONTRACT.md#immutable-translation-routes), not a UI
 special case. The product guide distinguishes this approximate distance route
 from explicitly timed `move_through` waypoints.
+
+A part in space carries the channels `ch::node_translation`, `ch::node_rotation`
+and `ch::node_scale`, its mesh's `ch::morph_weights` (eight) and its material's
+`ch::base_colour`, `ch::emissive`, `ch::roughness`, `ch::metallic` and
+`ch::opacity` (what `hanim.scene` binds to a scene). A channel's `ch::Shape` says
+how its lanes move: `rotation` (a `Rotation`'s four) goes along the shorter arc
+by slerp — a relative write turns it further in its own frame, an added layer
+turns over the base by its weight, a mixed one toward its value; a multiplied
+layer is refused. Every other channel moves lane by lane.

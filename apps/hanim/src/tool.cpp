@@ -246,16 +246,21 @@ meng::agent::control::Guide Documents::guide() const noexcept {
 }
 
 void Documents::operate(std::string_view operation, const Request& request, Answer& answer) {
+    if (operation == "document.set" || operation == "document.insert" || operation == "document.remove" || operation == "document.move")
+        return change(operation, request, answer);
+    const auto where = file_of(request["file"].text().value_or(""));
+    if (!where) return wrong(answer, where.error());
     const std::string file = request["file"].text().value_or("");
     const auto times = numbers(request["at"]);
     if (!times) return wrong(answer, "`at` is a time in seconds, 0 or more, or an array of them");
     const auto frames = request["frames"].integer().value_or(0), fps = request["webp"].integer().value_or(0);
     if (request["frames"] && (frames < 1 || frames > 240)) return wrong(answer, "`frames` takes 1 … 240");
     if (request["webp"] && (fps < 1 || fps > 120)) return wrong(answer, "`webp` takes frames a second, 1 … 120");
-    const auto text = os::fs::read(os::fs::from_utf8(file));
-    if (!text) return failed(answer, {{"", std::format("cannot read {}: {}", file, text.error().message())}});
-    const auto document = read(*text);
+    const auto text = read_file(*where);
+    if (!text) return failed(answer, {{"", std::format("cannot read {}: {}", file, text.error())}});
+    auto document = read(*text);
     if (!document) return failed(answer, document.error());
+    document->directory = where->parent_path();
     auto opened = Studio::open(*document);
     if (!opened) return failed(answer, opened.error());
 

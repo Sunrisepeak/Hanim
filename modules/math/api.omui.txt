@@ -1,0 +1,106 @@
+== hanim.math
+export import hanim.library;
+export import :formula;
+namespace hanim::math {
+  struct Range {
+    double from = -5, to = 5, step = 1;
+  };
+  struct Plane {
+    Range x{…}, y{…};
+    Vec2 corner{…};
+    Vec2 size{…};
+    [[nodiscard]] Vec2 to_stage(Vec2 number) const noexcept;
+    [[nodiscard]] Vec2 to_number(Vec2 stage) const noexcept;
+    [[nodiscard]] Vec2 unit() const noexcept;
+  };
+  struct Stroke {
+    Rgba colour{…};
+    double width = 2;
+  };
+  struct AxesOptions {
+    Stroke line{…};
+    double tick = 10;
+    double tip = 12;
+    bool ticks = true;
+  };
+  struct NumberLineOptions {
+    Stroke line{…};
+    double tick = 12;
+    double tip = 12;
+    std::uint32_t minor = 0;
+  };
+  struct PlaneOptions {
+    AxesOptions axes{…};
+    Stroke grid{…};
+    std::uint32_t minor = 1;
+  };
+  struct CurveOptions {
+    Stroke curve{…};
+    double tolerance = 0.25;
+    std::optional<Range> domain;
+    std::size_t most_points = 65536;
+  };
+  struct FieldOptions {
+    double spacing = 1;
+    double longest = 0.8;
+    Rgba weak{…}, strong{…};
+    double width = 2;
+    double head = 7;
+  };
+  enum class MathError : std::uint8_t { empty_range, too_many_ticks, not_finite, budget, expression };
+  [[nodiscard]] constexpr mlibs::error::Description describe(MathError error) noexcept;
+  using MathFailure = mlibs::error::Error<MathError>;
+  using Function = std::function<double(double)>;
+  [[nodiscard]] std::expected<Function, MathFailure> function_of(std::string_view text);
+  using Function2 = std::function<double(double, double)>;
+  [[nodiscard]] std::expected<Function2, MathFailure> function2_of(std::string_view text);
+  [[nodiscard]] mlibs::geom::Mesh axes_mesh(double length = 2, double radius = 0.015);
+  [[nodiscard]] std::expected<ObjectDescription, MathFailure> axes(const Plane& plane, AxesOptions options = {…});
+  [[nodiscard]] std::expected<ObjectDescription, MathFailure> number_line(Range range, Vec2 start, double length, NumberLineOptions options = {…});
+  [[nodiscard]] std::expected<ObjectDescription, MathFailure> number_plane(const Plane& plane, PlaneOptions options = {…});
+  [[nodiscard]] std::expected<ObjectDescription, MathFailure> function_graph(const Plane& plane, std::function<double(double)> function, CurveOptions options = {…});
+  [[nodiscard]] std::expected<ObjectDescription, MathFailure> parametric_curve(const Plane& plane, std::function<Vec2(double)> curve, double from, double to, CurveOptions options = {…});
+  [[nodiscard]] std::expected<ObjectDescription, MathFailure> vector_field(const Plane& plane, std::function<Vec2(Vec2)> field, FieldOptions options = {…});
+}
+== hanim.math:formula
+export import mlibs.text.math;
+namespace hanim::math {
+  struct FormulaFont {
+    mlibs::text::FontCollection* fonts = nullptr;
+    mlibs::text::FaceId face = 0;
+  };
+  struct FormulaOptions {
+    double size = 48;
+    Vec2 origin{…};
+    Rgba ink{…};
+    double outline = 1.5;
+    mlibs::text::math::Style style = mlibs::text::math::Style::display;
+    std::string root = "formula";
+  };
+  struct Typeset {
+    mlibs::text::math::Formula tree;
+    mlibs::text::math::Layout layout;
+    FormulaOptions options;
+    ObjectDescription object;
+  };
+  enum class FormulaError : std::uint8_t { no_font, parse, layout, outline, no_stroke, not_found };
+  [[nodiscard]] constexpr mlibs::error::Description describe(FormulaError error) noexcept;
+  using FormulaFailure = mlibs::error::Error<FormulaError>;
+  [[nodiscard]] std::string term_part(std::string_view address, std::string_view root = "formula");
+  [[nodiscard]] std::expected<Typeset, FormulaFailure> typeset(std::string_view latex, FormulaFont font, FormulaOptions options = {…});
+  [[nodiscard]] Typeset placed_at(Typeset formula, Vec2 origin);
+  [[nodiscard]] std::vector<std::string> terms(const Typeset& formula);
+  struct WriteOptions {
+    seconds step{…};
+    seconds write{…};
+    seconds fill{…};
+    Ease easing = ease::in_out_cubic;
+  };
+  [[nodiscard]] std::expected<Program, FormulaFailure> write_terms(ObjectInput object, const Typeset& formula, WriteOptions options = {…});
+  struct Matched {
+    ObjectDescription from, to;
+    std::vector<std::string> kept, changed, added, removed;
+  };
+  [[nodiscard]] std::expected<Matched, FormulaFailure> match(const Typeset& from, const Typeset& to);
+  [[nodiscard]] std::expected<Typeset, FormulaFailure> aligned(const Typeset& anchor, Typeset formula, std::string_view address = {…}, std::string_view anchor_address = {…});
+}

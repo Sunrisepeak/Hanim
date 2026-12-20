@@ -271,4 +271,15 @@ UTest cases{"hanim.recipes", [] {
         Run rise([](ObjectRef o) { return *anim::recipe("rise_in", o, {.number = 60.0}); });
         expect(near(rise.at(0).y, 160)) << std::format("from 60 below: {}", rise.at(0).y);
     };
+
+    "an entrance's fade beside a move of the same object: falling while it fades in, at the fade's own pace"_test = [] {
+        // fade_in (0.3 s, out_quad) and a one-second drop of 80, together.
+        Run both([](ObjectRef o) { return parallel(anim::fade_in(o), anim::drop(part(o, "box"), {0, 80}, {.duration = seconds(1)})); });
+        expect(both.length >= 1) << both.length;  // the fall, and the landing's wobble after it
+        const Pose start = both.at(0), middle = both.at(.15), faded = both.at(.3), late = both.at(.6), end = both.at(1);
+        expect(near(start.opacity, 0) && near(start.y, 100)) << text(start);
+        expect(near(middle.opacity, ease::out_quad(.5), 1e-6) && middle.y > 100) << text(middle);
+        expect(near(faded.opacity, 1) && near(late.opacity, 1) && late.y > 100) << text(faded) << " / " << text(late);
+        expect(near(end.y, 180, 1e-6) && near(end.opacity, 1)) << text(end);
+    };
 }};

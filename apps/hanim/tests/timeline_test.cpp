@@ -4,7 +4,10 @@
 import std;
 import mcpplibs.mtest;
 import mlibs.json;
+import openas;
+import hanim.timeline;
 import hanim.timeline.tool;
+import meng.agent.cts;
 
 using namespace mcpplibs::mtest;
 namespace agent = meng::agent;
@@ -107,5 +110,63 @@ UTest cases{"hanim.timeline.tool", [] {
         expect(!ask(session, std::format(R"({{"op":"timeline.at","file":{},"time":"soon"}})", quoted(file))).error.empty());
         std::ofstream(file, std::ios::binary) << R"({"$format": "timeline@1", "timeline": {"tracks": [{"name": "a", "kind": "vidoe"}]}})";
         expect(!ask(session, std::format(R"({{"op":"timeline.check","file":{}}})", quoted(file))).error.empty()) << "a kind of track that is not one";
+    };
+
+    // Over a directory, a designed subject: the design service's suite — structure, a clip's start written by its
+    // property's request and taken back byte for byte, its sources, its time.
+    meng::agent::cts::declare_design({.make = []() -> std::unique_ptr<agent::DesignSubject> {
+                                          static int made = 0;
+                                          // In the timeline's one written form (an edit writes the whole file so).
+                                          const auto file = fresh(std::format("suite-{}", ++made));
+                                          auto read_back = hanim::timeline::read_timeline(read(file), "promo.timeline.xdef.json");
+                                          expect(fatal(read_back.has_value()));
+                                          std::ofstream(file, std::ios::binary | std::ios::trunc) << hanim::timeline::write_timeline(*read_back);
+                                          return std::make_unique<hanim::timeline::tool::Timelines>(file.parent_path());
+                                      },
+                                      .address = "promo/0/1",
+                                      .property = "at",
+                                      .value = "4",
+                                      .picture = "promo"},
+                                     {.subject = "hanim.timeline"});
+
+    "over a directory: a clip's start set by its property's write is one change, undone to the very bytes; an undo after another's edit is stale"_test = [] {
+        const auto file = fresh("design");
+        hanim::timeline::tool::Timelines designed(file.parent_path());
+        auto book = std::make_shared<agent::Changes>();
+        agent::SubjectSession person({&designed}, {.actor = {openas::Kind::person, "you", {}}, .changes = book});
+        agent::SubjectSession helper({&designed}, {.actor = {openas::Kind::agent, "helper", {}}, .changes = book});
+        const std::string before = read(file);
+        // The fight clip: tracks and clips by index, its start in seconds, written by a move.
+        const Answered props = ask(person, R"({"op":"props","subject":"timeline","at":"promo/0/1"})");
+        expect(fatal(props.data.has_value()));
+        std::string write;
+        for (const auto& property : props["properties"].items())
+            if (property["name"].text() == "at") {
+                expect(property["value"].number() == 3.0 && property["unit"].text() == "s") << property.dump();
+                write = property["write"].dump();
+            }
+        expect(fatal(!write.empty()));
+        const auto moved = agent::fill(write, {.value = "4.5"});
+        expect(fatal(moved.has_value()));
+        expect(ask(person, *moved).error.empty());
+        expect(read(file) != before);
+        const Answered now = ask(person, R"({"op":"props","subject":"timeline","at":"promo/0/1"})");
+        for (const auto& property : now["properties"].items())
+            if (property["name"].text() == "at") expect(property["value"].number() == 4.5) << property.dump();
+        // Its time: each clip a span; the fight's from 4.5 s.
+        const Answered time = ask(person, R"({"op":"time","subject":"timeline","at":"promo"})");
+        expect(fatal(time.data.has_value()));
+        expect(time["spans"].size() == 3 && time["spans"][1]["start"].number() == 4.5) << time.data->root().dump();
+        // One edit, one step back: the very bytes the file had.
+        expect(ask(person, R"({"op":"undo"})").error.empty());
+        expect(read(file) == before) << "undone to the very bytes";
+        // The person moves it again; the helper then moves the title: the person's undo would undo the helper's too.
+        expect(ask(person, *moved).error.empty());
+        expect(ask(helper, std::format(R"({{"op":"timeline.edit","file":"promo.timeline.xdef.json","edit":"move","track":0,"clip":0,"at_seconds":0.5}})")).error.empty());
+        const Answered refused = ask(person, R"({"op":"undo"})");
+        expect(!refused.error.empty()) << "refused: the file moved on since";
+        const Answered title = ask(person, R"({"op":"props","subject":"timeline","at":"promo/0/0"})");
+        for (const auto& property : title["properties"].items())
+            if (property["name"].text() == "at") expect(property["value"].number() == 0.5) << "the helper's edit stands";
     };
 }};

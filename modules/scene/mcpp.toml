@@ -1,0 +1,41 @@
+# hanim.scene — hanim's bridge to mrender's scenes in three dimensions (design 2026-12-20 §25.3, D-353): a part's
+# channels written onto a scene's node (where it is, how it is turned, its size), its material's parameters and its
+# morph weights, and a camera's pose as the scene's view. Symmetric to the bridge in the plane (modules/visual); a
+# package of its own because it takes mrender's 3D parts, which no consumer of the engine or the plane's bridge
+# carries (D-99). Pure functions of a frame: the same frame, the same scene, the same bits.
+[package]
+namespace   = "sunrisepeak.hanim"
+name        = "scene"
+version     = "0.1.0"
+description = "Hanim's bridge to mrender's 3D scenes: node placements, materials and morph weights from channels, a camera's pose as a view"
+license     = "Apache-2.0"
+platforms   = ["linux", "macos", "windows", "emscripten"]
+repo        = "https://github.com/Sunrisepeak/hanim"
+
+[package.metadata.openmui]
+primary-module = "hanim.scene"  # the package is sunrisepeak.hanim.scene; its module keeps the name (D-292)
+maturity = "experimental"  # release plan §2.1 (D-199): goal, gap and graduation in the README
+separate = "dependency: mrender's 3D scene and mesh pass, which the engine and the plane's bridge do not carry"
+kind = "module"
+agent = { part = "sunrisepeak.hanim" }
+reexports = ["mrender.mesh"]  # what its interface re-exports (lint module-closure)
+
+[targets.hanim-scene]
+kind = "lib"
+
+[build]
+sources  = ["src/*.cppm", "src/*.cpp"]
+cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
+
+[dependencies]
+sunrisepeak.hanim = { path = "../../.", default-features = false, features = ["library"] }
+mrender.mesh = { git = "https://github.com/meng-engine/mrender", rev = "ba5c42ba403bccd51a00187d577ea4f9ac9fbd8a" }
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "b04cc1eb376351ae71844d1c42dc1cdc530b721d" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "b04cc1eb376351ae71844d1c42dc1cdc530b721d" }
+
+[dev-dependencies]
+mcpplibs.mtest = "0.11.6"
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "b04cc1eb376351ae71844d1c42dc1cdc530b721d" }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "b04cc1eb376351ae71844d1c42dc1cdc530b721d" }
+mrender.frame = { git = "https://github.com/meng-engine/mrender", rev = "ba5c42ba403bccd51a00187d577ea4f9ac9fbd8a" }
+mrender.raster = { git = "https://github.com/meng-engine/mrender", rev = "ba5c42ba403bccd51a00187d577ea4f9ac9fbd8a" }

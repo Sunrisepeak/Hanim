@@ -52,8 +52,9 @@ retains the original author tree and each participating node's `contribution`
 indexes the compiled segment's `contributions`. `animation.channels()` exposes
 part, channel, original clip, time, easing, translation path and source policy.
 Compiled segment count and authored binding count are different quantities.
-Shared image scopes remain explicit; an overlapping group with leaf image
-effects or differing image-scope membership reports `scope-conflict`.
+Shared image scopes remain explicit; an overlapping group with differing
+image-scope membership reports `scope-conflict`. A leaf's own image effects
+(a fade beside a move) ride with the group, each sampled at its leaf's progress.
 sample(track,time,buffers,effects) writes caller-owned reusable storage; the
 returned segment index locates the current plans for an optional renderer.
 PreparedProgram::single normalizes already-prepared morph/effects, including a

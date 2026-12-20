@@ -26,7 +26,7 @@ sunrisepeak.hanim = { git = "https://github.com/Sunrisepeak/hanim", rev = "…" 
 | 目录 | 内容 |
 |---|---|
 | [src](src) | 核心包 `sunrisepeak.hanim`：`core/` 始终在；`object` 到 `engine` 默认开启；`timeline`、`agent` 按 feature 选择（[docs/engine.md](docs/engine.md)） |
-| [modules](modules) | [visual](modules/visual)：通向 mrender 的桥；[rhi](modules/rhi)：设备内核；[skeleton](modules/skeleton)：骨骼动画 |
+| [modules](modules) | [visual](modules/visual)：通向 mrender 的桥；[scene](modules/scene)：通向其三维场景的桥；[math](modules/math)：数学图形；[rhi](modules/rhi)：设备内核；[skeleton](modules/skeleton)：骨骼动画 |
 | [apps](apps) | [hanim](apps/hanim)：命令行，无头地检查、编辑、渲染动画文档与时间线 |
 | [tools](tools) | `hanim-devtools`：本仓库的检查 |
 

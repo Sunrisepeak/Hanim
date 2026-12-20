@@ -332,6 +332,10 @@ template <class... T> requires (sizeof...(T) > 0)
 [[nodiscard]] BoundAnimation spring(PartTarget target, SpringParams params, const ch::Write<T>&... w) {
     return to(std::move(target), w...).spring(params);
 }
+// Through `keys` of a rotation channel (a node's by default) evenly over `duration`, along hanim's RotationCourse
+// (squad): at the first key at once, then a segment a key, the angular velocity continuous at each (C1).
+[[nodiscard]] Program turn_through(PartTarget target, std::span<const Rotation> keys, seconds duration,
+                                   const ch::Channel<Rotation>& channel = ch::node_rotation);
 struct FollowPathOptions { std::string part; };
 [[nodiscard]] inline BoundAnimation follow_path(ObjectInput object, TranslationRoute route, FollowPathOptions options = {}) {
     return to(std::move(object),{.part=std::move(options.part),.route=std::move(route)});
@@ -530,6 +534,10 @@ struct ProgramContribution {
     std::string path;
     seconds start{0};
     SegmentOptions options;
+    // Its own effects (a fade beside another's move), sampled at its own
+    // progress; they sit at effect_offset in the segment's effect output.
+    PreparedEffects effects;
+    std::size_t effect_offset = 0;
 };
 struct PreparedSegment {
     std::size_t track = 0, node = 0;

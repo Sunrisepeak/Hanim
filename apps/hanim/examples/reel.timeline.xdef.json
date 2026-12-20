@@ -1,0 +1,10 @@
+{"$format": "timeline@1", "timeline": {
+  "rate": 30,
+  "tracks": [
+    {"name": "picture", "kind": "video", "clips": [
+      {"name": "bounce", "source": "bounce", "at": "0f", "length": "3s"},
+      {"name": "cards", "source": "card-shuffle", "at": "3s", "length": "4s"},
+      {"name": "confetti", "source": "confetti", "at": "7s", "length": "3s"}
+    ]}
+  ]
+}}

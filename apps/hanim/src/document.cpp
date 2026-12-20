@@ -5,6 +5,8 @@ module hanim.studio;
 
 import std;
 import nlohmann.json;
+import mlibs.text.math;
+import hanim.math;
 
 namespace hanim::studio {
 
@@ -77,6 +79,10 @@ constexpr std::array step_names{
     std::pair{StepKind::orbit, std::string_view("orbit")},       std::pair{StepKind::blink, std::string_view("blink")},
     std::pair{StepKind::arc_to, std::string_view("arc_to")},     std::pair{StepKind::swap, std::string_view("swap")},
     std::pair{StepKind::reorder, std::string_view("reorder")},
+    std::pair{StepKind::place_to, std::string_view("place_to")}, std::pair{StepKind::turn_to, std::string_view("turn_to")},
+    std::pair{StepKind::turn_through, std::string_view("turn_through")}, std::pair{StepKind::scale3_to, std::string_view("scale3_to")},
+    std::pair{StepKind::color3_to, std::string_view("color3_to")}, std::pair{StepKind::camera_orbit, std::string_view("camera_orbit")},
+    std::pair{StepKind::camera_dolly, std::string_view("camera_dolly")}, std::pair{StepKind::camera_look, std::string_view("camera_look")},
 };
 
 // The recipes' one parameter each, their defaults and loops' courses: hanim's
@@ -87,6 +93,7 @@ constexpr double degrees = std::numbers::pi / 180;
 class Reader {
 public:
     Problems problems;
+    std::set<std::string> nodes;  // the world's node ids, for its steps
 
     void problem(std::string where, std::string text) { problems.push_back({std::move(where), std::move(text)}); }
 
@@ -120,6 +127,168 @@ public:
         if (!x || !y) return std::nullopt;
         return Vec2{*x, *y};
     }
+    std::optional<Vec3> triple(const Json& value, const std::string& where, double low, double high) {
+        if (!value.is_array() || value.size() != 3) {
+            problem(where, "three numbers [x, y, z]");
+            return std::nullopt;
+        }
+        const auto x = number(value[0], where + "/0", low, high), y = number(value[1], where + "/1", low, high), z = number(value[2], where + "/2", low, high);
+        if (!x || !y || !z) return std::nullopt;
+        return Vec3{*x, *y, *z};
+    }
+    // A rotation: a quaternion [x, y, z, w] (made of length 1), or {"axis": [x, y, z], "degrees": d}.
+    std::optional<Rotation> rotation(const Json& value, const std::string& where) {
+        if (value.is_object()) {
+            keys(value, where, {"axis", "degrees"});
+            const auto axis = value.contains("axis") ? triple(value["axis"], where + "/axis", -1e5, 1e5) : std::optional<Vec3>{};
+            const auto angle = value.contains("degrees") ? number(value["degrees"], where + "/degrees", -36000, 36000) : std::optional<double>{};
+            if (!axis || !angle) {
+                if (!value.contains("axis") || !value.contains("degrees")) problem(where, "a turn about an axis: {\"axis\": [x, y, z], \"degrees\": d}");
+                return std::nullopt;
+            }
+            return mlibs::math::Quat::about({static_cast<float>(axis->x), static_cast<float>(axis->y), static_cast<float>(axis->z)}, static_cast<float>(*angle * degrees));
+        }
+        if (!value.is_array() || value.size() != 4) {
+            problem(where, "a rotation: a quaternion [x, y, z, w], or {\"axis\": [x, y, z], \"degrees\": d}");
+            return std::nullopt;
+        }
+        std::array<double, 4> parts{};
+        for (std::size_t index = 0; index < 4; ++index)
+            if (auto one = number(value[index], std::format("{}/{}", where, index), -1e5, 1e5)) parts[index] = *one;
+            else return std::nullopt;
+        const double length = std::sqrt(parts[0] * parts[0] + parts[1] * parts[1] + parts[2] * parts[2] + parts[3] * parts[3]);
+        if (!(length > 1e-9)) {
+            problem(where, "a quaternion of no length: [0, 0, 0, 1] is no turn");
+            return std::nullopt;
+        }
+        return Rotation{static_cast<float>(parts[0] / length), static_cast<float>(parts[1] / length), static_cast<float>(parts[2] / length), static_cast<float>(parts[3] / length)};
+    }
+    // A scale in space: one factor, or [x, y, z].
+    std::optional<Vec3> scale3(const Json& value, const std::string& where) {
+        if (value.is_number()) {
+            const auto factor = number(value, where, 1e-4, 1e4);
+            return factor ? std::optional<Vec3>(Vec3{*factor, *factor, *factor}) : std::nullopt;
+        }
+        return triple(value, where, 1e-4, 1e4);
+    }
+
+    MeshSpec mesh(const Json& value, const std::string& where) {
+        MeshSpec result;
+        if (!value.is_object() || value.size() != 1) {
+            problem(where, "one mesh: {\"box\": [w, h, d]}, {\"sphere\": r}, {\"cylinder\": {\"radius\", \"height\"}}, {\"surface\": {\"y\": …}}, {\"axes\": length} or {\"gltf\": \"file.glb\"}");
+            return result;
+        }
+        const auto first = value.begin();
+        const std::string kind = first.key();
+        const Json& body = first.value();
+        const std::string at = where + "/" + kind;
+        if (kind == "box") {
+            result.kind = MeshKind::box;
+            result.size = triple(body, at, 1e-4, 1e4).value_or(Vec3{1, 1, 1});
+        } else if (kind == "sphere") {
+            result.kind = MeshKind::sphere;
+            result.radius = number(body, at, 1e-4, 1e4).value_or(0.5);
+        } else if (kind == "cylinder") {
+            result.kind = MeshKind::cylinder;
+            if (!body.is_object()) {
+                problem(at, "a cylinder is {\"radius\": r, \"height\": h}");
+            } else {
+                keys(body, at, {"radius", "height"});
+                if (body.contains("radius")) result.radius = number(body["radius"], at + "/radius", 1e-4, 1e4).value_or(0.5);
+                if (body.contains("height")) result.height = number(body["height"], at + "/height", 1e-4, 1e4).value_or(1);
+            }
+        } else if (kind == "axes") {
+            result.kind = MeshKind::axes;
+            result.length = number(body, at, 1e-3, 1e4).value_or(1.5);
+        } else if (kind == "gltf") {
+            result.kind = MeshKind::gltf;
+            if (auto file = text(body, at)) {
+                result.data = *file;
+                if (result.data.contains("..") || result.data.starts_with('/') || result.data.contains('\\'))
+                    problem(at, "a file beside the document (no `..`, no absolute path)");
+            }
+        } else if (kind == "surface") {
+            result.kind = MeshKind::surface;
+            if (!body.is_object() || !body.contains("y")) {
+                problem(at, "a surface is {\"y\": \"0.3*sin(2x)*cos(2y)\", \"x\": [from, to], \"z\": [from, to], \"cells\": 32} (y of x and z; z reads as y)");
+            } else {
+                keys(body, at, {"y", "x", "z", "cells"});
+                if (auto y = text(body["y"], at + "/y")) {
+                    result.data = *y;
+                    if (const auto read = hanim::math::function2_of(result.data); !read) problem(at + "/y", read.error().where);
+                }
+                const auto range = [&](std::string_view key, GraphRange& into) {
+                    if (!body.contains(key)) return;
+                    const auto ends = pair(body[std::string(key)], std::format("{}/{}", at, key), -1e4, 1e4);
+                    if (ends && !(ends->x < ends->y)) problem(std::format("{}/{}", at, key), "a range goes from a number to a larger one");
+                    else if (ends) into = {ends->x, ends->y, 0};
+                };
+                range("x", result.x);
+                range("z", result.z);
+                if (body.contains("cells")) result.cells = static_cast<int>(number(body["cells"], at + "/cells", 1, 256).value_or(32));
+            }
+        } else {
+            problem(at, std::format("`{}` is not a mesh (box, sphere, cylinder, surface, axes, gltf)", kind));
+        }
+        return result;
+    }
+
+    std::optional<WorldSpec> world(const Json& value, const std::string& where) {
+        if (!value.is_object()) {
+            problem(where, "a world is {\"camera\": {…}, \"light\": [x, y, z], \"nodes\": [ … ]}");
+            return std::nullopt;
+        }
+        keys(value, where, {"camera", "light", "nodes"});
+        WorldSpec result;
+        if (value.contains("camera")) {
+            const auto& camera = value["camera"];
+            const std::string at = where + "/camera";
+            if (!camera.is_object()) {
+                problem(at, "a camera is {\"at\": [x, y, z], \"look\": [x, y, z], \"fov\": degrees}");
+            } else {
+                keys(camera, at, {"at", "look", "fov"});
+                if (camera.contains("at")) result.camera = triple(camera["at"], at + "/at", -1e5, 1e5).value_or(result.camera);
+                if (camera.contains("look")) result.look = triple(camera["look"], at + "/look", -1e5, 1e5).value_or(result.look);
+                if (camera.contains("fov")) result.field_of_view = number(camera["fov"], at + "/fov", 1, 170).value_or(45) * degrees;
+            }
+        }
+        if (value.contains("light")) result.light = triple(value["light"], where + "/light", -1e5, 1e5).value_or(result.light);
+        if (!value.contains("nodes") || !value["nodes"].is_array()) {
+            problem(where, "a world has its nodes: [ {\"id\": …, \"mesh\": …}, … ]");
+            return result;
+        }
+        if (value["nodes"].size() > 256) problem(where + "/nodes", "256 nodes at most");
+        for (std::size_t index = 0; index < value["nodes"].size() && index < 256; ++index) {
+            const auto& node = value["nodes"][index];
+            const std::string at = std::format("{}/nodes/{}", where, index);
+            if (!node.is_object()) {
+                problem(at, "a node is {\"id\": …, \"mesh\": …, \"color\": …, \"at\": [x, y, z]}");
+                continue;
+            }
+            keys(node, at, {"id", "mesh", "color", "roughness", "metallic", "at", "rotation", "scale"});
+            NodeSpec made;
+            if (node.contains("id")) {
+                made.id = text(node["id"], at + "/id").value_or("");
+                if (!made.id.empty() && !std::ranges::all_of(made.id, [](char c) { return (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '-' || c == '_'; }))
+                    problem(at + "/id", "an id is lowercase letters, digits, - and _");
+                else if (!made.id.empty() && !nodes.insert(made.id).second)
+                    problem(at + "/id", std::format("`{}` twice", made.id));
+            } else {
+                problem(at, "a node has an id");
+            }
+            if (node.contains("mesh")) made.mesh = mesh(node["mesh"], at + "/mesh");
+            else problem(at, "a node has a mesh");
+            if (node.contains("color")) made.color = color(node["color"], at + "/color").value_or(made.color);
+            if (node.contains("roughness")) made.roughness = number(node["roughness"], at + "/roughness", 0, 1).value_or(0.6);
+            if (node.contains("metallic")) made.metallic = number(node["metallic"], at + "/metallic", 0, 1).value_or(0);
+            if (node.contains("at")) made.at = triple(node["at"], at + "/at", -1e5, 1e5).value_or(Vec3{});
+            if (node.contains("rotation")) made.rotation = rotation(node["rotation"], at + "/rotation").value_or(Rotation{});
+            if (node.contains("scale")) made.scale = scale3(node["scale"], at + "/scale").value_or(Vec3{1, 1, 1});
+            result.nodes.push_back(std::move(made));
+        }
+        return result;
+    }
+
     std::optional<std::string> text(const Json& value, const std::string& where) {
         if (!value.is_string() || value.get<std::string>().empty()) {
             problem(where, "a nonempty string");
@@ -140,7 +309,7 @@ public:
     ShapeSpec shape(const Json& value, const std::string& where) {
         ShapeSpec result;
         if (!value.is_object() || value.size() != 1) {
-            problem(where, "one shape: {\"rect\": [w, h]}, {\"circle\": r}, {\"ellipse\": [rx, ry]}, {\"polygon\": [[x, y], …]}, {\"star\": {…}} or {\"path\": \"M…\"}");
+            problem(where, "one shape: {\"rect\": [w, h]}, {\"circle\": r}, {\"ellipse\": [rx, ry]}, {\"polygon\": [[x, y], …]}, {\"star\": {…}}, {\"path\": \"M…\"}, {\"formula\": {…}} or {\"graph\": {…}}");
             return result;
         }
         const auto first = value.begin();
@@ -193,8 +362,72 @@ public:
                 result.inner = body.contains("inner") ? number(body["inner"], at + "/inner", 0.01, 1e5).value_or(result.radius / 2) : result.radius / 2;
                 if (result.inner >= result.radius) problem(at + "/inner", "a star's inner radius is less than its outer");
             }
+        } else if (kind == "formula") {
+            result.kind = ShapeKind::formula;
+            if (!body.is_object()) {
+                problem(at, "a formula is {\"latex\": \"x^2\", \"size\": 48}");
+            } else {
+                keys(body, at, {"latex", "size"});
+                if (auto latex = body.contains("latex") ? text(body["latex"], at + "/latex") : std::optional<std::string>()) {
+                    result.data = *latex;
+                    if (const auto read = mlibs::text::math::parse(result.data); !read)
+                        problem(at + "/latex", std::format("at byte {}: {} ({})", read.error().at, read.error().what, read.error().way));
+                } else if (!body.contains("latex")) {
+                    problem(at, "a formula has its `latex`");
+                }
+                if (body.contains("size")) result.font_size = number(body["size"], at + "/size", 1, 2000).value_or(48);
+            }
+        } else if (kind == "graph") {
+            result.kind = ShapeKind::graph;
+            if (!body.is_object()) {
+                problem(at, "a graph is {\"x\": [from, to, step], \"y\": […], \"size\": [w, h], \"functions\": [{\"y\": \"sin(x)\"}]}");
+            } else {
+                keys(body, at, {"x", "y", "size", "functions", "grid"});
+                const auto range = [&](std::string_view key, GraphRange& into) {
+                    if (!body.contains(key)) return;
+                    const std::string here = std::format("{}/{}", at, key);
+                    const auto& value = body[std::string(key)];
+                    if (!value.is_array() || value.size() != 3) return problem(here, "a range is [from, to, step]");
+                    const auto from = number(value[0], here + "/0", -1e6, 1e6), to = number(value[1], here + "/1", -1e6, 1e6), step = number(value[2], here + "/2", 1e-6, 1e6);
+                    if (!from || !to || !step) return;
+                    if (!(*from < *to)) return problem(here, "a range goes from a number to a larger one");
+                    if ((*to - *from) / *step > 4096) return problem(here + "/2", "at most 4096 ticks: a larger step");
+                    into = {*from, *to, *step};
+                };
+                range("x", result.graph.x);
+                range("y", result.graph.y);
+                if (body.contains("size")) result.graph.size = pair(body["size"], at + "/size", 1, 1e5).value_or(result.graph.size);
+                if (body.contains("grid")) {
+                    if (!body["grid"].is_boolean()) problem(at + "/grid", "true or false");
+                    else result.graph.grid = body["grid"].get<bool>();
+                }
+                if (body.contains("functions")) {
+                    const auto& functions = body["functions"];
+                    if (!functions.is_array()) {
+                        problem(at + "/functions", "functions are [{\"y\": \"sin(x)\", \"color\": \"#f5c542\"}, …]");
+                    } else {
+                        for (std::size_t index = 0; index < functions.size(); ++index) {
+                            const std::string here = std::format("{}/functions/{}", at, index);
+                            const auto& function = functions[index];
+                            if (!function.is_object() || !function.contains("y")) {
+                                problem(here, "a function is {\"y\": \"sin(x)\", \"color\": \"#f5c542\"}");
+                                continue;
+                            }
+                            keys(function, here, {"y", "color"});
+                            GraphFunction made;
+                            if (auto y = text(function["y"], here + "/y")) {
+                                made.y = *y;
+                                if (const auto read = hanim::math::function_of(made.y); !read) problem(here + "/y", read.error().where);
+                            }
+                            if (function.contains("color"))
+                                if (auto color_of = color(function["color"], here + "/color")) made.color = *color_of;
+                            result.graph.functions.push_back(std::move(made));
+                        }
+                    }
+                }
+            }
         } else {
-            problem(at, std::format("`{}` is not a shape (rect, circle, ellipse, polygon, star, path)", kind));
+            problem(at, std::format("`{}` is not a shape (rect, circle, ellipse, polygon, star, path, formula, graph)", kind));
         }
         return result;
     }
@@ -231,6 +464,7 @@ public:
             }
         }
         if (!result.fill && !result.stroke) problem(where, "an object has a fill, a stroke or both");
+        if (result.shape.kind == ShapeKind::formula && !result.fill) problem(where, "a formula has a fill: its ink");
         if (value.contains("at")) result.at = pair(value["at"], where + "/at", -1e5, 1e5).value_or(Vec2{});
         if (value.contains("rotation")) result.rotation = number(value["rotation"], where + "/rotation", -36000, 36000).value_or(0) * degrees;
         if (value.contains("scale")) result.scale = scale(value["scale"], where + "/scale").value_or(Vec2{1, 1});
@@ -437,6 +671,66 @@ public:
             result.number = value.contains("bend") ? number(value["bend"], where + "/bend", -2, 2).value_or(.4) : .4;
             timing();
             break;
+        case StepKind::place_to:
+        case StepKind::turn_to:
+        case StepKind::scale3_to:
+        case StepKind::color3_to:
+        case StepKind::turn_through: {
+            const bool through = result.kind == StepKind::turn_through;
+            keys(value, where, through ? std::initializer_list<std::string_view>{"do", "node", "keys", "duration"}
+                                       : std::initializer_list<std::string_view>{"do", "node", "to", "duration", "ease", "spring"});
+            if (!value.contains("node")) problem(where, std::format("`{}` names its node", name));
+            else if (auto id = text(value["node"], where + "/node")) {
+                result.node = *id;
+                if (!nodes.contains(*id)) problem(where + "/node", std::format("no node `{}` in the world", *id));
+            }
+            if (through) {
+                if (!value.contains("keys") || !value["keys"].is_array() || value["keys"].size() < 2) {
+                    problem(where, "`turn_through` has two keys or more: [[x, y, z, w], {\"axis\": …, \"degrees\": …}, …]");
+                } else {
+                    for (std::size_t index = 0; index < value["keys"].size(); ++index)
+                        if (auto key = rotation(value["keys"][index], std::format("{}/keys/{}", where, index))) result.turns.push_back(*key);
+                }
+                if (value.contains("duration"))
+                    if (auto d = number(value["duration"], where + "/duration", 0, 3600)) result.duration = seconds(*d);
+                break;
+            }
+            if (!value.contains("to")) {
+                problem(where, std::format("`{}` says to what", name));
+            } else if (result.kind == StepKind::place_to) {
+                result.point = triple(value["to"], where + "/to", -1e5, 1e5).value_or(Vec3{});
+            } else if (result.kind == StepKind::turn_to) {
+                result.turn = rotation(value["to"], where + "/to").value_or(Rotation{});
+            } else if (result.kind == StepKind::scale3_to) {
+                result.point = scale3(value["to"], where + "/to").value_or(Vec3{1, 1, 1});
+            } else {
+                result.color = color(value["to"], where + "/to");
+            }
+            timing();
+            break;
+        }
+        case StepKind::camera_orbit:
+            keys(value, where, {"do", "around", "radius", "from", "turn", "height", "duration", "ease"});
+            if (value.contains("around")) result.point = triple(value["around"], where + "/around", -1e5, 1e5).value_or(Vec3{});
+            if (value.contains("radius")) result.radius = number(value["radius"], where + "/radius", 1e-3, 1e5).value_or(3);
+            if (value.contains("from")) result.from = number(value["from"], where + "/from", -36000, 36000).value_or(0) * degrees;
+            if (value.contains("turn")) result.around = number(value["turn"], where + "/turn", -36000, 36000).value_or(360) * degrees;
+            if (value.contains("height")) result.height = number(value["height"], where + "/height", -1e5, 1e5).value_or(0);
+            timing();
+            break;
+        case StepKind::camera_dolly:
+        case StepKind::camera_look:
+            keys(value, where, result.kind == StepKind::camera_dolly ? std::initializer_list<std::string_view>{"do", "subject", "distance", "keep_framing", "duration", "ease"}
+                                                                     : std::initializer_list<std::string_view>{"do", "subject", "duration", "ease"});
+            if (!value.contains("subject")) problem(where, std::format("`{}` names its subject: [x, y, z]", name));
+            else result.point = triple(value["subject"], where + "/subject", -1e5, 1e5).value_or(Vec3{});
+            if (value.contains("distance")) result.distance = number(value["distance"], where + "/distance", -1e5, 1e5).value_or(1);
+            if (value.contains("keep_framing")) {
+                if (!value["keep_framing"].is_boolean()) problem(where + "/keep_framing", "true or false");
+                else result.keep_framing = value["keep_framing"].get<bool>();
+            }
+            timing();
+            break;
         case StepKind::reorder:
             keys(value, where, {"do", "objects", "by", "step", "duration", "ease"});
             if (!value.contains("objects") || !value["objects"].is_array() || value["objects"].empty() || !value.contains("by") || !value["by"].is_array() ||
@@ -516,7 +810,7 @@ std::expected<Document, Problems> read(std::string_view text) {
     Reader reader;
     Document document;
     if (!root.is_object()) return std::unexpected(Problems{{"", "a document is an object: {\"version\": 1, \"objects\": […], \"program\": {…}}"}});
-    reader.keys(root, "", {"$schema", "version", "size", "background", "objects", "program"});
+    reader.keys(root, "", {"$schema", "version", "size", "background", "objects", "world", "program"});
     if (!root.contains("version") || !root["version"].is_number_integer() || root["version"].get<int>() != 1)
         reader.problem("/version", "this reads version 1");
     if (root.contains("size")) {
@@ -525,8 +819,10 @@ std::expected<Document, Problems> read(std::string_view text) {
     }
     if (root.contains("background"))
         if (auto c = reader.color(root["background"], "/background")) document.background = *c;
+    if (root.contains("world")) document.world = reader.world(root["world"], "/world");
     std::set<std::string> ids;
-    if (!root.contains("objects") || !root["objects"].is_array() || root["objects"].empty()) {
+    // With a world, objects of the plane are optional (an empty list).
+    if (!root.contains("objects") || !root["objects"].is_array() || (root["objects"].empty() && !document.world)) {
         reader.problem("/objects", "a document has its objects: [ {\"id\": …, \"shape\": …}, … ]");
     } else if (root["objects"].size() > 256) {
         reader.problem("/objects", "256 objects at most");

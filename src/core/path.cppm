@@ -6,7 +6,10 @@
 export module hanim.core:path;
 
 import std;
+import mlibs.geom;
 import :math;
+import :time;
+import :ease;
 import :value;
 
 export namespace hanim {
@@ -98,7 +101,7 @@ private:
     static constexpr int samples = arc_samples_per_segment;  // per segment; enough for UI-scale curves
     struct Segment {
         Vec2 p0, c1, c2, p1;            // a line or quadratic is stored as a cubic
-        std::array<double, samples + 1> cumulative{};  // arc length at parameter i/samples
+        mlibs::geom::ArcTable lengths;  // arc length at parameter i/samples (mlibs.geom's table)
         double start = 0;               // arc length before this segment
     };
     void append(Vec2 c1, Vec2 c2, Vec2 p1);
@@ -108,6 +111,77 @@ private:
     Vec2   cursor_{};
     Vec2   subpath_start_{};
     double total_ = 0;
+};
+
+// ── paths in space ─────────────────────────────────────────────────────────
+//
+// A path through space of lines and Béziers, sampled by arc length as the
+// plane's is, with an orientation carried along it by parallel transport (a
+// rotation-minimising frame: Wang, Jüttler, Zheng and Liu's double reflection,
+// 2008): what follows the path turns only as much as the path does, without
+// the Frenet frame's flips at inflections and straight stretches. A placement's
+// −Z points along the way, +Y is the transported up (mlibs.math's camera
+// convention: a camera following the path looks along it).
+class MotionPath3D {
+public:
+    // The first frame's up (any vector not along the first tangent); +Y unless said.
+    explicit MotionPath3D(Vec3 up = {0, 1, 0}) : up_(up) {}
+    MotionPath3D& move_to(Vec3 p);
+    MotionPath3D& line_to(Vec3 p);
+    MotionPath3D& quad_to(Vec3 control, Vec3 p);
+    MotionPath3D& cubic_to(Vec3 c1, Vec3 c2, Vec3 p);
+    MotionPath3D& close();
+
+    [[nodiscard]] double length() const noexcept { return total_; }
+    [[nodiscard]] bool empty() const noexcept { return segments_.empty(); }
+    [[nodiscard]] std::size_t segment_count() const noexcept { return segments_.size(); }
+    static constexpr int arc_samples_per_segment = 32;
+
+    // After the fraction u ∈ [0, 1] of its length: where, the unit direction of
+    // travel, and the transported orientation (slerp between the frames at the
+    // samples on either side).
+    struct Pose {
+        Vec3     position;
+        Vec3     tangent;
+        Rotation orientation;
+    };
+    [[nodiscard]] Pose at(double u) const noexcept;
+    [[nodiscard]] Vec3 point(double u) const noexcept;
+    // The pose as a placement (unit scale).
+    [[nodiscard]] Placement placement(double u) const noexcept;
+
+private:
+    static constexpr int samples = arc_samples_per_segment;
+    struct Segment {
+        Vec3 p0, c1, c2, p1;
+        mlibs::geom::ArcTable lengths;
+        std::array<Rotation, samples + 1> frames{};  // the transported frame at parameter i/samples
+        double start = 0;
+    };
+    void append(Vec3 c1, Vec3 c2, Vec3 p1);
+    [[nodiscard]] std::pair<std::size_t, double> locate(double u) const noexcept;
+
+    std::vector<Segment> segments_;
+    Vec3   cursor_{};
+    Vec3   subpath_start_{};
+    Vec3   up_{0, 1, 0};
+    double total_ = 0;
+    // The last sample's frame, carried into the next segment.
+    Vec3   carried_tangent_{}, carried_up_{};
+    bool   carrying_ = false;
+};
+
+// A course along a path in space: progress 0 → 1 by arc length over
+// `duration` through `ease`, after `delay`; its value is the placement there.
+struct PathCourse {
+    std::shared_ptr<const MotionPath3D> path;
+    seconds duration{1};
+    Ease    ease = ease::linear;
+    seconds delay{0};
+
+    [[nodiscard]] seconds total() const noexcept { return delay + duration; }
+    [[nodiscard]] double progress(seconds t) const noexcept;
+    [[nodiscard]] Placement value(seconds t) const noexcept;
 };
 
 }  // namespace hanim

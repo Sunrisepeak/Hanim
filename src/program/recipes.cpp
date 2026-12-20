@@ -119,6 +119,23 @@ Program pop_in(ObjectInput object, RecipeOptions options) { return play_presence
 Program zoom_in(ObjectInput object, RecipeOptions options) { return play_presence(object, "zoom_in", {}, options); }
 Program spin_in(ObjectInput object, double radians, RecipeOptions options) { return play_presence(object, "spin_in", {.radians = radians}, options); }
 Program unfold_in(ObjectInput object, RecipeOptions options) { return play_presence(object, "unfold_in", {}, options); }
+Program turn_through(PartTarget target, std::span<const Rotation> keys, seconds duration, const ch::Channel<Rotation>& channel) {
+    if (keys.empty() || !std::isfinite(duration.count()) || duration.count() < 0) return invalid_program(ProgramFailure{ProgramError::invalid_time});
+    const RotationCourse course = RotationCourse::through(keys, duration);
+    const auto kept = course.keys();
+    const auto write = [&](std::size_t key, std::optional<std::array<Rotation, 2>> controls) {
+        PropertyTargets targets;
+        targets.part = target.part;
+        targets.values = {channel.value(kept[key])};
+        targets.values.front().controls = controls;
+        return to(target.object, std::move(targets));
+    };
+    std::vector<Program> steps{Program(write(0, std::nullopt).duration(seconds(0)))};
+    const seconds each(kept.size() > 1 ? duration.count() / static_cast<double>(kept.size() - 1) : 0.0);
+    for (std::size_t key = 1; key < kept.size(); ++key) steps.push_back(Program(write(key, course.controls(key - 1)).duration(each).easing(ease::linear)));
+    return sequence(std::span<const Program>(steps));
+}
+
 Program write_in(ObjectInput object, RecipeOptions options) { return play_presence(object, "write_in", {}, options); }
 Program drop_in(ObjectInput object, double height, RecipeOptions options) { return play_presence(object, "drop_in", {.height = height}, options); }
 

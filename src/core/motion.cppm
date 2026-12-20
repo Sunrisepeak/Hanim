@@ -41,11 +41,18 @@ struct Tween {
         return lerp(from, to, ease(local / d));
     }
 
-    [[nodiscard]] lanes_of<T> velocity(seconds t) const {
-        lanes_of<T> v{};
+    [[nodiscard]] velocity_of<T> velocity(seconds t) const {
+        velocity_of<T> v{};
         double local = (t - delay).count();
         double d = duration.count();
         if (local < 0.0 || d <= 0.0 || local > d) return v;
+        if constexpr (Curved<T>) {
+            // Along a geodesic the rate in the value's own frame is its chart's constant direction.
+            const auto way = geodesic<T>::chart(from, to);
+            double k = ease.slope(local / d) / d;
+            for (std::size_t i = 0; i < v.size(); ++i) v[i] = way[i] * k;
+            return v;
+        }
         auto a = lanes<T>::to(from);
         auto b = lanes<T>::to(to);
         double k = ease.slope(local / d) / d;
@@ -104,6 +111,26 @@ private:
         keys_.insert(it, std::move(k));
     }
     std::vector<Key<T>> keys_;
+};
+
+// ── a rotation through keys ────────────────────────────────────────────────
+
+// A turn through keys evenly spaced over `duration`, by squad (Shoemake; mlibs.math's `squad`): through every key,
+// its angular velocity continuous at each (C1), not only its angle (slerp key to key is C0). The keys are kept each
+// on the side of the one before (q and −q are one turn): the course takes the shorter way between neighbours.
+class RotationCourse {
+public:
+    RotationCourse() = default;
+    [[nodiscard]] static RotationCourse through(std::span<const Rotation> keys, seconds duration);
+    [[nodiscard]] Rotation value(seconds t) const;
+    [[nodiscard]] seconds duration() const noexcept { return duration_; }
+    [[nodiscard]] std::span<const Rotation> keys() const noexcept { return keys_; }
+    // Segment i's (key i to key i + 1) two controls.
+    [[nodiscard]] std::array<Rotation, 2> controls(std::size_t segment) const noexcept;
+
+private:
+    std::vector<Rotation> keys_, controls_;
+    seconds duration_{0};
 };
 
 // ── spring ─────────────────────────────────────────────────────────────────
@@ -171,17 +198,32 @@ private:
     double settle_ = 0;
 };
 
+// A curved value (a rotation) springs in its target's chart: a rotation by
+// angular velocity, about the axis that leads to its target.
 template <Animatable T>
 struct Spring {
-    T            from{};
-    T            to{};
-    lanes_of<T>  initial_velocity{};
-    SpringParams params{};
-    Rest         rest{};
-    seconds      start{0};
+    T              from{};
+    T              to{};
+    velocity_of<T> initial_velocity{};
+    SpringParams   params{};
+    Rest           rest{};
+    seconds        start{0};
 
     [[nodiscard]] T value(seconds t) const {
         if (t <= start) return from;
+        if constexpr (Curved<T>) {
+            const auto away = geodesic<T>::chart(to, from);
+            const auto speed = geodesic<T>::change(away, initial_velocity);
+            velocity_of<T> out{};
+            bool all_settled = true;
+            double local = (t - start).count();
+            for (std::size_t i = 0; i < out.size(); ++i) {
+                Oscillator o(away[i], speed[i], 0.0, params, rest);
+                out[i] = o.position(local);
+                all_settled = all_settled && local >= o.settle_time();
+            }
+            return all_settled ? to : geodesic<T>::place(to, out);
+        }
         auto a = lanes<T>::to(from);
         auto b = lanes<T>::to(to);
         lanes_of<T> out{};
@@ -196,6 +238,14 @@ struct Spring {
     }
 
     [[nodiscard]] seconds settle_time() const {
+        if constexpr (Curved<T>) {
+            const auto away = geodesic<T>::chart(to, from);
+            const auto speed = geodesic<T>::change(away, initial_velocity);
+            double s = 0;
+            for (std::size_t i = 0; i < away.size(); ++i)
+                s = std::max(s, Oscillator(away[i], speed[i], 0.0, params, rest).settle_time());
+            return start + seconds(s);
+        }
         auto a = lanes<T>::to(from);
         auto b = lanes<T>::to(to);
         double s = 0;
@@ -228,15 +278,22 @@ private:
     double x0_ = 0, v0_ = 0, tau_ = 0, settle_ = 0;
 };
 
+// A curved value glides in its starting chart (a rotation: about a fixed axis of its own).
 template <Animatable T>
 struct Decay {
-    T           from{};
-    lanes_of<T> velocity{};
-    DecayParams params{};
-    seconds     start{0};
+    T              from{};
+    velocity_of<T> velocity{};
+    DecayParams    params{};
+    seconds        start{0};
 
     [[nodiscard]] T value(seconds t) const {
         if (t <= start) return from;
+        if constexpr (Curved<T>) {
+            velocity_of<T> out{};
+            double local = (t - start).count();
+            for (std::size_t i = 0; i < out.size(); ++i) out[i] = Glide(0.0, velocity[i], params).position(local);
+            return geodesic<T>::place(from, out);
+        }
         auto a = lanes<T>::to(from);
         lanes_of<T> out{};
         double local = (t - start).count();
@@ -245,6 +302,11 @@ struct Decay {
     }
 
     [[nodiscard]] T destination() const {
+        if constexpr (Curved<T>) {
+            velocity_of<T> out{};
+            for (std::size_t i = 0; i < out.size(); ++i) out[i] = Glide(0.0, velocity[i], params).destination();
+            return geodesic<T>::place(from, out);
+        }
         auto a = lanes<T>::to(from);
         lanes_of<T> out{};
         for (std::size_t i = 0; i < out.size(); ++i) out[i] = Glide(a[i], velocity[i], params).destination();
@@ -296,7 +358,7 @@ public:
     }
 
     // A glide with the velocity it has at t plus `impulse`.
-    Motion& decay(seconds t, const lanes_of<T>& impulse = {}, DecayParams p = {}) {
+    Motion& decay(seconds t, const velocity_of<T>& impulse = {}, DecayParams p = {}) {
         Segment s = begin(t, Kind::decay);
         double settle = 0;
         for (int i = 0; i < N; ++i) {
@@ -322,9 +384,9 @@ public:
 
     [[nodiscard]] T value(seconds t) const { return lanes<T>::from(lanes_at(t.count())); }
 
-    [[nodiscard]] lanes_of<T> velocity(seconds t) const {
+    [[nodiscard]] velocity_of<T> velocity(seconds t) const {
         const Segment* s = find(t.count());
-        return s ? velocity_in(*s, t.count()) : lanes_of<T>{};
+        return s ? velocity_in(*s, t.count()) : velocity_of<T>{};
     }
 
     // Where the latest motion ends up.
@@ -433,6 +495,182 @@ private:
     void push(const Segment& s) { segs_.push_back(s); }
 
     lanes_of<T>          initial_{};
+    std::vector<Segment> segs_;
+};
+
+// A curved value's interruptible motion (a rotation's): the same history of
+// segments, each in its own chart — a spring about its target, a glide from
+// where it began, a tween along the geodesic — and the velocity carried across
+// a takeover as a rate (an angular velocity), so a retargeted spin neither
+// jumps nor loses speed.
+template <Animatable T>
+    requires Curved<T>
+class Motion<T> {
+public:
+    static constexpr int N = geodesic<T>::count;
+    using Velocity = velocity_of<T>;
+
+    explicit Motion(T initial = T{}) : initial_(initial) {}
+
+    Motion& spring_to(seconds t, const T& target, SpringParams p = springs::standard, Rest rest = {}) {
+        Segment s = begin(t, Kind::spring);
+        s.target = target;
+        const auto away = geodesic<T>::chart(target, s.start);
+        const auto speed = geodesic<T>::change(away, s.rate);
+        double settle = 0;
+        for (int i = 0; i < N; ++i) {
+            s.osc[i] = Oscillator(away[i], speed[i], 0.0, p, rest);
+            settle = std::max(settle, s.osc[i].settle_time());
+        }
+        s.end = t.count() + settle;
+        segs_.push_back(s);
+        return *this;
+    }
+
+    Motion& tween_to(seconds t, const T& target, seconds duration, Ease e = ease::out_cubic) {
+        Segment s = begin(t, Kind::tween);
+        s.target = target;
+        s.duration = duration.count();
+        s.ease = e;
+        s.end = t.count() + std::max(0.0, s.duration);
+        segs_.push_back(s);
+        return *this;
+    }
+
+    Motion& decay(seconds t, const Velocity& impulse = {}, DecayParams p = {}) {
+        Segment s = begin(t, Kind::decay);
+        Velocity destination{};
+        double settle = 0;
+        for (int i = 0; i < N; ++i) {
+            s.glide[i] = Glide(0.0, s.rate[i] + impulse[i], p);
+            destination[i] = s.glide[i].destination();
+            settle = std::max(settle, s.glide[i].settle_time());
+        }
+        s.target = geodesic<T>::place(s.start, destination);
+        s.end = t.count() + settle;
+        segs_.push_back(s);
+        return *this;
+    }
+
+    Motion& jump(seconds t, const T& value) {
+        Segment s = begin(t, Kind::hold);
+        s.start = value;
+        s.rate = {};
+        s.target = value;
+        s.end = t.count();
+        segs_.push_back(s);
+        return *this;
+    }
+
+    [[nodiscard]] T value(seconds t) const { return value_at(t.count()); }
+
+    // A rate: in the value's own frame (a rotation's angular velocity).
+    [[nodiscard]] Velocity velocity(seconds t) const {
+        const Segment* s = find(t.count());
+        return s ? rate_in(*s, t.count()) : Velocity{};
+    }
+
+    [[nodiscard]] T target() const { return segs_.empty() ? initial_ : segs_.back().target; }
+
+    [[nodiscard]] seconds settle_time(seconds t) const {
+        const Segment* s = find(t.count());
+        return seconds(s ? s->end : 0.0);
+    }
+
+    [[nodiscard]] bool settled(seconds t) const {
+        const Segment* s = find(t.count());
+        return s == nullptr || t.count() >= s->end;
+    }
+
+    void forget_before(seconds t) {
+        auto it = std::ranges::upper_bound(segs_, t.count(), {}, &Segment::t0);
+        if (it == segs_.begin()) return;
+        --it;
+        if (it == segs_.begin()) return;
+        initial_ = value_at(it->t0);
+        segs_.erase(segs_.begin(), it);
+    }
+
+    [[nodiscard]] std::size_t segments() const noexcept { return segs_.size(); }
+
+private:
+    enum class Kind : std::uint8_t { hold, tween, spring, decay };
+    struct Segment {
+        Kind     kind = Kind::hold;
+        double   t0 = 0;
+        double   end = 0;
+        T        start{}, target{};
+        Velocity rate{};
+        double   duration = 0;
+        Ease     ease{};
+        std::array<Oscillator, N> osc{};
+        std::array<Glide, N>      glide{};
+    };
+
+    const Segment* find(double t) const {
+        auto it = std::ranges::upper_bound(segs_, t, {}, &Segment::t0);
+        if (it == segs_.begin()) return nullptr;
+        return &*(it - 1);
+    }
+
+    T value_at(double t) const {
+        const Segment* s = find(t);
+        if (!s) return initial_;
+        double local = t - s->t0;
+        Velocity coordinates{};
+        switch (s->kind) {
+            case Kind::hold: return s->start;
+            case Kind::tween:
+                if (s->duration <= 0.0 || local >= s->duration) return s->target;
+                return lerp(s->start, s->target, s->ease(local / s->duration));
+            case Kind::spring:
+                if (t >= s->end) return s->target;
+                for (int i = 0; i < N; ++i) coordinates[i] = s->osc[i].position(local);
+                return geodesic<T>::place(s->target, coordinates);
+            case Kind::decay:
+                if (t >= s->end) return s->target;
+                for (int i = 0; i < N; ++i) coordinates[i] = s->glide[i].position(local);
+                return geodesic<T>::place(s->start, coordinates);
+        }
+        return s->start;
+    }
+
+    Velocity rate_in(const Segment& s, double t) const {
+        double local = t - s.t0;
+        Velocity coordinates{}, change{};
+        switch (s.kind) {
+            case Kind::hold: break;
+            case Kind::tween:
+                if (s.duration > 0.0 && local < s.duration) {
+                    const auto way = geodesic<T>::chart(s.start, s.target);
+                    double k = s.ease.slope(local / s.duration) / s.duration;
+                    for (int i = 0; i < N; ++i) change[i] = way[i] * k;
+                }
+                return change;
+            case Kind::spring:
+                if (t >= s.end) break;
+                for (int i = 0; i < N; ++i) coordinates[i] = s.osc[i].position(local), change[i] = s.osc[i].velocity(local);
+                return geodesic<T>::rate(coordinates, change);
+            case Kind::decay:
+                if (t >= s.end) break;
+                for (int i = 0; i < N; ++i) coordinates[i] = s.glide[i].position(local), change[i] = s.glide[i].velocity(local);
+                return geodesic<T>::rate(coordinates, change);
+        }
+        return Velocity{};
+    }
+
+    Segment begin(seconds t, Kind k) {
+        auto it = std::ranges::lower_bound(segs_, t.count(), {}, &Segment::t0);
+        segs_.erase(it, segs_.end());
+        Segment s;
+        s.kind = k;
+        s.t0 = t.count();
+        s.start = value_at(s.t0);
+        if (const Segment* prev = find(s.t0)) s.rate = rate_in(*prev, s.t0);
+        return s;
+    }
+
+    T                    initial_{};
     std::vector<Segment> segs_;
 };
 

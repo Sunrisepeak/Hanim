@@ -1,0 +1,321 @@
+== hanim.studio
+export import hanim;
+export import hanim.control;
+export import hanim.render.vector;
+export import mrender.raster;
+export import meng.agent.control;
+export import meng.agent;
+export import :catalog;
+export import :edit;
+export import :sources;
+namespace hanim::studio {
+  struct Problem {
+    std::string where, text;
+  };
+  using Problems = std::vector<Problem>;
+  [[nodiscard]] std::string to_text(const Problems& problems);
+  enum class ShapeKind : std::uint8_t { rect, circle, ellipse, polygon, star, path, formula, graph };
+  struct GraphRange {
+    double from = -5, to = 5, step = 1;
+  };
+  struct GraphFunction {
+    std::string y;
+    Rgba color{…};
+  };
+  struct GraphSpec {
+    GraphRange x{…}, y{…};
+    Vec2 size{…};
+    std::vector<GraphFunction> functions;
+    bool grid = false;
+  };
+  struct ShapeSpec {
+    ShapeKind kind = ShapeKind::rect;
+    Vec2 size{…};
+    double radius = 0;
+    double inner = 0;
+    int count = 5;
+    std::vector<Vec2> points;
+    std::string data;
+    double font_size = 48;
+    GraphSpec graph;
+  };
+  struct ObjectSpec {
+    std::string id;
+    ShapeSpec shape;
+    std::optional<Rgba> fill;
+    std::optional<PartStroke> stroke;
+    Vec2 at{…};
+    double rotation = 0;
+    Vec2 scale{…};
+    bool hidden = false;
+  };
+  enum class StepKind : std::uint8_t { sequence, parallel, stagger, wait, loop, marker, move_to, move_by, rotate_to, rotate_by, scale_to, scale_by, fill_to, fade_to, morph, drop, pulse, shake, wobble, fade_in, rise_in, sink_in, slide_in, settle_in, pop_in, zoom_in, spin_in, unfold_in, write_in, drop_in, fade_out, rise_out, sink_out, slide_out, settle_out, pop_out, zoom_out, spin_out, fold_out, unwrite, bounce, flash, heartbeat, rubber_band, swing, tada, nudge, bob, breathe, spin, sway, orbit, blink, arc_to, swap, reorder, place_to, turn_to, turn_through, scale3_to, color3_to, camera_orbit, camera_dolly, camera_look };
+  [[nodiscard]] std::string_view step_name(StepKind kind) noexcept;
+  struct StepSpec {
+    StepKind kind = StepKind::sequence;
+    std::string where;
+    std::string object, into, name;
+    Vec2 vector{…};
+    double number = 0;
+    std::optional<Rgba> color;
+    std::optional<seconds> duration;
+    std::optional<Ease> ease;
+    std::optional<SpringParams> spring;
+    std::vector<StepSpec> items;
+    double count = std::numeric_limits<double>::infinity();
+    bool alternate = false;
+    seconds step{…};
+    anim::DropOptions drop;
+    seconds period{…};
+    std::string with;
+    std::vector<std::string> objects;
+    std::vector<Vec2> offsets;
+    std::string node;
+    Vec3 point{…};
+    Rotation turn{…};
+    std::vector<Rotation> turns;
+    double radius = 3, from = 0, around = 6.283185307179586, height = 0, distance = 1;
+    bool keep_framing = false;
+  };
+  enum class MeshKind : std::uint8_t { box, sphere, cylinder, surface, axes, gltf };
+  struct MeshSpec {
+    MeshKind kind = MeshKind::box;
+    Vec3 size{…};
+    double radius = 0.5;
+    double height = 1;
+    double length = 1.5;
+    std::string data;
+    GraphRange x{…}, z{…};
+    int cells = 32;
+  };
+  struct NodeSpec {
+    std::string id;
+    MeshSpec mesh;
+    Rgba color{…};
+    double roughness = 0.6, metallic = 0;
+    Vec3 at{…};
+    Rotation rotation{…};
+    Vec3 scale{…};
+  };
+  struct WorldSpec {
+    Vec3 camera{…}, look{…};
+    double field_of_view = 0.7853981633974483;
+    Vec3 light{…};
+    std::vector<NodeSpec> nodes;
+  };
+  struct Document {
+    int version = 1;
+    double width = 480, height = 320;
+    Rgba background{…};
+    std::optional<WorldSpec> world;
+    std::filesystem::path directory;
+    std::vector<ObjectSpec> objects;
+    StepSpec program;
+  };
+  [[nodiscard]] std::expected<Document, Problems> read(std::string_view text);
+  struct Variant {
+    std::string value;
+    std::string text;
+    std::expected<Document, Problems> document;
+  };
+  [[nodiscard]] std::expected<std::vector<Variant>, Problems> vary(std::string_view text, std::string_view where, std::span<const std::string> values);
+  struct ObjectState {
+    std::string id;
+    bool drawn = false;
+    Vec2 position{…}, scale{…};
+    double rotation = 0;
+    double opacity = 1;
+    std::optional<Rgba> fill;
+    Vec2 low{…}, high{…};
+  };
+  struct Governing {
+    std::string where;
+    double start = 0, end = 0;
+    double progress = 0;
+    std::vector<std::string> objects;
+  };
+  struct Operation {
+    std::string name;
+    openas::Decision decision = openas::Decision::refuse;
+  };
+  class Studio {
+    [[nodiscard]] static std::expected<Studio, Problems> open(const Document& document);
+    Studio(Studio&&) noexcept;
+    Studio& operator=(Studio&&) noexcept;
+    ~Studio();
+    [[nodiscard]] const Document& document() const noexcept;
+    [[nodiscard]] seconds duration() const noexcept;
+    [[nodiscard]] const PreparedProgram& plan() const noexcept;
+    [[nodiscard]] std::span<const ProgramMarker> markers() const noexcept;
+    [[nodiscard]] std::span<const Operation> operations() const noexcept;
+    [[nodiscard]] std::vector<Governing> at(seconds time, std::string_view object = {…}) const;
+    [[nodiscard]] std::expected<std::vector<ObjectState>, Problems> state(seconds time);
+    [[nodiscard]] std::expected<const mrender::DisplayList*, Problems> display(seconds time);
+    [[nodiscard]] std::expected<void, Problems> render(seconds time, mrender::raster::Surface& surface);
+    struct Drawing {
+      float scale = 1;
+      bool objects = false;
+    };
+    [[nodiscard]] std::expected<void, Problems> render(seconds time, mrender::raster::Surface& surface, const Drawing& drawing);
+    [[nodiscard]] std::optional<std::size_t> object_at(int x, int y, int width) const;
+    struct WorldHit {
+      std::string node;
+      std::vector<std::string> channels;
+    };
+    [[nodiscard]] std::optional<WorldHit> world_at(int x, int y) const;
+    [[nodiscard]] CameraPose camera(seconds time) const;
+    struct NodePlace {
+      std::string node;
+      Placement world{…};
+    };
+    [[nodiscard]] std::expected<std::vector<NodePlace>, Problems> world_nodes(seconds time);
+    [[nodiscard]] std::expected<void, Problems> draw_world(seconds time, mlibs::rhi::Device& device, mlibs::rhi::Texture colour, mlibs::rhi::Texture depth, std::uint32_t width, std::uint32_t height);
+  };
+  class Documents final : public meng::agent::DesignSubject {
+    Documents();
+    explicit Documents(std::filesystem::path directory);
+    ~Documents() override;
+    Documents(const Documents&) = delete;
+    Documents& operator=(const Documents&) = delete;
+    [[nodiscard]] std::string_view name() const noexcept override;
+    [[nodiscard]] std::string_view interface_name() const noexcept override;
+    [[nodiscard]] meng::agent::Capabilities capabilities() const noexcept override;
+    [[nodiscard]] std::span<const meng::agent::control::CatalogEntry> operations() const noexcept override;
+    [[nodiscard]] meng::agent::control::Guide guide() const noexcept override;
+    [[nodiscard]] std::string_view listing() const noexcept override;
+    [[nodiscard]] std::uint64_t state_hash() const override;
+    void operate(std::string_view operation, const meng::agent::Request& request, meng::agent::Answer& answer) override;
+    [[nodiscard]] meng::agent::Design* design() noexcept override;
+    [[nodiscard]] meng::agent::Facets facets() const noexcept override;
+    [[nodiscard]] meng::agent::Sources* sources() noexcept override;
+    [[nodiscard]] std::expected<std::vector<meng::agent::DesignNode>, std::string> children(std::string_view address) override;
+    [[nodiscard]] std::vector<meng::agent::NodeKind> kinds() const override;
+    [[nodiscard]] std::expected<std::vector<meng::agent::DesignProperty>, std::string> properties(std::string_view address) override;
+    [[nodiscard]] std::expected<meng::agent::DesignTime, std::string> time(std::string_view at) override;
+    [[nodiscard]] std::vector<std::string> formats() const override;
+    [[nodiscard]] std::expected<meng::agent::Picture, std::string> preview(const meng::agent::PreviewAsk& ask) override;
+    struct Drawn {
+      const mrender::DisplayList* list = nullptr;
+      float width = 0, height = 0;
+      mrender::Color background;
+      std::function<std::expected<void, std::string>(mlibs::rhi::Device& device, mlibs::rhi::Texture colour, mlibs::rhi::Texture depth, std::uint32_t width, std::uint32_t height)> world;
+    };
+    [[nodiscard]] std::expected<Drawn, std::string> drawn(std::string_view of, double time);
+    [[nodiscard]] std::expected<std::vector<std::string>, std::string> at(std::string_view of, double x, double y, double time) override;
+    [[nodiscard]] std::optional<Place> place_of(const meng::agent::Request& request) const override;
+    void write_behind(bool on);
+    void flush();
+    struct Held;
+  };
+}
+== hanim.studio:catalog
+namespace hanim::studio {
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_document_check{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_document_sample{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 3> parameters_document_at{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 6> parameters_document_vary{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 6> parameters_document_render{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 5> parameters_document_set{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 5> parameters_document_insert{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 3> parameters_document_remove{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 6> parameters_document_move{…};
+  inline constexpr std::array<std::string_view, 1> examples_document_check{…};
+  inline constexpr std::array<std::string_view, 1> examples_document_sample{…};
+  inline constexpr std::array<std::string_view, 1> examples_document_at{…};
+  inline constexpr std::array<std::string_view, 1> examples_document_vary{…};
+  inline constexpr std::array<std::string_view, 1> examples_document_render{…};
+  inline constexpr std::array<std::string_view, 2> examples_document_set{…};
+  inline constexpr std::array<std::string_view, 1> examples_document_insert{…};
+  inline constexpr std::array<std::string_view, 1> examples_document_remove{…};
+  inline constexpr std::array<std::string_view, 1> examples_document_move{…};
+  inline constexpr std::array<meng::agent::control::CatalogEntry, 9> catalog{…};
+  inline constexpr std::array<std::string_view, 2> steps_check_and_look{…};
+  inline constexpr std::array<std::string_view, 1> steps_sample_the_moments{…};
+  inline constexpr std::array<std::string_view, 1> steps_find_the_step_at_a_moment{…};
+  inline constexpr std::array<std::string_view, 1> steps_try_values_side_by_side{…};
+  inline constexpr std::array<std::string_view, 2> steps_change_a_value{…};
+  inline constexpr std::array<meng::agent::control::Task, 5> guide_tasks{…};
+  inline constexpr meng::agent::control::Guide guide{…};
+}
+namespace hanim::studio {
+  inline constexpr std::string_view listing{…};
+}
+== hanim.studio:edit
+namespace hanim::studio::edit {
+  [[nodiscard]] std::expected<std::string, std::string> set(std::string_view text, std::string_view pointer, std::string_view value);
+  [[nodiscard]] std::expected<std::string, std::string> insert(std::string_view text, std::string_view array, std::size_t index, std::string_view value);
+  [[nodiscard]] std::expected<std::string, std::string> remove(std::string_view text, std::string_view pointer);
+  [[nodiscard]] std::expected<std::string, std::string> move(std::string_view text, std::string_view pointer, std::string_view to, std::size_t index);
+  [[nodiscard]] std::optional<std::string_view> value_at(std::string_view text, std::string_view pointer);
+}
+== hanim.studio:sources
+namespace hanim::studio {
+  [[nodiscard]] std::filesystem::path directory_of(std::filesystem::path given);
+  class DocumentWrites {
+    DocumentWrites();
+    ~DocumentWrites();
+    DocumentWrites(const DocumentWrites&) = delete;
+    DocumentWrites& operator=(const DocumentWrites&) = delete;
+    void write(const std::filesystem::path& file, std::optional<std::string> text);
+    [[nodiscard]] std::optional<std::string> read(const std::filesystem::path& file) const;
+    [[nodiscard]] std::map<std::filesystem::path, std::optional<std::string>> pending(const std::filesystem::path& directory) const;
+    void flush();
+    std::expected<void, std::string> settle(const std::filesystem::path& directory);
+    struct State;
+  };
+  class DocumentSources final : public meng::agent::Sources {
+    explicit DocumentSources(std::filesystem::path directory, DocumentWrites* writes = nullptr) : directory_(directory_of(std::move(directory))), writes_(writes);
+    [[nodiscard]] std::map<std::string, std::string> texts() override;
+    [[nodiscard]] std::optional<std::string> text(std::string_view name) const;
+    std::expected<std::string, std::string> apply(const std::map<std::string, std::string>& texts, Reason reason) override;
+    [[nodiscard]] std::string state() override;
+  };
+}
+== hanim.timeline.tool
+export import meng.agent;
+export import :catalog;
+namespace hanim::timeline::tool {
+  class Timelines final : public meng::agent::DesignSubject, public meng::agent::Sources {
+    Timelines() = default;
+    explicit Timelines(std::filesystem::path directory) : directory_(std::move(directory));
+    [[nodiscard]] std::string_view name() const noexcept override;
+    [[nodiscard]] std::string_view interface_name() const noexcept override;
+    [[nodiscard]] meng::agent::Capabilities capabilities() const noexcept override;
+    [[nodiscard]] std::span<const meng::agent::control::CatalogEntry> operations() const noexcept override;
+    [[nodiscard]] meng::agent::control::Guide guide() const noexcept override;
+    [[nodiscard]] std::string_view listing() const noexcept override;
+    [[nodiscard]] std::uint64_t state_hash() const override;
+    void operate(std::string_view operation, const meng::agent::Request& request, meng::agent::Answer& answer) override;
+    [[nodiscard]] meng::agent::Design* design() noexcept override;
+    [[nodiscard]] meng::agent::Facets facets() const noexcept override;
+    [[nodiscard]] meng::agent::Sources* sources() noexcept override;
+    [[nodiscard]] std::optional<Place> place_of(const meng::agent::Request& request) const override;
+    [[nodiscard]] std::expected<std::vector<meng::agent::DesignNode>, std::string> children(std::string_view address) override;
+    [[nodiscard]] std::expected<std::vector<meng::agent::DesignProperty>, std::string> properties(std::string_view address) override;
+    [[nodiscard]] std::expected<meng::agent::DesignTime, std::string> time(std::string_view at) override;
+    [[nodiscard]] std::map<std::string, std::string> texts() override;
+    std::expected<std::string, std::string> apply(const std::map<std::string, std::string>& texts, Reason reason) override;
+    [[nodiscard]] std::string state() override;
+  };
+}
+== hanim.timeline.tool:catalog
+namespace hanim::timeline::tool {
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_timeline_check{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_timeline_at{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 10> parameters_timeline_edit{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_timeline_undo{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 3> parameters_timeline_restore{…};
+  inline constexpr std::array<std::string_view, 1> examples_timeline_check{…};
+  inline constexpr std::array<std::string_view, 1> examples_timeline_at{…};
+  inline constexpr std::array<std::string_view, 1> examples_timeline_edit{…};
+  inline constexpr std::array<std::string_view, 1> examples_timeline_undo{…};
+  inline constexpr std::array<meng::agent::control::CatalogEntry, 5> catalog{…};
+  inline constexpr std::array<std::string_view, 3> steps_cut_a_clip{…};
+  inline constexpr std::array<std::string_view, 1> steps_check_a_timeline{…};
+  inline constexpr std::array<std::string_view, 2> steps_take_an_edit_back{…};
+  inline constexpr std::array<meng::agent::control::Task, 3> guide_tasks{…};
+  inline constexpr meng::agent::control::Guide guide{…};
+}
+namespace hanim::timeline::tool {
+  inline constexpr std::string_view listing{…};
+}

@@ -184,4 +184,37 @@ double interpolate(double x, std::span<const double> input, std::span<const doub
     return segment(i - 1, unit(i - 1), true);
 }
 
+RotationCourse RotationCourse::through(std::span<const Rotation> keys, seconds duration) {
+    RotationCourse out;
+    out.duration_ = duration;
+    for (const Rotation& key : keys) {
+        Rotation kept = ::mlibs::math::normalized(key);
+        if (!out.keys_.empty()) {
+            const Rotation& before = out.keys_.back();
+            if (before.x * kept.x + before.y * kept.y + before.z * kept.z + before.w * kept.w < 0) kept = {-kept.x, -kept.y, -kept.z, -kept.w};
+        }
+        out.keys_.push_back(kept);
+    }
+    const std::size_t count = out.keys_.size();
+    for (std::size_t at = 0; at < count; ++at)
+        out.controls_.push_back(::mlibs::math::squad_control(out.keys_[at == 0 ? 0 : at - 1], out.keys_[at], out.keys_[at + 1 < count ? at + 1 : at]));
+    return out;
+}
+
+std::array<Rotation, 2> RotationCourse::controls(std::size_t segment) const noexcept {
+    if (segment + 1 >= keys_.size()) return {Rotation{}, Rotation{}};
+    return {controls_[segment], controls_[segment + 1]};
+}
+
+Rotation RotationCourse::value(seconds t) const {
+    if (keys_.empty()) return Rotation{};
+    if (keys_.size() == 1 || !(duration_.count() > 0)) return t.count() <= 0 ? keys_.front() : keys_.back();
+    const double segments = static_cast<double>(keys_.size() - 1);
+    const double place = std::clamp(t.count() / duration_.count(), 0.0, 1.0) * segments;
+    const std::size_t segment = std::min(static_cast<std::size_t>(place), keys_.size() - 2);
+    const double share = place - static_cast<double>(segment);
+    if (share >= 1) return keys_[segment + 1];
+    return ::mlibs::math::squad(keys_[segment], controls_[segment], controls_[segment + 1], keys_[segment + 1], static_cast<float>(share));
+}
+
 }  // namespace hanim

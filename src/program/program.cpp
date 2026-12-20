@@ -352,7 +352,7 @@ std::string_view part_name(const Leaf& leaf,const PropertyTargets& target) {
     const auto root=leaf.from.get(leaf.from.root());return root?std::string_view((*root)->id):std::string_view{};
 }
 std::expected<PreparedSegment,ProgramFailure> compile_property_group(std::span<const Leaf> leaves,
-    const PreparedSegment* previous,std::size_t index,std::size_t channel_budget) {
+    const PreparedSegment* previous,std::size_t index,std::size_t channel_budget,EffectLimits effect_limits) {
     const auto& first=leaves.front();
     auto conflict=[&](std::size_t i){return failure(ProgramError::binding_conflict,leaves[i].node,first.track,index);};
     // Full geometry writes and explicit whole-object source resets retain the
@@ -372,13 +372,19 @@ std::expected<PreparedSegment,ProgramFailure> compile_property_group(std::span<c
     std::vector<PropertyClip> clips;clips.reserve(leaves.size());
     std::vector<ProgramContribution> contributions;contributions.reserve(leaves.size());
     std::size_t draw_node=first.node;std::string_view draw_path=first.path;
+    // An author's own effects (a fade beside a move) ride with the shared
+    // output, each sampled at its author's progress; an image scope is one
+    // offscreen pass for the whole output, so all authors share it.
+    Effects merged;std::size_t effect_parameters=0;
     for(std::size_t i=0;i<leaves.size();++i) {
         const auto& leaf=leaves[i];const auto& binding=*leaf.binding;
         if(!binding.properties || binding.source==ProgramSource::snapshot)return std::unexpected(conflict(i));
-        if(leaf.scope!=first.scope || !binding.effects.empty()) {
+        if(leaf.scope!=first.scope) {
             auto error=failure(ProgramError::scope_conflict,leaf.node,leaf.track,index);error.where.scope=leaf.scope;
             return std::unexpected(error);
         }
+        auto own=PreparedEffects::prepare(binding.effects,effect_limits);
+        if(!own)return std::unexpected(effect_failure(own.error(),leaf.node,leaf.track,index+i));
         // Rebase both canonical endpoints, not start plus an independently
         // rounded duration. Otherwise an origin shift can reintroduce overlap.
         const auto local_start=leaf.start-first.start;
@@ -387,7 +393,9 @@ std::expected<PreparedSegment,ProgramFailure> compile_property_group(std::span<c
             return std::unexpected(failure(ProgramError::invalid_time,leaf.node,first.track,index));
         clips.push_back({property_targets(binding),local_start,local_end-local_start,
             binding.options.easing,binding.morph,{},previous && leaf.start==first.start});
-        contributions.push_back({leaf.node,leaf.path,leaf.start,binding.options});
+        contributions.push_back({leaf.node,leaf.path,leaf.start,binding.options,*own,effect_parameters});
+        effect_parameters+=own->parameter_count();
+        merged.insert(merged.end(),binding.effects.begin(),binding.effects.end());
         if(leaf.node<draw_node){draw_node=leaf.node;draw_path=leaf.path;}
     }
     // Check writes in their original absolute coordinates before rebasing.
@@ -438,10 +446,10 @@ std::expected<PreparedSegment,ProgramFailure> compile_property_group(std::span<c
     // Preserve the library's detailed part/channel diagnostic when available;
     // never publish a plan if rebasing alone hid an original-coordinate clash.
     if(absolute_conflict)return std::unexpected(*absolute_conflict);
-    const auto empty=PreparedEffects::prepare({});
-    if(!empty)return std::unexpected(effect_failure(empty.error(),first.node,first.track,index));
+    const auto effects=PreparedEffects::prepare(merged,effect_limits);
+    if(!effects)return std::unexpected(effect_failure(effects.error(),first.node,first.track,index));
     return PreparedSegment{first.track,draw_node,std::string(draw_path),first.start,{result->timeline_duration(),ease::linear},
-        std::move(*result),*empty,false,first.scope,false,std::move(contributions)};
+        std::move(*result),*effects,false,first.scope,false,std::move(contributions)};
 }
 std::expected<void,ProgramFailure> account(detail::ProgramData& data,PreparedSegment segment,ProgramLimits limits,
     std::size_t& parts,std::size_t& cubics,std::size_t& parameters) {
@@ -633,7 +641,7 @@ std::expected<PreparedProgram,ProgramFailure> PreparedProgram::prepare_with(cons
         }
         if(end>begin+1) {
             auto prepared=compile_property_group(std::span(schedule.leaves).subspan(begin,end-begin),previous,index,
-                limits.max_total_property_channels-data->property_channels);
+                limits.max_total_property_channels-data->property_channels,limits.effects);
             if(!prepared)return refuse(prepared.error());
             prepared->reversed=leaf.reversed;
             const auto added=account(*data,std::move(*prepared),limits,parts,cubics,parameters);
@@ -754,8 +762,22 @@ std::expected<ProgramSample,ProgramFailure> PreparedProgram::sample(std::size_t 
     if(!geometry)return std::unexpected(animation_failure(geometry.error(),segment.node,track_index,index));
     // Bounds and finite progress were checked before geometry was written;
     // this immutable effect plan has no remaining sample failure condition.
-    const auto effects=segment.effects.sample(std::clamp(progress->sampled,0.0,1.0),values);
-    if(!effects)return std::unexpected(effect_failure(effects.error(),segment.node,track_index,index));
+    if(segment.contributions.empty()) {
+        const auto effects=segment.effects.sample(std::clamp(progress->sampled,0.0,1.0),values);
+        if(!effects)return std::unexpected(effect_failure(effects.error(),segment.node,track_index,index));
+    }else {
+        // A group's authors: each one's effects at its own eased progress
+        // along the shared course (mirrored with it when replayed backwards).
+        const double along=progress->linear*segment.options.duration.count();
+        const auto origin=segment.contributions.front().start;
+        for(const auto& author:segment.contributions) {
+            const auto count=author.effects.parameter_count();if(!count)continue;
+            const double from=(author.start-origin).count(),length=author.options.duration.count();
+            const double local=length>0?std::clamp((along-from)/length,0.0,1.0):(along>=from?1.0:0.0);
+            const auto effects=author.effects.sample(std::clamp(author.options.easing(local),0.0,1.0),values.subspan(author.effect_offset,count));
+            if(!effects)return std::unexpected(effect_failure(effects.error(),author.node,track_index,index));
+        }
+    }
     return ProgramSample{*geometry,index,progress->linear,progress->sampled,segment.effects.parameter_count()};
 }
 } // namespace hanim

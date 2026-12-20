@@ -70,6 +70,82 @@ std::optional<Rgba> Rgba::parse_hex(std::string_view hex) noexcept {
     return bytes(v[0], v[1], v[2], v[3]);
 }
 
+namespace {
+namespace linear = ::mlibs::math;
+linear::Vec3 narrow3(double x, double y, double z) noexcept {
+    return {static_cast<float>(x), static_cast<float>(y), static_cast<float>(z)};
+}
+}  // namespace
+
+Rotation geodesic<Rotation>::mix(const Rotation& from, const Rotation& to, double share) noexcept {
+    return linear::slerp(from, to, static_cast<float>(share));
+}
+
+std::array<double, 3> geodesic<Rotation>::chart(const Rotation& base, const Rotation& value) noexcept {
+    const linear::Vec3 half = linear::log(linear::conjugate(base) * linear::aligned(value, base));
+    return {2.0 * half.x, 2.0 * half.y, 2.0 * half.z};
+}
+
+Rotation geodesic<Rotation>::place(const Rotation& base, const std::array<double, 3>& coordinates) noexcept {
+    const Rotation turned = base * linear::exp(narrow3(coordinates[0] * 0.5, coordinates[1] * 0.5, coordinates[2] * 0.5));
+    return linear::normalized(turned);
+}
+
+std::array<double, 3> geodesic<Rotation>::rate(const std::array<double, 3>& coordinates,
+                                               const std::array<double, 3>& change) noexcept {
+    const linear::Vec3 turn = linear::turn_of_change(narrow3(coordinates[0], coordinates[1], coordinates[2]),
+                                                     narrow3(change[0], change[1], change[2]));
+    return {turn.x, turn.y, turn.z};
+}
+
+std::array<double, 3> geodesic<Rotation>::change(const std::array<double, 3>& coordinates,
+                                                 const std::array<double, 3>& rate) noexcept {
+    const linear::Vec3 change = linear::change_of_turn(narrow3(coordinates[0], coordinates[1], coordinates[2]),
+                                                       narrow3(rate[0], rate[1], rate[2]));
+    return {change.x, change.y, change.z};
+}
+
+namespace {
+// A placement's nine tangent lanes as translation, rotation and scale triples.
+std::array<double, 3> part(const std::array<double, 9>& lanes, std::size_t first) noexcept {
+    return {lanes[first], lanes[first + 1], lanes[first + 2]};
+}
+std::array<double, 9> joined(const linear::Vec3& translation, const std::array<double, 3>& rotation,
+                             const linear::Vec3& scale) noexcept {
+    return {translation.x, translation.y, translation.z, rotation[0], rotation[1], rotation[2], scale.x, scale.y, scale.z};
+}
+std::array<double, 9> joined(const std::array<double, 3>& translation, const std::array<double, 3>& rotation,
+                             const std::array<double, 3>& scale) noexcept {
+    return {translation[0], translation[1], translation[2], rotation[0], rotation[1], rotation[2], scale[0], scale[1], scale[2]};
+}
+}  // namespace
+
+Placement geodesic<Placement>::mix(const Placement& from, const Placement& to, double share) noexcept {
+    return linear::mix(from, to, static_cast<float>(share));
+}
+
+std::array<double, 9> geodesic<Placement>::chart(const Placement& base, const Placement& value) noexcept {
+    return joined(value.translation - base.translation, geodesic<Rotation>::chart(base.rotation, value.rotation),
+                  value.scale - base.scale);
+}
+
+Placement geodesic<Placement>::place(const Placement& base, const std::array<double, 9>& coordinates) noexcept {
+    const auto moved = [&](const linear::Vec3& from, std::size_t first) {
+        return narrow3(from.x + coordinates[first], from.y + coordinates[first + 1], from.z + coordinates[first + 2]);
+    };
+    return {moved(base.translation, 0), geodesic<Rotation>::place(base.rotation, part(coordinates, 3)), moved(base.scale, 6)};
+}
+
+std::array<double, 9> geodesic<Placement>::rate(const std::array<double, 9>& coordinates,
+                                                const std::array<double, 9>& change) noexcept {
+    return joined(part(change, 0), geodesic<Rotation>::rate(part(coordinates, 3), part(change, 3)), part(change, 6));
+}
+
+std::array<double, 9> geodesic<Placement>::change(const std::array<double, 9>& coordinates,
+                                                  const std::array<double, 9>& rate) noexcept {
+    return joined(part(rate, 0), geodesic<Rotation>::change(part(coordinates, 3), part(rate, 3)), part(rate, 6));
+}
+
 std::array<double, 6> Transform2D::matrix() const noexcept {
     // M = T · R · K · S, with K the x-skew.
     double c = dm::cos(rotate), s = dm::sin(rotate);

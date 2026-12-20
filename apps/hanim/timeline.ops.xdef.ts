@@ -40,6 +40,8 @@ export default defineOps({
         { name: "clip", type: "integer", doc: "the clip's index on its track" },
         { name: "at", type: "string", doc: "split: where; trim: the new start; move: the new start", optional: true },
         { name: "length", type: "string", doc: "trim: the new length", optional: true },
+        { name: "at_seconds", type: "number", doc: "`at` as seconds (what an editor's field writes)", optional: true },
+        { name: "length_seconds", type: "number", doc: "`length` as seconds", optional: true },
         { name: "to_track", type: "integer", doc: "move: another track of its kind", optional: true },
         { name: "dry_run", type: "bool", doc: "only say what it would leave", optional: true },
       ],
@@ -53,6 +55,18 @@ export default defineOps({
       params: [{ name: "file", type: "path" }],
       result: "json",
       undo: "make the edit again (timeline.edit)",
+    },
+    {
+      name: "timeline.restore",
+      effect: "reversible",
+      summary: "Put a timeline's text back as it was before an edit, only while the file is still what that edit left: how an edit is taken back for whoever made it (the session's `undo`)",
+      params: [
+        { name: "file", type: "path" },
+        { name: "text", type: "string", doc: "the text before the edit" },
+        { name: "left", type: "string", doc: "the hash of the text the edit left (16 hexadecimal digits): refused when the file is no longer that" },
+      ],
+      result: "json",
+      undo: "the edit again",
     },
   ],
   tasks: [

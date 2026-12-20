@@ -9,9 +9,9 @@ The renderer-independent deterministic core of the hanim animation product, in C
 | `:math` | `dm::exp/log/sin/cos/atan/atan2/cbrt/pow` with identical bits everywhere |
 | `:time` | `Clock` (interactive, virtual, render), `mlibs::time::Rate` with exact frame times, motion-blur sub-frames |
 | `:ease` | `Ease` as data: the standard curves, CSS `cubic-bezier` and `steps`, text form and parser |
-| `:value` | `lanes<T>` / `Animatable`; `Vec2..4`, `Rgba` interpolated in premultiplied OKLab, `Transform2D` |
-| `:motion` | `Tween`, `Track` (keyframes, holds, cuts), analytic `Spring` / `Oscillator`, `Decay` / `Glide`, interruptible and seekable `Motion`, `interpolate` |
-| `:path` | `MotionPath`: position and heading by arc length; `PointPath`: reusable chord-relative point interpolation |
+| `:value` | `lanes<T>` / `Animatable`; `Vec2..4`, `Rgba` interpolated in premultiplied OKLab, `Transform2D`; `geodesic<T>` / `Curved` for values that are not a vector space: `Rotation` (mlibs.math's quaternion, by slerp) and `Placement` (translation and scale by lane, rotation by slerp) |
+| `:motion` | `Tween`, `Track` (keyframes, holds, cuts), analytic `Spring` / `Oscillator`, `Decay` / `Glide`, interruptible and seekable `Motion`, `interpolate`; on a curved value each runs in a chart (a spring about its target) and a velocity is a rate (a rotation's angular velocity), carried across a takeover |
+| `:path` | `MotionPath`: position and heading by arc length (mlibs.geom's `ArcTable`); `MotionPath3D`: position, direction and an orientation carried by parallel transport (double reflection), `PathCourse` along it; `PointPath`: reusable chord-relative point interpolation |
 | `:shape` | `PreparedShapeMorph`: renderer-independent, prepared single-contour Bezier correspondence; allocation-free sampling |
 | `:timeline` | `Timeline`: clips with time maps (rate, trim, repeat, alternate, reverse, fill), series, stagger, nesting, markers |
 | `:set` | `Set`: the scalar channels of a running UI, evaluated in one pass without allocating |

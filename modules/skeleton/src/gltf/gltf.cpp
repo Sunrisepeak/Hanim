@@ -10,47 +10,6 @@ namespace {
 namespace asset = mrender::asset;
 namespace det = mlibs::math::det;
 
-// The rotation of a matrix whose columns are turned and scaled axes (no shear): its scale divided out.
-Transform decomposed(const Mat4& matrix) noexcept {
-    Transform out;
-    out.translation = {matrix.at(3, 0), matrix.at(3, 1), matrix.at(3, 2)};
-    const auto column = [&](std::size_t index) { return Vec3{matrix.at(index, 0), matrix.at(index, 1), matrix.at(index, 2)}; };
-    out.scale = {mlibs::math::length(column(0)), mlibs::math::length(column(1)), mlibs::math::length(column(2))};
-    const auto at = [&](std::size_t col, std::size_t row) {
-        const float size = col == 0 ? out.scale.x : col == 1 ? out.scale.y : out.scale.z;
-        return size > 0 ? matrix.at(col, row) / size : 0.0f;
-    };
-    // Shepperd's method: the largest of the four first.
-    const float trace = at(0, 0) + at(1, 1) + at(2, 2);
-    Quat turn;
-    if (trace > 0) {
-        const float root = std::sqrt(trace + 1.0f) * 2;
-        turn = {(at(1, 2) - at(2, 1)) / root, (at(2, 0) - at(0, 2)) / root, (at(0, 1) - at(1, 0)) / root, 0.25f * root};
-    } else if (at(0, 0) > at(1, 1) && at(0, 0) > at(2, 2)) {
-        const float root = std::sqrt(1.0f + at(0, 0) - at(1, 1) - at(2, 2)) * 2;
-        turn = {0.25f * root, (at(1, 0) + at(0, 1)) / root, (at(2, 0) + at(0, 2)) / root, (at(1, 2) - at(2, 1)) / root};
-    } else if (at(1, 1) > at(2, 2)) {
-        const float root = std::sqrt(1.0f + at(1, 1) - at(0, 0) - at(2, 2)) * 2;
-        turn = {(at(1, 0) + at(0, 1)) / root, 0.25f * root, (at(2, 1) + at(1, 2)) / root, (at(2, 0) - at(0, 2)) / root};
-    } else {
-        const float root = std::sqrt(1.0f + at(2, 2) - at(0, 0) - at(1, 1)) * 2;
-        turn = {(at(2, 0) + at(0, 2)) / root, (at(2, 1) + at(1, 2)) / root, 0.25f * root, (at(0, 1) - at(1, 0)) / root};
-    }
-    out.rotation = mlibs::math::normalized(turn);
-    return out;
-}
-
-// The spherical way between two rotations of length 1 (the shorter arc), by the deterministic functions.
-Quat spherical(const Quat& from, Quat to, double share) noexcept {
-    double cosine = mlibs::math::dot(from, to);
-    if (cosine < 0) to = {-to.x, -to.y, -to.z, -to.w}, cosine = -cosine;
-    const double arc = det::atan2(det::sqrt(std::max(0.0, 1.0 - cosine * cosine)), cosine);
-    if (arc < 1e-6) return mlibs::math::mix(from, to, static_cast<float>(share));
-    const double sine = det::sin(arc), first = det::sin((1 - share) * arc) / sine, second = det::sin(share * arc) / sine;
-    return mlibs::math::normalized({static_cast<float>(from.x * first + to.x * second), static_cast<float>(from.y * first + to.y * second),
-                                    static_cast<float>(from.z * first + to.z * second), static_cast<float>(from.w * first + to.w * second)});
-}
-
 // How far (radians of rotation) a normalised mix over a quaternion arc of `arc` strays from the spherical one, at
 // its worst (near a fifth of the way: (3 − √3) / 6).
 double straying(double arc) noexcept {
@@ -71,14 +30,13 @@ Keys<Quat> rotations(const asset::Channel& channel, float tolerance, std::size_t
         out.times.push_back(channel.times[key]), out.values.push_back(here);
         if (key + 1 == keys) break;
         const Quat next = value(key + 1);
-        const double cosine = std::min(1.0, std::abs(static_cast<double>(mlibs::math::dot(here, next))));
-        const double arc = det::atan2(det::sqrt(1.0 - cosine * cosine), cosine);
+        const double arc = 0.5 * static_cast<double>(mlibs::math::angle_between(here, next));  // the quaternions' arc
         std::size_t pieces = 1;
         while (pieces < 64 && straying(arc / static_cast<double>(pieces)) > tolerance) pieces *= 2;
         for (std::size_t piece = 1; piece < pieces; ++piece) {
             const double share = static_cast<double>(piece) / static_cast<double>(pieces);
             out.times.push_back(static_cast<float>(channel.times[key] + (channel.times[key + 1] - channel.times[key]) * share));
-            out.values.push_back(spherical(here, next, share));
+            out.values.push_back(mlibs::math::slerp(here, next, static_cast<float>(share)));
             ++added;
         }
     }
@@ -131,7 +89,9 @@ std::expected<Made, Error> rig(const asset::Imported& imported, const Options& o
         const std::int32_t parent = node.parent >= 0 ? joint_of[static_cast<std::size_t>(node.parent)] : -1;
         Transform rest{.translation = node.translation, .rotation = node.rotation, .scale = node.scale};
         if (node.matrix) {
-            rest = decomposed(node.local);
+            // mlibs.math's decomposition; a matrix that is no placement (a column of length 0) keeps its move.
+            const auto parts = mlibs::math::decompose(node.local).value_or(mlibs::math::Transform{.translation = {node.local.at(3, 0), node.local.at(3, 1), node.local.at(3, 2)}});
+            rest = {.translation = parts.translation, .rotation = parts.rotation, .scale = parts.scale};
             note(std::format("/nodes/{}/matrix", made.nodes[index]), "a joint placed by a matrix", "taken apart into a move, a turn and a scale (a shear is lost)");
         }
         if (parent < 0) {

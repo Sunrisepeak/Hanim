@@ -64,3 +64,14 @@ Every recipe of the library (`hanim::anim::recipes()`) and the studio's moves, e
 | `arc_to` | `to` [96, 45] | ![arc_to](../media/recipes/arc_to.png) |
 | `swap` | `with` a second card, `by` [36, 0] | ![swap](../media/recipes/swap.png) |
 | `reorder` | three cards, `by` an offset each | ![reorder](../media/recipes/reorder.png) |
+
+## Cameras
+
+Courses of a camera in space (`hanim::anim::camera`, in the core: data and a pure function of time, `CameraCourse::value(t)` a `CameraPose` — eye, orientation, field of view); `hanim.scene` turns a pose into a scene's view. Each is sampled over its whole course by `tests/core/camera_test.cpp`.
+
+| Recipe | Parameters (defaults) | Course |
+|---|---|---|
+| `camera::orbit` | `centre`, `radius`; `from` 0, `turn` 2π, `height` 0, 6 s, in-out sine | round the centre about +Y, always looking at it |
+| `camera::dolly` | `from` pose, `subject`, `distance`; 1.5 s, in-out cubic, `keep_framing` | along the line of sight; with `keep_framing` a dolly zoom: the field of view widens so the subject keeps its size |
+| `camera::follow` | `subject` (keyed positions); `offset` [0, 2, 6], `lag` 0.25 s | at the offset from where the subject was a lag ago, looking at where it is |
+| `camera::look_at` | `from` pose, `subject`; 0.8 s, in-out cubic | turning in place along the shorter arc to face the subject, then keeping it in the middle |

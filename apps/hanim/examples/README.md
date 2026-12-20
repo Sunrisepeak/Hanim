@@ -1,6 +1,6 @@
 # hanim.studio examples
 
-Twenty animations to take away: each a document (`<name>.animation.xdef.json`) composed from hanim's recipe library, checked and drawn by the tests (`studio_test`: each reads, opens, has an end and moves through it). Copy one, change its shapes and timings, check it with `hanim document.check --file …`, look at it with `hanim document.render --file … --out … --frames 8`. Each strip is that command's output.
+Twenty-three animations to take away: each a document (`<name>.animation.xdef.json`) composed from hanim's recipe library, checked and drawn by the tests (`studio_test`: each reads, opens, has an end and moves through it). Copy one, change its shapes and timings, check it with `hanim document.check --file …`, look at it with `hanim document.render --file … --out … --frames 8`. Each strip is that command's output.
 
 ### attention-button
 
@@ -37,6 +37,18 @@ A field refuses its input: it shakes and tints, a hint slides in, the caret blin
 A warning zooms in and flashes three times (`zoom_in`, `flash`).
 
 ![flash-alert](media/flash-alert.strip.png)
+
+### formula-morph
+
+Two formulas appear, then change by structure: x² becomes x³ with only its exponent moving, a/b becomes a/(b+c) with its bar stretching and the new terms fading in where they stand (`formula` shapes, `fade_in`, `morph`).
+
+![formula-morph](media/formula-morph.strip.png)
+
+### graph-wave
+
+A number plane with two functions of x drawn on it, y = 3 sin x · e^(−0.08x²) and y = x/2, fades in and nudges (`graph` shape, `fade_in`, `nudge`).
+
+![graph-wave](media/graph-wave.strip.png)
 
 ### idle-cloud
 
@@ -116,8 +128,18 @@ A toast rises in, its icon pulses, it waits, and sinks away (`rise_in`, `pulse`,
 
 ![toast](media/toast.strip.png)
 
+### world-orbit
+
+A 3D stage behind the plane: a crate turns through four keys by squad (`turn_through`), a ball rises, whitens and shrinks (`place_to`, `color3_to`, `scale3_to`) beside a surface y = 0.15 sin 3x cos 3z and the axes, while the camera orbits (`camera_orbit`); the plane's caption stays over it (`world` with box, sphere, surface and axes nodes).
+
+![world-orbit](media/world-orbit.strip.png)
+
 ### typing-indicator
 
 Someone is typing: the bubble pops in, its dots blink in turn (`pop_in`, `blink`).
 
 ![typing-indicator](media/typing-indicator.strip.png)
+
+## A timeline
+
+`reel.timeline.xdef.json` places three of the examples one after another on a video track (`bounce`, `card-shuffle`, `confetti`; ten seconds at 30 frames a second). `hanim timeline.check --file examples/reel.timeline.xdef.json` reads it, `timeline.at` says what plays at a moment, and `timeline.edit` splits, trims and moves its clips. Meng Studio's timeline designer shows and edits it.

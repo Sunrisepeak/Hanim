@@ -151,4 +151,67 @@ UTest cases{"hanim.channel", [] {
         const auto frame = f.engine.frame(*ref);
         expect(frame.has_value() && frame->geometry.value(0, glow) == std::optional<double>(.25)) << "a quarter of the way at a quarter of the time";
     };
+    "a part in space: its rotation channel turns along the shorter arc at an even pace, by turns it further, an added layer turns over the base"_test = [] {
+        Fixture f;
+        const auto quarter = mlibs::math::Quat::about({0, 1, 0}, 1.5707964f);
+        const auto p = take(f.engine.prepare(sequence(anim::to(part(f.a, "outline"), ch::node_rotation = quarter, ch::node_translation = Vec3{0, 2, -4}).duration(seconds(2)),
+                                                      anim::by(part(f.a, "outline"), ch::node_rotation = mlibs::math::Quat::about({1, 0, 0}, 1.0f)).duration(seconds(1)))));
+        Frames x(p);
+        for (const double t : {0.0, 0.4, 1.0, 1.6, 2.0}) {
+            const auto frame = x.at(p, t);
+            const auto outline = index_of(frame, "outline");
+            const auto turn = *frame.value(outline, ch::node_rotation);
+            expect(std::abs(mlibs::math::dot(turn, turn) - 1) < 3e-7) << "of length 1 at " << t;
+            expect(std::abs(mlibs::math::angle_between(Rotation{}, turn) - 1.5707964 * t / 2) < 2e-6) << "at the pace at " << t;
+            expect(std::abs(frame.value(outline, ch::node_translation)->z + 2 * t) < 1e-12);
+        }
+        // `by` turned it a radian further about its own x: the quarter turn, then that.
+        const auto end = *x.at(p, 3).value(index_of(x.at(p, 3), "outline"), ch::node_rotation);
+        const auto expected = quarter * mlibs::math::Quat::about({1, 0, 0}, 1.0f);
+        expect(mlibs::math::angle_between(end, expected) < 1e-6);
+        // A sway added over a turn: about z by a fifth of a radian at its full weight, over the base's quarter.
+        const auto base = anim::to(f.a, ch::node_rotation = quarter).duration(seconds(1));
+        const auto sway = anim::to(f.a, ch::node_rotation = mlibs::math::Quat::about({0, 0, 1}, 0.2f)).duration(seconds(1)).blend(Blend::add);
+        const auto layered = take(f.engine.prepare(parallel(base, sway)));
+        Frames y(layered);
+        const auto both = *y.at(layered, 1).value(0, ch::node_rotation);
+        expect(mlibs::math::angle_between(both, quarter * mlibs::math::Quat::about({0, 0, 1}, 0.2f)) < 1e-6) << "the base, then the layer's turn";
+        const auto half = *y.at(layered, .5).value(0, ch::node_rotation);
+        expect(mlibs::math::angle_between(half, mlibs::math::Quat::about({0, 1, 0}, 0.7853982f) * mlibs::math::Quat::about({0, 0, 1}, 0.1f)) < 1e-6);
+        const auto scaled = f.engine.prepare(parallel(base, anim::to(f.a, ch::node_rotation = quarter).duration(seconds(1)).blend(Blend::multiply)));
+        expect(!scaled && scaled.error().caused_by(MorphError::invalid_property)) << "a rotation is not multiplied";
+        // A spring overshoots along the same great circle, of length 1, and settles on the turn.
+        const auto sprung = take(f.engine.prepare(anim::spring(f.a, springs::wobbly, ch::node_rotation = quarter)));
+        Frames z(sprung);
+        bool beyond = false;
+        for (const double t : {.05, .1, .2, .3}) {
+            const auto turn = *z.at(sprung, t).value(0, ch::node_rotation);
+            expect(std::abs(mlibs::math::dot(turn, turn) - 1) < 3e-7);
+            const auto axis = mlibs::math::log(turn);
+            expect(std::abs(axis.x) < 1e-6f && std::abs(axis.z) < 1e-6f) << "about y only";
+            beyond = beyond || mlibs::math::angle_between(Rotation{}, turn) > 1.5707964f;
+        }
+        expect(beyond) << "the wobbly spring turns past its quarter";
+        expect(*z.at(sprung, sprung.duration().count()).value(0, ch::node_rotation) == quarter) << "settled: exactly the turn";
+    };
+
+    "a mesh's morph weights and a material's parameters are values of the part, each lane on its own line"_test = [] {
+        Fixture f;
+        const std::array<double, 8> smile{1, 0.5, 0, 0, 0, 0, 0, 0.25};
+        const auto p = take(f.engine.prepare(anim::to(f.a, ch::morph_weights = smile, ch::base_colour = Vec3{1, 0.2, 0}, ch::emissive = Vec3{0, 0, 4},
+                                                      ch::roughness = 0.2, ch::metallic = 1.0, ch::opacity = 0.5).duration(seconds(2))));
+        expect(eq(p.tracks()[0].requirements.values, std::size_t{8 + 3 + 3 + 3}));
+        Frames x(p);
+        for (const double t : {0.0, 0.5, 1.0, 1.5, 2.0}) {
+            const auto frame = x.at(p, t);
+            const double share = t / 2;
+            const auto weights = *frame.value(0, ch::morph_weights);
+            for (std::size_t target = 0; target < 8; ++target) expect(std::abs(weights[target] - smile[target] * share) < 1e-12);
+            const auto base = *frame.value(0, ch::base_colour);
+            expect(std::abs(base.x - (0.8 + 0.2 * share)) < 1e-12 && std::abs(base.y - (0.8 - 0.6 * share)) < 1e-12);
+            expect(std::abs(frame.value(0, ch::emissive)->z - 4 * share) < 1e-12);
+            expect(std::abs(*frame.value(0, ch::roughness) - (1 - 0.8 * share)) < 1e-12 && std::abs(*frame.value(0, ch::metallic) - share) < 1e-12);
+            expect(std::abs(*frame.value(0, ch::opacity) - (1 - 0.5 * share)) < 1e-12);
+        }
+    };
 }};
