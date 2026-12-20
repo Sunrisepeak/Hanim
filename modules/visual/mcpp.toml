@@ -40,7 +40,7 @@ mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c3
 mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
 # hanim.visual reads objects; hanim.render.vector records a program's frames (it was the feature `render-vector`).
 sunrisepeak.hanim = { path = "../../.", default-features = false, features = ["program"] }
-mrender.vector = { git = "https://github.com/meng-engine/mrender", rev = "267e2ff1e84530a9ba7a81d193f6d7c4bee8a612" }
+mrender.vector = { git = "https://github.com/meng-engine/mrender", rev = "e13e172273b9f155f8517966de8b88de87a216d6" }
 
 # The files of tests/visual/ are one program, run a file at a time: one link of the closure for all of them. Files
 # directly in tests/ stay a program each: they count allocations with an operator new of their own.
@@ -50,7 +50,7 @@ programs = "directory"
 [dev-dependencies]
 mcpplibs.mtest = "0.11.6"
 mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }  # tests/errors_test.cpp: the bridge's error codes
-mrender.raster = { git = "https://github.com/meng-engine/mrender", rev = "267e2ff1e84530a9ba7a81d193f6d7c4bee8a612" }
+mrender.raster = { git = "https://github.com/meng-engine/mrender", rev = "e13e172273b9f155f8517966de8b88de87a216d6" }
 # shape_morph_test: a prepared morph drawn by the renderer, written out as pictures.
 mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "47aec0375c380a79a8c3aba69bd2e8a10c7dabea" }
 mcpplibs.os     = "0.4.14"
