@@ -29,13 +29,13 @@ cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
 
 [dependencies]
 sunrisepeak.hanim = { path = "../../.", default-features = false, features = ["library"] }
-mrender.mesh = { git = "https://github.com/meng-engine/mrender", rev = "e4a890f2bbdb263f5b6f00be122e52b0bd3554d5" }
-mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "3c6c4ea5a2a91853e7a11f403dd7262cf0dbd96a" }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "3c6c4ea5a2a91853e7a11f403dd7262cf0dbd96a" }
+mrender.mesh = { git = "https://github.com/meng-engine/mrender", rev = "651aa09c05dc3c37b70ba840313cb08b01cad189" }
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "6bf546f2a20e7556631d6d781df2edf2f42ca700" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "6bf546f2a20e7556631d6d781df2edf2f42ca700" }
 
 [dev-dependencies]
 mcpplibs.mtest = "0.11.7"
-mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "3c6c4ea5a2a91853e7a11f403dd7262cf0dbd96a" }
-mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "3c6c4ea5a2a91853e7a11f403dd7262cf0dbd96a" }
-"mrender.frame" = { git = "https://github.com/meng-engine/mrender", rev = "e4a890f2bbdb263f5b6f00be122e52b0bd3554d5" }
-mrender = { git = "https://github.com/meng-engine/mrender", rev = "e4a890f2bbdb263f5b6f00be122e52b0bd3554d5", default-features = false }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "6bf546f2a20e7556631d6d781df2edf2f42ca700" }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "6bf546f2a20e7556631d6d781df2edf2f42ca700" }
+"mrender.frame" = { git = "https://github.com/meng-engine/mrender", rev = "651aa09c05dc3c37b70ba840313cb08b01cad189" }
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "651aa09c05dc3c37b70ba840313cb08b01cad189", default-features = false }
