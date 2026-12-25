@@ -43,6 +43,7 @@ jobs:
           done
           mcpp --version
           mcpp self config --mirror GLOBAL -y
+          mcpp index update  # a first build does not fetch an index it lacks before 2026.12.24.1 (mcpp#1127)
       - name: Whether the tests run (main, by hand, or a `CI` trailer that names test)
         id: asked
         run: |
@@ -81,6 +82,7 @@ jobs:
           done
           mcpp --version
           mcpp self config --mirror GLOBAL -y
+          mcpp index update  # a first build does not fetch an index it lacks before 2026.12.24.1 (mcpp#1127)
       - name: SDL's offscreen video driver (a host's tests open windows)
         run: echo "SDL_VIDEO_DRIVER=offscreen" >> "$GITHUB_ENV"
       - name: A GPU for the device tests (lavapipe)
