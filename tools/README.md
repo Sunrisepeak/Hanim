@@ -1,6 +1,6 @@
 # hanim's tools
 
-This repository's own tools (D-327): not given to users, not depended on from outside.
+This repository's own tools: not given to users, not depended on from outside.
 
 | Directory | |
 |---|---|

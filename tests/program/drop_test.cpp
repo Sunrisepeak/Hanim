@@ -49,7 +49,7 @@ Shape measure(const FrameView& frame) {
 }
 }  // namespace
 
-UTest cases{"hanim.drop", [] {
+static UTest cases{"hanim.drop", [] {
 
     mcpplibs::mtest::test(std::string_view("a dropped ball lands, squashes about its bottom, bounces lower each time and "
                "settles")) = [] {

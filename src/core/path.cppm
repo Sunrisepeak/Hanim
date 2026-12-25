@@ -73,6 +73,52 @@ struct PointPath {
     [[nodiscard]] Vec2 interpolate(Vec2 from, Vec2 to, double progress) const noexcept;
 };
 
+// A similarity of the plane in complex form: x ↦ a·x + b, a = scale·(cos θ, sin θ). It carries a Bézier's control
+// points to the carried curve's exactly.
+struct Similarity {
+    Vec2 a{1, 0}, b{};
+    [[nodiscard]] constexpr Vec2 operator()(Vec2 x) const noexcept { return {a.x * x.x - a.y * x.y + b.x, a.y * x.x + a.x * x.y + b.y}; }
+    [[nodiscard]] Similarity inverse() const noexcept;
+};
+
+// A turn between two ends (D-360): a similarity — a turn and a uniform scale about a centre, or a shift when nothing
+// turns or grows — and the way along it, the similarity raised to the power t (the one-parameter group through it).
+// Every point moves along a spiral about the centre: a circle when the size is kept, its distance to the centre the
+// same all the way; a line when nothing turns or grows. Whole turns more spin about the pivot as it is carried. In
+// complex form, with a = e^(log_scale + i·angle):
+//     T(x)   = a·(x − pivot) + pivot + shift
+//     T^t(x) = a^t·(x − pivot) + pivot + shift·(a^t − 1)/(a − 1)
+// A shape between two drawings moves as T^t(lerp(p0, T⁻¹(p1), t)): the turn carries it, the rest of the difference
+// goes along lines, and both ends are exact.
+struct Turn {
+    double angle = 0;      // radians, in (−π, π]: the shorter way
+    double log_scale = 0;  // the size's logarithm
+    int    turns = 0;      // whole turns more, signed
+    Vec2   pivot{};        // the start's centroid
+    Vec2   shift{};        // where the pivot goes
+
+    // The similarity that best carries `from`'s points onto `to`'s, paired by index: the turn is the rotation nearest
+    // their cross-covariance about their centroids (its polar factor), the scale the ratio of their spreads. Points
+    // that do not spread, or no turn to read between them: the centroid's shift alone.
+    [[nodiscard]] static Turn fit(std::span<const Vec2> from, std::span<const Vec2> to, int turns = 0) noexcept;
+    [[nodiscard]] constexpr bool shift_only() const noexcept { return angle == 0 && log_scale == 0 && turns == 0; }
+    // T^t: the identity at 0, the whole turn at 1.
+    [[nodiscard]] Similarity at(double t) const noexcept;
+    // The fixed point, when something turns or grows.
+    [[nodiscard]] std::optional<Vec2> centre() const noexcept;
+
+    // One instant of the way, worked out once for every point at it.
+    struct Frame {
+        Similarity carry;  // T^t
+        Similarity back;   // T⁻¹
+        double     t = 0;
+        // A point between its two ends: the far one brought back, the difference along `path` (straight when
+        // linear), then carried; the ends exactly.
+        [[nodiscard]] Vec2 interpolate(Vec2 from, Vec2 to, const PointPath& path = {}) const noexcept;
+    };
+    [[nodiscard]] Frame frame(double t) const noexcept;
+};
+
 class MotionPath {
 public:
     MotionPath& move_to(Vec2 p);

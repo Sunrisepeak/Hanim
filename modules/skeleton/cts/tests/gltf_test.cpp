@@ -9,6 +9,7 @@ import mlibs.math;
 import mlibs.base64;
 import hanim.skeleton;
 import hanim.skeleton.gltf;
+import hanim.skeleton.cts;
 import mrender.asset;
 import mlibs.image;
 import mcpplibs.mtest;
@@ -203,10 +204,60 @@ UTest cases{"hanim.skeleton.gltf", [] {
         // bone, turned (−0.7071, 0.7071) and (0, 1.4142), and the bone 1 up. Its spherical path is kept within 1e-4.
         expect(has({-0.70710678f, 1.70710678f, 0}) && has({0, 2.41421356f, 0})) << "the upper corners where the turned bone puts them";
         expect(has({0, 0, 0}) && has({1, 0, 0})) << "the lower ones where they were";
+        // What a device is given instead: the mesh at rest once, then a frame's matrices.
+        mlibs::geom::ClusteredMesh moved;
+        std::vector<mlibs::math::Vec3> room;
+        const auto rests = bent->rests();
+        mrender::mesh::bend(*rests[drawn], bent->matrices(player.skin()), moved, room);
+        expect(eq(rests.size(), bent->meshes().size()) && moved.mesh.positions == bent->meshes()[drawn]->mesh.positions) << "the same corners";
         const mlibs::math::Vec3* const kept = bent->meshes()[drawn]->mesh.positions.data();
         at(0.25f), at(0.5f);
         expect(bent->meshes()[drawn]->mesh.positions.data() == kept) << "the same two meshes in turn";
         expect(!skeleton::gltf::Bent::of(*imported, *made, 4).has_value()) << "a skin the document has not";
+    };
+
+    "the mannequin: the biped written as a file and read back, its clips and its skin the biped's; the example's file is what the code makes"_test = [] {
+        const std::vector<std::uint8_t> file = skeleton::cts::mannequin();
+        const auto imported = asset::gltf(file);
+        expect(fatal(imported.has_value())) << (imported ? "" : imported.error());
+        const auto made = skeleton::gltf::rig(*imported);
+        expect(fatal(made.has_value())) << (made ? "" : made.error().text);
+        const auto biped = skeleton::cts::rig(23, false);
+        expect(made->rig.skeleton.size() == 23u && std::ranges::is_permutation(made->rig.skeleton.names(), biped->skeleton.names())) << "each joint by its name; parents first, in the reader's order";
+        std::vector<std::size_t> same(23);
+        for (std::size_t joint = 0; joint < 23; ++joint) same[joint] = *made->rig.skeleton.find(biped->skeleton.names()[joint]);
+        expect(skin_gap(*imported, *made) < 1e-5f);
+        skeleton::Pose read(23), written(23);
+        float off = 0;
+        for (const std::string_view name : {"idle", "walk", "run", "wave"}) {
+            const skeleton::Clip &one = made->rig.clips[*made->rig.clip(name)], &other = biped->clips[*biped->clip(name)];
+            expect(one.duration == other.duration) << std::string(name);
+            for (int key = 0; key < 15; ++key) {
+                const float time = static_cast<float>(key) / 15;
+                if (time > one.duration) break;
+                skeleton::sample(one, made->rig.skeleton, time, read), skeleton::sample(other, biped->skeleton, time, written);
+                for (std::size_t joint = 0; joint < 23; ++joint)
+                    off = std::max({off, mlibs::math::length(read[same[joint]].translation - written[joint].translation), std::abs(1 - std::abs(dot(read[same[joint]].rotation, written[joint].rotation)))});
+            }
+        }
+        expect(off < 1e-5f) << off;
+        // The bent body's box holds every corner, whatever the pose.
+        auto bent = skeleton::gltf::Bent::of(*imported, *made);
+        expect(fatal(bent.has_value()));
+        skeleton::Performer performer = *skeleton::Performer::make(std::make_shared<const skeleton::Rig>(made->rig), {.plays = {{.clip = *made->rig.clip("run")}}});
+        for (int moment = 0; moment < 12; ++moment) {
+            performer.pose(moment * 0.05);
+            bent->bend(performer.skin());
+            const mlibs::geom::Box3 box = bent->box(performer.model());
+            const auto& corners = bent->meshes()[bent->changed().front()]->mesh.positions;
+            expect(std::ranges::all_of(corners, [&](mlibs::math::Vec3 corner) { return box.holds(corner); })) << moment;
+            expect(mlibs::math::length(box.high - box.low) < 3) << "and is no wider than it need be: " << mlibs::math::length(box.high - box.low);
+        }
+        const auto example = std::filesystem::path(__FILE__).parent_path().parent_path().parent_path().parent_path().parent_path() / "apps/hanim/examples/mannequin.glb";
+        if (mcpplibs::os::env::get("MANNEQUIN_WRITE")) (void)mcpplibs::os::fs::write_atomic(example, std::string_view(reinterpret_cast<const char*>(file.data()), file.size()));
+        const auto kept = mcpplibs::os::fs::read(example);
+        expect(kept && std::ranges::equal(std::as_bytes(std::span(*kept)), std::as_bytes(std::span(file)))) << "examples/mannequin.glb is another: MANNEQUIN_WRITE=1 writes it";
+        std::println("the mannequin: {} bytes, {} triangles", file.size(), imported->triangles());
     };
 
     "Khronos' Fox, when the fidelity cache has it: three clips compressed by ACL, measured"_test = [] {

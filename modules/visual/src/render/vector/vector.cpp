@@ -11,10 +11,17 @@ struct VectorEffects {
     std::vector<vector_render::BoundImageEffect> bindings;
     std::vector<VectorParameter> parameters;
 };
+// A material that is one gradient at both ends: drawn as that gradient itself, which what reads a list (SVG) can say,
+// where a mix of two equal ends it cannot.
+struct Still {
+    mrender::Paint paint;
+    std::vector<mrender::GradientStop> stops;  // what the paint's gradient borrows
+};
 struct VectorData {
     PreparedObjectAnimation geometry;
     VectorEffects effects;
-    std::vector<std::optional<mrender::PreparedPaintMix>> materials;
+    std::vector<std::optional<mrender::PreparedPaintMix>> materials, stroke_materials;  // by part: its fill's, its stroke's
+    std::vector<std::optional<Still>> stills, stroke_stills;
 };
 struct VectorProgramData {
     PreparedProgram program;
@@ -44,6 +51,8 @@ bool color(geom::Color c) noexcept {
 bool paint(const render::Paint& p) noexcept {
     if (p.material) return false;
     if (p.kind == render::Paint::Kind::solid) return color(p.color);
+    // An image laid on a part's outline (a picture), its colour the tint.
+    if (p.kind == render::Paint::Kind::image) return p.image.id != 0 && color(p.color) && finite(p.image_transform);
     if (p.kind != render::Paint::Kind::gradient) return false;
     const auto& g = p.gradient;
     if (g.kind != render::GradientKind::linear && g.kind != render::GradientKind::radial && g.kind != render::GradientKind::conic) return false;
@@ -58,9 +67,24 @@ bool paint(const render::Paint& p) noexcept {
     return true;
 }
 geom::Point point(Vec2 p) noexcept { return {static_cast<float>(p.x), static_cast<float>(p.y)}; }
+// A part of the same preparation, wherever its outline lies.
+bool same_part(const MorphPartInfo& a, const MorphPartInfo& b) noexcept {
+    return a.id == b.id && a.from_ref == b.from_ref && a.to_ref == b.to_ref && a.parent == b.parent;
+}
+// The same gradient, or the same image laid the same way, to the bit: nothing to go between.
+bool same_still(const render::Paint& a, const render::Paint& b) noexcept {
+    if (a.kind == render::Paint::Kind::image && b.kind == render::Paint::Kind::image)
+        return a.image == b.image && a.image_transform == b.image_transform && a.sampling == b.sampling && a.color.a == b.color.a;
+    if (a.kind != render::Paint::Kind::gradient || b.kind != render::Paint::Kind::gradient) return false;
+    const auto &one = a.gradient, &other = b.gradient;
+    const auto point = [](const auto& p, const auto& q) { return p.x == q.x && p.y == q.y; };
+    return one.kind == other.kind && one.spread == other.spread && one.radius == other.radius && point(one.start, other.start) && point(one.end, other.end) &&
+        std::ranges::equal(one.stops, other.stops, [](const auto& p, const auto& q) {
+            return p.offset == q.offset && p.color.r == q.color.r && p.color.g == q.color.g && p.color.b == q.color.b && p.color.a == q.color.a;
+        });
+}
 bool same(const MorphPartInfo& a, const MorphPartInfo& b) noexcept {
-    return a.id == b.id && a.from_ref == b.from_ref && a.to_ref == b.to_ref && a.parent == b.parent &&
-        a.first_contour == b.first_contour && a.contour_count == b.contour_count;
+    return same_part(a, b) && a.first_contour == b.first_contour && a.contour_count == b.contour_count;
 }
 bool same(const MorphContourInfo& a, const MorphContourInfo& b) noexcept {
     return a.part == b.part && a.ordinal == b.ordinal && a.first_cubic == b.first_cubic && a.cubic_count == b.cubic_count;
@@ -157,9 +181,11 @@ std::expected<geom::Rect,VectorFailure> measure(const detail::VectorData& data,F
     auto refuse=[](VectorError code,std::size_t entry=0,std::size_t detail=0)->std::expected<geom::Rect,VectorFailure> {
         return std::unexpected(VectorFailure{code, {}, {entry, detail}});
     };
-    const auto parts = data.geometry.parts(); const auto contours = data.geometry.contours();
+    const auto parts = data.geometry.parts();
+    // A reshaped frame's outline is its own (FrameView::reshaped): its parts say where theirs lie, checked below.
+    const auto contours = frame.reshaped ? frame.contours : data.geometry.contours();
     if (frame.preparation != data.geometry.identity() || frame.parts.size() != parts.size() || frame.contours.size() != contours.size() ||
-        frame.cubics.size() != data.geometry.requirements().cubics ||
+        (!frame.reshaped && frame.cubics.size() != data.geometry.requirements().cubics) ||
         frame.source_object != data.geometry.source_object() || frame.source_revision != data.geometry.source_revision())
         return refuse(VectorError::foreign_frame);
     // A spring's or a back ease's progress overshoots: the geometry is already
@@ -170,7 +196,9 @@ std::expected<geom::Rect,VectorFailure> measure(const detail::VectorData& data,F
     bool has_bounds = false;
     float left = 0, top = 0, right = 0, bottom = 0, stroke_reach = 0;
     for (std::size_t i = 0; i < parts.size(); ++i) {
-        if (!same(frame.parts[i].info, parts[i])) return refuse(VectorError::foreign_frame, i);
+        const MorphPartInfo& info = frame.parts[i].info;
+        if (frame.reshaped ? !same_part(info, parts[i]) : !same(info, parts[i])) return refuse(VectorError::foreign_frame, i);
+        if (info.first_contour > contours.size() || info.contour_count > contours.size() - info.first_contour) return refuse(VectorError::invalid_geometry, i);
         const auto matrix = frame.parts[i].local.matrix();
         if (std::ranges::any_of(matrix, [](double value) { return !scalar(value); })) return refuse(VectorError::invalid_geometry, i);
         const geom::Affine local{static_cast<float>(matrix[0]), static_cast<float>(matrix[1]), static_cast<float>(matrix[2]),
@@ -181,13 +209,14 @@ std::expected<geom::Rect,VectorFailure> measure(const detail::VectorData& data,F
         if (!finite(world)) return refuse(VectorError::invalid_geometry, i);
         const auto fill = frame.parts[i].fill;
         const auto& stroke = frame.parts[i].stroke;
-        if ((parts[i].contour_count && !fill && !stroke) || (fill && !color({fill->r, fill->g, fill->b, fill->a})))
+        if ((info.contour_count && !fill && !stroke) || (fill && !color({fill->r, fill->g, fill->b, fill->a})))
             return refuse(VectorError::invalid_geometry, i);
         if (stroke) {
             const auto& ink = stroke->color;
             if (!color({ink.r, ink.g, ink.b, ink.a}) || !scalar(stroke->width) || stroke->width < 0) return refuse(VectorError::invalid_geometry, i);
-            // Miter joins reach miter_limit · width / 2 beyond the outline.
-            stroke_reach = std::max(stroke_reach, static_cast<float>(stroke->width) * 2 * world.max_scale());
+            // Miter joins reach miter_limit · width / 2 beyond the outline, square caps width / √2.
+            const double reach = stroke->join == StrokeJoin::miter ? std::max(1.0, stroke->miter_limit) / 2 : 1.0;
+            stroke_reach = std::max(stroke_reach, static_cast<float>(stroke->width * std::max(reach, 2.0)) * world.max_scale());
         }
     }
     for (std::size_t i = 0; i < contours.size(); ++i) {
@@ -225,14 +254,16 @@ std::expected<void,VectorFailure> emit(const detail::VectorData& data,FrameView 
     auto refuse=[](VectorError code,std::size_t entry=0,std::size_t detail=0)->std::expected<void,VectorFailure> {
         return std::unexpected(VectorFailure{code, {}, {entry, detail}});
     };
-    const auto parts=data.geometry.parts();const auto contours=data.geometry.contours();
+    const auto contours=frame.contours;  // the preparation's, or a reshaped frame's own (measure has checked them)
     open_effects(data.effects,scratch,output);
-    for (std::size_t i = 0; i < parts.size(); ++i) {
-        const auto& part = parts[i]; if (!part.contour_count) continue;
+    for (std::size_t i = 0; i < frame.parts.size(); ++i) {
+        const auto& part = frame.parts[i].info; if (!part.contour_count) continue;
         output.push_transform(scratch.world[i]);
         const auto& drawn = frame.parts[i];
         std::optional<render::Paint> material;
-        if (data.materials[i]) {
+        if (data.stills[i]) {
+            material = data.stills[i]->paint;
+        } else if (data.materials[i]) {
             const auto current = data.materials[i]->record(frame.progress, output);
             if (!current) return refuse(VectorError::recording_failed, i);
             material = *current;
@@ -257,7 +288,8 @@ std::expected<void,VectorFailure> emit(const detail::VectorData& data,FrameView 
                 if (contour.closed) target.verbs[v++] = render::PathVerb::close;  // a stroke stays open
             }
         });
-        if (!path || (material && !output.fill_path(*path, render::FillRule::nonzero, *material)))
+        const auto rule = drawn.fill_rule == geom::FillRule::even_odd ? render::FillRule::even_odd : render::FillRule::nonzero;
+        if (!path || (material && !output.fill_path(*path, rule, *material)))
             return refuse(VectorError::recording_failed, i);
         if (drawn.stroke && drawn.stroke->width > 0) {
             const auto trim = [&](const ch::Channel<double>& channel) {
@@ -265,12 +297,28 @@ std::expected<void,VectorFailure> emit(const detail::VectorData& data,FrameView 
                 return static_cast<float>(value ? (*value)[0] : channel.rest);
             };
             const auto& ink = drawn.stroke->color;
+            const auto cap = drawn.stroke->cap == StrokeCap::round    ? render::LineCap::round
+                             : drawn.stroke->cap == StrokeCap::square ? render::LineCap::square
+                                                                      : render::LineCap::butt;
+            const auto join = drawn.stroke->join == StrokeJoin::miter   ? render::LineJoin::miter
+                              : drawn.stroke->join == StrokeJoin::bevel ? render::LineJoin::bevel
+                                                                        : render::LineJoin::round;
             const render::StrokeStyle style{.width = static_cast<float>(drawn.stroke->width),
-                                            .join = render::LineJoin::round,
+                                            .cap = cap,
+                                            .join = join,
+                                            .miter_limit = static_cast<float>(std::max(1.0, drawn.stroke->miter_limit)),
                                             .trim_start = trim(ch::trim_start),
                                             .trim_end = trim(ch::trim_end),
                                             .trim_offset = trim(ch::trim_offset)};
-            if (!output.stroke_path(*path, style, render::Paint::solid({ink.r, ink.g, ink.b, ink.a})))
+            render::Paint stroked = render::Paint::solid({ink.r, ink.g, ink.b, ink.a});
+            if (data.stroke_stills[i]) {
+                stroked = data.stroke_stills[i]->paint;
+            } else if (data.stroke_materials[i]) {
+                const auto current = data.stroke_materials[i]->record(frame.progress, output);
+                if (!current) return refuse(VectorError::recording_failed, i);
+                stroked = *current;
+            }
+            if (!output.stroke_path(*path, style, stroked))
                 return refuse(VectorError::recording_failed, i);
         }
         output.pop_transform();
@@ -310,17 +358,25 @@ std::expected<PreparedVector, VectorFailure> PreparedVector::bind(
     const auto parts = geometry.parts();
     if (parts.empty()) return refuse(VectorError::unprepared);
     auto data = std::make_shared<detail::VectorData>();
-    data->geometry = geometry; data->materials.resize(parts.size());
+    data->geometry = geometry; data->materials.resize(parts.size()); data->stroke_materials.resize(parts.size());
+    data->stills.resize(parts.size()); data->stroke_stills.resize(parts.size());
     for (std::size_t i = 0; i < materials.size(); ++i) {
         const auto& material = materials[i];
         const auto it = std::ranges::find(parts, std::string_view(material.part), &MorphPartInfo::id);
         if (it == parts.end()) return refuse(VectorError::unknown_part, i);
         const auto index = static_cast<std::size_t>(it - parts.begin());
-        if (data->materials[index]) return refuse(VectorError::duplicate_material, i);
+        auto& bound = (material.stroke ? data->stroke_materials : data->materials)[index];
+        auto& still = (material.stroke ? data->stroke_stills : data->stills)[index];
+        if (bound || still) return refuse(VectorError::duplicate_material, i);
         if (!it->contour_count || !paint(material.from) || !paint(material.to)) return refuse(VectorError::invalid_material, i);
+        if (same_still(material.from, material.to)) {
+            still.emplace(material.from, std::vector<render::GradientStop>(material.from.gradient.stops.begin(), material.from.gradient.stops.end()));
+            still->paint.gradient.stops = still->stops;
+            continue;
+        }
         auto plan = render::PreparedPaintMix::prepare(material.from, material.to);
         if (!plan) return refuse(VectorError::invalid_material, i);
-        data->materials[index] = std::move(*plan);
+        bound = std::move(*plan);
     }
     auto bound=bind_effects(effects);if(!bound)return std::unexpected(bound.error());
     data->effects=std::move(*bound);

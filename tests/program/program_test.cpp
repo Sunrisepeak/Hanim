@@ -75,7 +75,7 @@ bool all_same(const FrameView& a,const FrameView& b) {
     }return true;
 }
 }
-UTest cases{"hanim.program", [] {
+static UTest cases{"hanim.program", [] {
     "composite preserves author hierarchy timing and changing segment membership"_test = [] {
         Fixture f;
         const auto scoped=composite(parallel(anim::morph(f.a,f.c).duration(seconds(4)),
@@ -217,6 +217,11 @@ UTest cases{"hanim.program", [] {
         Fixture f;const auto x=bind(f.a,f.b),y=bind(f.a,f.c);
         const auto overlap=PreparedProgram::prepare(parallel({x,y}));
         expect(!overlap && overlap.error().code==ProgramError::binding_conflict && overlap.error().where.node==2 && overlap.error().where.track==0 && overlap.error().where.segment==1);
+        // A step after a loop, wherever the loop begins: its courses' sum and the sequence's differ in the last bit.
+        for(int offset=0;offset<200;++offset) {
+            const auto after=PreparedProgram::prepare(sequence({wait(seconds(.37+.01*offset)),loop(sequence({x,y}),3),x}));
+            expect(after.has_value())<<offset<<": "<<(after?"":after.error().text());
+        }
         const auto delayed=PreparedProgram::prepare(stagger(seconds(.5),{x,y}));expect(!delayed && delayed.error().code==ProgramError::binding_conflict);
         const auto instant=bind(f.a,f.b,{}, {.duration=seconds(0)});
         const auto conflicting=PreparedProgram::prepare(parallel({instant,instant}));expect(!conflicting && conflicting.error().code==ProgramError::binding_conflict);
@@ -981,5 +986,13 @@ UTest cases{"hanim.program", [] {
         const auto retained=PreparedProgram::prepare(repeat(2,anim::follow_path(f.a,route)),{.max_total_route_segments=3});
         expect(!retained && retained.error().code==ProgramError::route_budget);
         expect(PreparedProgram::prepare(anim::follow_path(f.a,route),{.max_total_route_segments=2}).has_value());
+    };
+    "a chain of morphs goes on from each shape itself: the tenth is cut no finer than the second"_test = [] {
+        Fixture f;
+        std::vector<Program> steps;
+        for(int turn=0;turn<12;++turn)steps.push_back(bind(f.a,turn%2?f.c:f.b));
+        const auto plan=take(PreparedProgram::prepare(sequence(steps)));
+        const auto cubics=[&](std::size_t at){return plan.segments()[at].animation.requirements().cubics;};
+        expect(cubics(11)==cubics(1) && cubics(10)==cubics(2)) << cubics(1) << " then " << cubics(11);
     };
 }};

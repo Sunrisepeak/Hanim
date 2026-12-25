@@ -63,7 +63,7 @@ std::string text(const Pose& p) {
 }
 }  // namespace
 
-UTest cases{"hanim.recipes", [] {
+static UTest cases{"hanim.recipes", [] {
 
     "entrances: from a pose of their own to where it stood, faded in"_test = [] {
         struct Entrance {

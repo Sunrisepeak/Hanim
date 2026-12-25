@@ -12,12 +12,12 @@ export default defineOps({
   module: "hanim.skeleton.agent",
   namespace: "hanim::skeleton::agent",
   generated: "src/agent",
-  doc: "Play skeletal characters: read the rig and each character's state, send one to a state or set its parameters, layer a clip on part of it, ask where a joint is, sample any clip at any time, step, return to a frame, and ask what would be. A character does not see the world: what it stands on and walks into are its owner's (a character controller, a navigation crowd), which places it. Why a parameter changed, which agent or game set it, as a record comes with the kernels' record of causes; `skeleton.observe` gives the last transition and its conditions.",
+  doc: "Play skeletal characters: read the rig and each character's state, send one to a state or set its parameters, layer a clip on part of it, ask where a joint is, sample any clip at any time, step, return to a frame, and ask what would be. A character does not see the world: what it stands on and walks into are its owner's (a character controller, a navigation crowd), which places it and says where the ground is under its feet. Why a parameter changed, which agent or game set it, as a record comes with the kernels' record of causes; `skeleton.observe` gives the last transition and its conditions.",
   operations: [
     {
       name: "skeleton.observe",
       effect: "read",
-      summary: "The frame, the state's hash, the rig (joints; clips with their length, raw and compressed bytes and compression error; the machine's states and parameters) and each character: its state, how far its fade is, the last transition and why, its parameters, layers and where it stands",
+      summary: "The frame, the state's hash, the rig (joints; clips with their length, raw and compressed bytes and compression error; the machine's states and parameters) and each character: its state, how far its fade is, whether its pose still settles after a cut, the last transition and why, its parameters, layers, where it stands and, where its feet stand on the ground, each foot: held or free, where, how far off the ground",
       params: [
         { name: "budget", type: "integer", doc: "the most bytes of answer; characters are left out from the last, and `more` says how many", optional: true },
       ],
@@ -33,6 +33,7 @@ export default defineOps({
         { name: "character", type: "integer" },
         { name: "state", type: "string", doc: "a state of the machine (skeleton.observe lists them)" },
         { name: "fade", type: "number", doc: "seconds (0.2 when none is given)", optional: true },
+        { name: "inertial", type: "boolean", doc: "the state at once, the pose gone over to it by its own inertia in those seconds, where a transition of the machine is inertial (false when none is given: the two mixed)", optional: true },
       ],
       result: "json",
       cost: "bounded",
@@ -51,6 +52,32 @@ export default defineOps({
       result: "json",
       cost: "bounded",
       undo: "skeleton.seek to the frame it was given at",
+    },
+    {
+      name: "skeleton.go",
+      next: [{ why: "step, then see where it got to and what it plays", request: { op: "skeleton.step", steps: 60 } }],
+      examples: [{ character: 0, velocity: [0, 1.4] }],
+      effect: "reversible",
+      summary: "Asks a character that finds its next pose to go so fast and that way, facing the way it goes or another; it comes to it over about a second",
+      params: [
+        { name: "character", type: "integer" },
+        { name: "velocity", type: "json", doc: "[x, z], metres a second in the world; [0, 0] stands" },
+        { name: "facing", type: "json", doc: "[x, z], a direction in the world (the way it goes when none is given)", optional: true },
+      ],
+      result: "json",
+      cost: "bounded",
+      undo: "skeleton.seek to the frame it was given at",
+    },
+    {
+      name: "skeleton.considered",
+      examples: [{ character: 0, count: 3 }],
+      effect: "read",
+      summary: "Why a character that finds its next pose plays what it plays: what its last search was made among — the moment that played, then the best others — with what each costs and what each part of it costs (feet, their speed, the hips' speed, the way over the next second, the way it faces); another is taken when it costs less than the one that plays by the share `better`",
+      params: [
+        { name: "character", type: "integer" },
+        { name: "count", type: "integer", doc: "how many of the best, 1 … 100 (5 when none is given)", optional: true },
+      ],
+      result: "json",
     },
     {
       name: "skeleton.blend",
@@ -124,7 +151,9 @@ export default defineOps({
       params: [
         { name: "steps", type: "integer", doc: "how far ahead (1 when none is given)", optional: true },
         { name: "character", type: "integer", optional: true },
-        { name: "state", type: "string", optional: true },
+        { name: "state", type: "string", doc: "where a machine's character is sent first", optional: true },
+        { name: "velocity", type: "json", doc: "[x, z]: what a character that finds its next pose is asked first", optional: true },
+        { name: "facing", type: "json", doc: "[x, z], with `velocity`", optional: true },
       ],
       result: "json",
       cost: "bounded",

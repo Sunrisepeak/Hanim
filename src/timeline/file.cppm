@@ -31,20 +31,12 @@
 export module hanim.timeline:file;
 
 import std;
+import mlibs.json;
 import :model;
 
 export namespace hanim::timeline {
 
-struct Problem {
-    std::string file;
-    int         line = 0, column = 0;
-    std::string message, hint;
-    std::string at;  // the JSON pointer of what it is about: "/timeline/tracks/0/clips/2/at"
-    // file:line:column: at: message (hint)
-    [[nodiscard]] std::string text() const;
-};
-
-[[nodiscard]] std::expected<Timeline, std::vector<Problem>> read_timeline(std::string_view text, std::string_view file);
+[[nodiscard]] std::expected<Timeline, std::vector<mlibs::json::Problem>> read_timeline(std::string_view text, std::string_view file);
 [[nodiscard]] std::string write_timeline(const Timeline& timeline);
 
 // A time as text: "90f" (frames at `rate`), "1.5s", "250ms", "123fl" (flicks),

@@ -1,0 +1,718 @@
+%%% attributes-via-xlink-href-complex-order.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Attributes via `xlink:href`. Complex order</title>
+
+    <radialGradient id="rg1" xlink:href="#rg2" cx="0.5"/>
+    <radialGradient id="rg2" xlink:href="#rg3" spreadMethod="reflect" fy="0.65"/>
+    <radialGradient id="rg3" cy="0.55"/>
+    <radialGradient id="rg4" xlink:href="#rg1" r="0.5" fx="0.6">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg4)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% attributes-via-xlink-href-from-linearGradient.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Attributes via `xlink:href` from `linearGradient`</title>
+
+    <linearGradient id="lg1" cx="1" spreadMethod="reflect"/>
+    <radialGradient id="rg1" xlink:href="#lg1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% attributes-via-xlink-href-from-rect.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Attributes via `xlink:href` from `rect`</title>
+
+    <rect id="lg1" spreadMethod="reflect"/>
+    <radialGradient id="rg1" xlink:href="#lg1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% attributes-via-xlink-href-only-required.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Attributes via `xlink:href`. Only required</title>
+
+    <radialGradient id="rg1" cx="0.5" cy="0.55" fy="0.65">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+    <radialGradient id="rg2" xlink:href="#rg1" r="0.5" fx="0.6"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% attributes-via-xlink-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Attributes via `xlink:href`</title>
+
+    <radialGradient id="rg1" cx="0.5" cy="0.55" r="0.5" fx="0.6" fy="0.65">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+    <radialGradient id="rg2" xlink:href="#rg1"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% default-attributes.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Default attributes</title>
+
+    <radialGradient id="rg1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% focal-point-correction.svg
+<!--
+    If the point defined by 'fx' and 'fy' lies outside the circle defined by
+    'cx', 'cy' and 'r', then the user agent shall set the focal point to the
+    intersection of the line from ('cx', 'cy') to ('fx', 'fy') with the circle
+    defined by 'cx', 'cy' and 'r'.
+-->
+<svg id="svg1" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <title>Focal point correction</title>
+
+    <radialGradient id="rg1" gradientUnits="userSpaceOnUse"
+                    cx="10" cy="10" r="75" fx="83.33" fy="75">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+    <rect id="rect1" fill="url(#rg1)" width="100" height="100"/>
+
+    <rect id="frame" x="1" y="1" width="98" height="98" fill="none" stroke="black"/>
+</svg>
+%%% fr=0.2.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>fr=0.2 (SVG 2)</title>
+
+    <radialGradient id="rg1" fr="0.2">
+        <stop offset="0" stop-color="black"/>
+        <stop offset="1" stop-color="white"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% fr=0.5.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>fr=0.5 (SVG 2) (UB)</title>
+
+    <radialGradient id="rg1" fr="0.5">
+        <stop offset="0" stop-color="black"/>
+        <stop offset="1" stop-color="white"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% fr=0.7.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>fr=0.7 (SVG 2)</title>
+
+    <radialGradient id="rg1" fr="0.7">
+        <stop offset="0" stop-color="black"/>
+        <stop offset="1" stop-color="white"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% fr=-1.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>fr=-1 (SVG 2) (UB)</title>
+
+    <radialGradient id="rg1" fr="-1">
+        <stop offset="0" stop-color="black"/>
+        <stop offset="1" stop-color="white"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% fx-resolving-1.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`fx` resolving (1)</title>
+
+    <radialGradient id="rg1" cx="0.6">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% fx-resolving-2.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>`fx` resolving (2)</title>
+
+    <radialGradient id="rg1" fx="0.6"/>
+    <radialGradient id="rg2" xlink:href="#rg1" cx="0.7">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% fx-resolving-3.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>`fx` resolving (3)</title>
+
+    <radialGradient id="rg1" cx="0.7"/>
+    <radialGradient id="rg2" xlink:href="#rg1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% fy-resolving-1.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`fy` resolving (1)</title>
+
+    <radialGradient id="rg1" cy="0.6">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% fy-resolving-2.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>`fy` resolving (2)</title>
+
+    <radialGradient id="rg1" fy="0.6"/>
+    <radialGradient id="rg2" xlink:href="#rg1" cy="0.7">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% fy-resolving-3.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>`fy` resolving (3)</title>
+
+    <radialGradient id="rg1" cy="0.7"/>
+    <radialGradient id="rg2" xlink:href="#rg1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% gradientTransform-and-transform.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>gradientTransform + transform</title>
+
+    <radialGradient id="rg1" gradientTransform="rotate(30)">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="100" y="40" width="110" height="110" fill="url(#rg1)"
+          transform="skewX(-30)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% gradientTransform.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>gradientTransform</title>
+
+    <radialGradient id="rg1" gradientTransform="rotate(30)">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% gradientTransform-via-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Radial gradient transform via href</title>
+
+    <radialGradient id="template" gradientTransform="translate(0.25 0)">
+        <stop id="stop1" offset="0" stop-color="gold"/>
+        <stop id="stop2" offset="1" stop-color="navy"/>
+    </radialGradient>
+    <radialGradient id="inherited" xlink:href="#template"/>
+    <radialGradient id="chained" href="#inherited"/>
+    <radialGradient id="overridden" href="#chained" gradientTransform="scale(1)"/>
+
+    <!-- Direct, inherited, and chained transforms must render identically. -->
+    <g id="direct-group" transform="translate(20 20)">
+        <rect id="direct-rect" width="70" height="70" fill="url(#template)"/>
+    </g>
+    <g id="inherited-group" transform="translate(110 20)">
+        <rect id="inherited-rect" width="70" height="70" fill="url(#inherited)"/>
+    </g>
+    <g id="chained-group" transform="translate(20 110)">
+        <rect id="chained-rect" width="70" height="70" fill="url(#chained)"/>
+    </g>
+    <!-- An explicit identity transform overrides the inherited transform. -->
+    <g id="overridden-group" transform="translate(110 110)">
+        <rect id="overridden-rect" width="70" height="70" fill="url(#overridden)"/>
+    </g>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% gradientUnits=objectBoundingBox-with-percent.svg
+<svg id="svg1" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+    <title>gradientUnits=objectBoundingBox with %</title>
+
+    <radialGradient id="rg1" cx="60%" cy="50%" r="50%" fx="60%" fy="50%">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="60" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="98" fill="none" stroke="black"/>
+</svg>
+%%% gradientUnits=userSpaceOnUse.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>gradientUnits=userSpaceOnUse</title>
+
+    <radialGradient id="rg1" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% gradientUnits=userSpaceOnUse-with-percent.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>gradientUnits=userSpaceOnUse with %</title>
+
+    <radialGradient id="rg1" cx="60%" cy="50%" r="30%" fx="40%" fy="45%"
+                    gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% hsla-color.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`hsla` color (SVG 2)</title>
+
+    <radialGradient id="rg1">
+        <stop offset="0" stop-color="hsla(120, 100%, 75%, 0.5)"/>
+        <stop offset="1" stop-color="white"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-gradientTransform.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid `gradientTransform` (UB)</title>
+
+    <radialGradient id="rg1" gradientTransform="matrix(0 0 0 0 0 0)">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="green"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-gradientUnits.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid `gradientUnits` (UB)</title>
+
+    <radialGradient id="rg1" gradientUnits="qwe">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-spreadMethod.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid `spreadMethod`</title>
+
+    <radialGradient id="rg1" spreadMethod="invalid">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-xlink-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Invalid `xlink:href`</title>
+
+    <radialGradient id="rg1" xlink:href="rect1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% many-stops.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Many stops</title>
+
+    <radialGradient id="rg1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="0.25" stop-color="black"/>
+        <stop offset="0.5" stop-color="red"/>
+        <stop offset="0.9" stop-color="green"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% negative-r.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Negative `r` (UB)</title>
+
+    <radialGradient id="rg1" r="-1">
+        <stop offset="0" stop-color="black"/>
+        <stop offset="1" stop-color="green"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% no-stops.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>No stops</title>
+    <desc>The same as `none`</desc>
+
+    <radialGradient id="rg1"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"
+          stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% recursive-xlink-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Recursive `xlink:href`</title>
+
+    <radialGradient id="rg1" xlink:href="#rg2">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+    <radialGradient id="rg2" xlink:href="#rg1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% self-recursive-xlink-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Self-recursive `xlink:href`</title>
+
+    <radialGradient id="rg1" xlink:href="#rg1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% single-stop.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Single stop</title>
+
+    <radialGradient id="rg1">
+        <stop offset="0.5" stop-color="green"/>
+    </radialGradient>
+
+    <rect id="rect2" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% spreadMethod=pad.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>spreadMethod=pad</title>
+
+    <radialGradient id="rg1" spreadMethod="pad">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% spreadMethod=reflect.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>spreadMethod=reflect</title>
+
+    <radialGradient id="rg1" spreadMethod="reflect">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% spreadMethod=repeat.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>spreadMethod=repeat</title>
+
+    <radialGradient id="rg1" spreadMethod="repeat">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% stops-via-xlink-href-complex-order.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Stops via `xlink:href`. Complex order</title>
+
+    <radialGradient id="rg1" xlink:href="#rg3"/>
+    <radialGradient id="rg2">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+    <radialGradient id="rg3" xlink:href="#rg2"/>
+    <radialGradient id="rg4" xlink:href="#rg1"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg4)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% stops-via-xlink-href-from-linearGradient.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Stops via `xlink:href` from `linearGradient`</title>
+
+    <linearGradient id="lg1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+    <radialGradient id="rg1" xlink:href="#lg1"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% stops-via-xlink-href-from-rect.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Stops via `xlink:href` from `rect`</title>
+    <desc>The same as `none`</desc>
+
+    <rect id="lg1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </rect>
+    <radialGradient id="rg-test" xlink:href="#lg1"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg-test)"
+          stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% stops-via-xlink-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Stops via `xlink:href`</title>
+
+    <radialGradient id="rg1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+    <radialGradient id="rg2" xlink:href="#rg1"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% unresolved-xlink-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Unresolved `xlink:href`</title>
+
+    <radialGradient id="rg1" xlink:href="#rg2">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% xlink-href-not-to-gradient.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>`xlink:href` not to gradient</title>
+
+    <defs id="defs1">
+        <rect id="rect1" x="20" y="20" width="160" height="160"/>
+    </defs>
+    <radialGradient id="rg1" xlink:href="#rect1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+
+    <rect id="rect2" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% zero-r.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Zero `r`</title>
+
+    <radialGradient id="rg1" r="0">
+        <stop offset="0" stop-color="black"/>
+        <stop offset="1" stop-color="green" stop-opacity="0.5"/>
+    </radialGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% zero-r-with-stop-opacity-1.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Zero `r` with `stop-opacity` (1)</title>
+
+    <radialGradient id="rg1" r="0">
+        <stop offset="0" stop-color="black"/>
+        <stop offset="1" stop-color="green" stop-opacity="0.5"/>
+    </radialGradient>
+
+    <rect id="rect1" x="40" y="40" width="120" height="120"/>
+    <rect id="rect2" x="20" y="20" width="160" height="160" fill="url(#rg1)"
+          fill-opacity="0.5" stroke="black" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% zero-r-with-stop-opacity-2.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Zero `r` with `stop-opacity` (2)</title>
+
+    <radialGradient id="rg1" r="0">
+        <stop offset="0" stop-color="black"/>
+        <stop offset="1" stop-color="green" stop-opacity="0.5"/>
+    </radialGradient>
+
+    <!-- should be covered -->
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="red"/>
+
+    <rect id="rect2" x="20" y="20" width="160" height="160" stroke="url(#rg1)"
+          stroke-width="20" stroke-opacity="0.5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>

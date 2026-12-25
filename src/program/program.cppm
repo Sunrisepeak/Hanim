@@ -78,6 +78,11 @@ enum class ProgramError : std::uint8_t {
 struct ProgramWhere {
     std::size_t node = invalid_program_index, track = invalid_program_index, segment = invalid_program_index;
     std::size_t scope = invalid_program_index;
+    std::string label;  // the author's name for that node, or for the nearest above it that has one (`labelled`)
+    // Of a binding conflict: the step that still writes what this one does, until when, and when this one begins.
+    std::size_t rival = invalid_program_index;
+    std::string rival_label;
+    seconds     begins{0}, until{0};
 };
 [[nodiscard]] std::string describe_where(const ProgramWhere& where);
 using ProgramFailure = mlibs::error::Error<ProgramError, ProgramWhere>;
@@ -359,6 +364,17 @@ struct RecipeOptions {
 [[nodiscard]] Program pulse(ObjectInput object, Vec2 factor = {1.08,1.08}, RecipeOptions = {});
 [[nodiscard]] Program shake(ObjectInput object, Vec2 amplitude = {8,0}, RecipeOptions = {});
 [[nodiscard]] Program wobble(ObjectInput object, double radians = .12, RecipeOptions = {});
+// On the beat (HA6): `pulse` on each of `beats` (seconds from the program's start, any order; a timeline's marker
+// track gives them: `hanim::timeline::seconds_of(track(timeline, MarkerKind::beat))`). `first` beats are left out,
+// then every `every`-th is used, `count` of them at most (0: all). A cue starts exactly at its beat; a beat that
+// comes while the last cue still runs (the cue's duration, 0.18 s by default here) is not used: a cue does not
+// start over itself. No beats used: a program that waits for nothing.
+struct BeatOptions {
+    Vec2          factor{1.08, 1.08};
+    std::size_t   first = 0, every = 1, count = 0;
+    RecipeOptions cue;  // the pulse's: its duration (0.18 s when unset), easing and part
+};
+[[nodiscard]] Program on_beats(ObjectInput object, std::span<const double> beats, BeatOptions options = {});
 // Timed translation waypoints, relative to the actual pose at this recipe's
 // start. Each point's easing/path describes the incoming leg. The first leg
 // starts at offset zero/time zero; times must be finite and strictly increase.
@@ -457,6 +473,8 @@ struct DropOptions {
                             double count = std::numeric_limits<double>::infinity(), RecipeOptions = {});
 // Moves: along an arc (`bend` of the way's length to its side), two objects
 // exchanging places, several moving to new places one after another.
+// Turned by `radians` about its pivot and left there, its parts along arcs (a disclosure arrow opening, a dial's hand).
+[[nodiscard]] Program turn(ObjectInput object, double radians = std::numbers::pi / 2, RecipeOptions = {});
 [[nodiscard]] Program arc_to(ObjectInput object, Vec2 to, double bend = .3, RecipeOptions = {});
 [[nodiscard]] Program swap(ObjectInput a, ObjectInput b, Vec2 a_to_b, double bend = .4, RecipeOptions = {});
 [[nodiscard]] Program reorder(std::span<const ObjectInput> objects, std::span<const Vec2> offsets,
@@ -480,7 +498,7 @@ struct ScatterOptions {
 // (with the default the function above has, in its units: radians for an
 // angle) and an idle loop's period. One list: a document format reads its
 // parameters from it, a gallery shows it, `recipe` makes any of them.
-enum class RecipeKind : std::uint8_t { entrance, exit, attention, loop };
+enum class RecipeKind : std::uint8_t { entrance, exit, attention, loop, move };  // move: from where it is to a pose it keeps
 enum class RecipeParam : std::uint8_t { none, number, pair, angle, times };
 struct RecipeInfo {
     std::string_view name;

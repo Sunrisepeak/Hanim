@@ -79,7 +79,7 @@ double largest_gap(const std::vector<ShapeCubic>& left, const std::vector<ShapeC
 }
 }  // namespace
 
-UTest cases{"hanim.library.process", [] {
+static UTest cases{"hanim.library.process", [] {
     const auto square = glyph({rectangle(0, 0, 100, 100)});
     const auto round = glyph({circle({50, 50}, 50)});
 

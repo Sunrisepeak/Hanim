@@ -1,18 +1,13 @@
 module hanim.core;
 
 import std;
+import mlibs.geom;
+import mlibs.math;
 
 namespace hanim {
 
-double srgb_to_linear(double c) noexcept {
-    if (c <= 0.04045) return c / 12.92;
-    return dm::pow((c + 0.055) / 1.055, 2.4);
-}
-
-double linear_to_srgb(double c) noexcept {
-    if (c <= 0.0031308) return 12.92 * c;
-    return 1.055 * dm::pow(c, 1.0 / 2.4) - 0.055;
-}
+using mlibs::math::color::display_of_linear;
+using mlibs::math::color::linear_of_display;
 
 // Björn Ottosson's OKLab (2020), from linear sRGB through LMS.
 OkLab linear_to_oklab(const LinearRgb& c) noexcept {
@@ -35,39 +30,24 @@ LinearRgb oklab_to_linear(const OkLab& lab) noexcept {
             -0.0041960863 * l - 0.7034186147 * m + 1.7076147010 * s};
 }
 
-OkLab to_oklab(const Rgba& c) noexcept { return linear_to_oklab({srgb_to_linear(c.r), srgb_to_linear(c.g), srgb_to_linear(c.b)}); }
+OkLab to_oklab(const Rgba& c) noexcept {
+    return linear_to_oklab(
+        {linear_of_display(c.r), linear_of_display(c.g), linear_of_display(c.b)});
+}
 
 Rgba from_oklab(const OkLab& lab, float alpha) noexcept {
     const LinearRgb c = oklab_to_linear(lab);
-    auto out = [](double v) { return static_cast<float>(dm::clamp(linear_to_srgb(dm::clamp(v, 0.0, 1.0)), 0.0, 1.0)); };
+    auto out = [](double v) {
+        return static_cast<float>(dm::clamp(display_of_linear(dm::clamp(v, 0.0, 1.0)), 0.0, 1.0));
+    };
     return {out(c.r), out(c.g), out(c.b), alpha};
 }
 
 std::optional<Rgba> Rgba::parse_hex(std::string_view hex) noexcept {
-    if (!hex.empty() && hex.front() == '#') hex.remove_prefix(1);
-    auto digit = [](char ch) -> int {
-        if (ch >= '0' && ch <= '9') return ch - '0';
-        if (ch >= 'a' && ch <= 'f') return ch - 'a' + 10;
-        if (ch >= 'A' && ch <= 'F') return ch - 'A' + 10;
-        return -1;
-    };
-    std::array<int, 4> v{0, 0, 0, 255};
-    if (hex.size() == 3 || hex.size() == 4) {
-        for (std::size_t i = 0; i < hex.size(); ++i) {
-            int d = digit(hex[i]);
-            if (d < 0) return std::nullopt;
-            v[i] = d * 17;
-        }
-    } else if (hex.size() == 6 || hex.size() == 8) {
-        for (std::size_t i = 0; i < hex.size() / 2; ++i) {
-            int hi = digit(hex[2 * i]), lo = digit(hex[2 * i + 1]);
-            if (hi < 0 || lo < 0) return std::nullopt;
-            v[i] = hi * 16 + lo;
-        }
-    } else {
+    const auto read = mlibs::geom::Color::parse(hex);
+    if (!read)
         return std::nullopt;
-    }
-    return bytes(v[0], v[1], v[2], v[3]);
+    return Rgba{read->r, read->g, read->b, read->a};
 }
 
 namespace {
@@ -156,6 +136,18 @@ std::array<double, 6> Transform2D::matrix() const noexcept {
     double cc = (c * k - s) * sy;
     double d = (s * k + c) * sy;
     return {a, b, cc, d, tx, ty};
+}
+
+std::optional<Transform2D> Transform2D::from_matrix(const std::array<double, 6>& matrix) noexcept {
+    // [a c; b d] = R·K·S: R·(sx, 0) is the first column, R⁻¹·(c, d) = (k·sy, sy) the second.
+    const auto [a, b, c, d, tx, ty] = matrix;
+    const double sx = std::sqrt(a * a + b * b);
+    if (!(sx > 0) || !std::isfinite(sx)) return std::nullopt;
+    const double cosine = a / sx, sine = b / sx;
+    const double sy = -sine * c + cosine * d;
+    if (sy == 0 || !std::isfinite(sy)) return std::nullopt;
+    const double slant = (cosine * c + sine * d) / sy;
+    return Transform2D{.tx = tx, .ty = ty, .sx = sx, .sy = sy, .rotate = dm::atan2(b, a), .skew_x = slant == 0 ? 0.0 : dm::atan(slant)};
 }
 
 }  // namespace hanim

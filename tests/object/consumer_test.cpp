@@ -41,7 +41,7 @@ bool same(const ShapeCubic& a, const ShapeCubic& b) {
 }
 }
 
-UTest cases{"hanim.object.consumer", [] {
+static UTest cases{"hanim.object.consumer", [] {
     "a synthetic host captures named endpoints and prepares one real triangle-to-circle contour"_test = [] {
         auto registry = ObjectRegistry::make(); expect(registry.has_value()); if (!registry) return;
         HostAdapter adapter{*registry};

@@ -132,17 +132,42 @@ struct Measured {
         const auto i = index(u);
         return curves[i].point(parameter(i, u));
     }
-    Vec2 normalized(double u) const noexcept {
-        auto p = point(u);
-        return {(p.x - center.x) / scale, (p.y - center.y) / scale};
+    // `u`, or the corner it lies a hair from (a billionth of the perimeter): a contour started there is not cut,
+    // where cutting would leave an edge too short to have a length.
+    double at_corner(double u) const noexcept {
+        constexpr double hair = 1e-9;
+        const auto i = index(u);
+        if (u - metrics[i].start <= hair) return metrics[i].start;
+        if (metrics[i].end - u <= hair) return i + 1 < metrics.size() ? metrics[i + 1].start : 0;
+        return u;
     }
+    Vec2 placed(Vec2 p) const noexcept { return {(p.x - center.x) / scale, (p.y - center.y) / scale}; }
+    Vec2 normalized(double u) const noexcept { return placed(point(u)); }
 };
 // Drop constant segments only; an end==start cubic with nonconstant controls
 // can be an entire valid contour and is never silently erased.
 void remove_constants(std::vector<ShapeCubic>& curves) {
     std::erase_if(curves, [](const auto& c) { return c.start == c.control1 && c.start == c.control2 && c.start == c.end; });
 }
-double phase_for(const Measured& a, const Measured& b, unsigned count) noexcept {
+// How far apart two contours are point by point where each segment of one is the same segment of the other: over each
+// segment's points, by the share of the perimeters it is. Measured as `phase_for`'s cost is, so that the two compare.
+double segments_apart(const Measured& a, const Measured& b, unsigned count) noexcept {
+    double result = 0;
+    const unsigned each = std::max(2u, static_cast<unsigned>((count + a.curves.size() - 1) / a.curves.size()));
+    for (std::size_t index = 0; index < a.curves.size(); ++index) {
+        const double share = (a.metrics[index].end - a.metrics[index].start + b.metrics[index].end - b.metrics[index].start) / 2;
+        double sum = 0;
+        for (unsigned i = 0; i < each; ++i) {
+            const double t = (i + 0.5) / each;
+            const auto p = a.placed(a.curves[index].point(t)), q = b.placed(b.curves[index].point(t));
+            sum += (p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y);
+        }
+        result += share * sum / each;
+    }
+    return result * count;
+}
+struct Phase { double start = 0, cost = 0; };
+Phase phase_for(const Measured& a, const Measured& b, unsigned count) noexcept {
     auto cost = [&](double phase) {
         double result = 0;
         for (unsigned i = 0; i < count; ++i) {
@@ -162,8 +187,112 @@ double phase_for(const Measured& a, const Measured& b, unsigned count) noexcept 
     };
     for (const auto& m : b.metrics) consider(m.start);
     for (unsigned i = 1; i < count; ++i) consider(static_cast<double>(i) / count);
-    return best;
+    return {best, score};
 }
+// A contour as looked at to find its match: where it is and which way it goes at even shares of its length, and its
+// features — each segment's start, and long segments' even parts — with how sharply it turns at each.
+struct Traced {
+    static constexpr std::size_t fine = 360;
+    struct Feature {
+        double at = 0, turn = 0;  // its share of the length; 0 straight on … 1 back on itself
+    };
+    std::vector<Vec2>    places, ways;
+    std::vector<Feature> features;
+    explicit Traced(const Measured& m) {
+        places.reserve(fine + 1), ways.reserve(fine);
+        for (std::size_t i = 0; i <= fine; ++i) places.push_back(m.normalized(std::min(static_cast<double>(i) / fine, 1.0)));
+        for (std::size_t i = 0; i < fine; ++i) {
+            const Vec2   by{places[i + 1].x - places[i].x, places[i + 1].y - places[i].y};
+            const double size = dm::sqrt(by.x * by.x + by.y * by.y);
+            ways.push_back(size > 0 ? Vec2{by.x / size, by.y / size} : ways.empty() ? Vec2{1, 0} : ways.back());
+        }
+        for (const Metric& metric : m.metrics) {
+            const int parts = std::max(1, static_cast<int>(std::ceil((metric.end - metric.start) * 12)));
+            for (int part = 0; part < parts; ++part) {
+                const double at = metric.start + (metric.end - metric.start) * part / parts;
+                features.push_back({at, part == 0 ? turn_at(at) : 0});
+            }
+        }
+    }
+    [[nodiscard]] double turn_at(double at) const noexcept {
+        const auto   here = static_cast<std::size_t>(std::clamp(at * fine, 0.0, static_cast<double>(fine - 1)));
+        const Vec2   before = ways[(here + fine - 2) % fine], after = ways[(here + 1) % fine];
+        return (1 - before.x * after.x - before.y * after.y) / 2;
+    }
+    // At a share of the length, which may have gone round once.
+    [[nodiscard]] std::pair<Vec2, Vec2> at(double share) const noexcept {
+        const double within = share >= 1 ? share - 1 : share, place = within * fine;
+        const auto   here = std::min(static_cast<std::size_t>(place), fine - 1);
+        return {shape_mix(places[here], places[here + 1], place - static_cast<double>(here)), ways[here]};
+    }
+};
+
+// Which share of one contour becomes which of the other: a few places of the one at places of the other, in order, and
+// evenly between. Found as the least of what the contours would have to do — how far their points go, how much they
+// turn, how unevenly they are stretched — over every way to pair their features in order, a feature passed over where the
+// other has none; corners cost most to lose, so corners go to corners (dynamic programming, after Sederberg and Greenwood's
+// least work). `starts` are the places of `b` the start of `a` may go to.
+struct Paired {
+    std::vector<std::pair<double, double>> knots;  // from (0, start) to (1, start + 1)
+    double                                 cost = std::numeric_limits<double>::infinity();
+};
+Paired paired(const Traced& a, const Traced& b, std::span<const std::size_t> starts) {
+    constexpr std::size_t passed = 3;  // features gone over at once
+    const std::size_t     rows = a.features.size(), columns = b.features.size();
+    const auto a_at = [&](std::size_t i) { return i == rows ? 1.0 : a.features[i].at; };
+    const auto work = [&](double u0, double u1, double v0, double v1) {
+        const double from = u1 - u0, into = v1 - v0;
+        if (!(from > 0) || !(into > 0) || from > 8 * into || into > 8 * from) return std::numeric_limits<double>::infinity();
+        double sum = 0;
+        for (int k = 0; k < 4; ++k) {
+            const double t = (k + 0.5) / 4;
+            const auto [p, along] = a.at(u0 + from * t);
+            const auto [q, towards] = b.at(v0 + into * t);
+            sum += (p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y) + 0.12 * (1 - along.x * towards.x - along.y * towards.y);
+        }
+        const double stretch = dm::log(from / into);
+        return (from + into) / 2 * (sum / 4 + 0.03 * stretch * stretch);
+    };
+    constexpr double corner = 0.012, drift = 0.25;  // no place goes to one more than a quarter of the way round from its share
+    Paired           out;
+    std::vector<double>        best((rows + 1) * (columns + 1));
+    std::vector<std::uint16_t> came(best.size());
+    for (const std::size_t start : starts) {
+        const auto b_of = [&](std::size_t j) -> const Traced::Feature& { return b.features[(start + j) % columns]; };
+        const auto b_at = [&](std::size_t j) { return b.features[(start + j) % columns].at + (start + j >= columns ? 1.0 : 0.0); };
+        std::ranges::fill(best, std::numeric_limits<double>::infinity());
+        best[0] = corner * std::abs(a.features[0].turn - b_of(0).turn);
+        for (std::size_t i = 1; i <= rows; ++i)
+            for (std::size_t j = 1; j <= columns; ++j) {
+                double&      here = best[i * (columns + 1) + j];
+                const double meet = i == rows || j == columns ? 0 : corner * std::abs(a.features[i].turn - b_of(j).turn);
+                if ((i == rows) != (j == columns)) continue;  // round together
+                if (std::abs(a_at(i) - (b_at(j) - b_at(0))) > drift) continue;
+                double lost_a = 0;
+                for (std::size_t back = 1; back <= std::min(i, passed); lost_a += corner * a.features[i - back].turn, ++back) {
+                    double lost_b = 0;
+                    for (std::size_t aside = 1; aside <= std::min(j, passed); lost_b += corner * b_of(j - aside).turn, ++aside) {
+                        const double before = best[(i - back) * (columns + 1) + j - aside];
+                        if (!(before < here)) continue;
+                        const double now = before + lost_a + lost_b + meet + work(a_at(i - back), a_at(i), b_at(j - aside), b_at(j));
+                        if (now < here) here = now, came[i * (columns + 1) + j] = static_cast<std::uint16_t>(back * 8 + aside);
+                    }
+                }
+            }
+        const double whole = best.back();
+        if (!(whole < out.cost)) continue;
+        out.cost = whole, out.knots.clear();
+        for (std::size_t i = rows, j = columns;;) {
+            out.knots.emplace_back(a_at(i), b_at(j));
+            if (i == 0) break;
+            const std::uint16_t way = came[i * (columns + 1) + j];
+            i -= way / 8, j -= way % 8;
+        }
+        std::ranges::reverse(out.knots);
+    }
+    return out;
+}
+
 std::vector<ShapeCubic> rotate_start(const Measured& measured, double phase) {
     const auto index = measured.index(phase);
     const double t = measured.parameter(index, phase);
@@ -231,28 +360,100 @@ PreparedShapeMorph::prepare(ShapeContour from, ShapeContour to, ShapeMorphOption
         mb = Measured(*b, options.arc_samples);
     }
     if (auto ok = valid(mb, ab); !ok) return std::unexpected(ok.error());
-    result.phase_ = options.align_start && !open ? phase_for(ma, mb, options.alignment_samples) : 0;
+    // The same contour at both ends (a part whose properties alone move): the search could only answer 0, since
+    // the cost at 0 is exactly 0 and a candidate replaces it only when strictly less.
+    const bool same = from.start == to.start && from.closed == to.closed && from.segments.size() == to.segments.size() &&
+                      std::ranges::equal(from.segments, to.segments, [](const ShapeSegment& left, const ShapeSegment& right) {
+                          return left.verb == right.verb && left.end == right.end && left.control1 == right.control1 && left.control2 == right.control2;
+                      });
+    const Phase best = !(same && !result.reversed_) && options.align_start && !open ? phase_for(ma, mb, options.alignment_samples) : Phase{};
+    // Two contours of one make (a letter at two weights of its font, a rectangle and a wider one): segment for segment
+    // where that lies closer than sharing their lengths out does. Corners go to corners, nothing is cut, and halfway
+    // between two weights is the weight halfway.
+    const auto made_alike = [&] {
+        return from.segments.size() == to.segments.size() && a->size() == b->size() && !result.reversed_ &&
+               std::ranges::equal(from.segments, to.segments, {}, &ShapeSegment::verb, &ShapeSegment::verb);
+    };
+    if (!same && !open && options.align_start && made_alike() && segments_apart(ma, mb, options.alignment_samples) <= best.cost) {
+        result.from_ = std::move(*a), result.to_ = std::move(*b);
+        return result;
+    }
+    // Unlike shapes: their features paired. Alike ones — a shape and the same one moved, turned, stretched evenly — and
+    // those of more features than are worth pairing keep even shares of their lengths.
+    constexpr double     close = 4e-4;  // of the size squared, a point: a fiftieth of the size apart
+    constexpr std::size_t most_features = 96;
+    std::vector<std::pair<double, double>> knots{{0, 0}, {1, 1}};
+    double start = best.start;
+    if (options.align_start && options.pair_features && !same && best.cost > close * options.alignment_samples) {
+        const Traced traced_a(ma), traced_b(mb);
+        if (traced_a.features.size() <= most_features && traced_b.features.size() <= most_features) {
+            // The few starts from which even shares lie closest.
+            std::vector<std::pair<double, std::size_t>> likely;
+            for (std::size_t j = 0; j < (open ? 1 : traced_b.features.size()); ++j) {
+                double sum = 0;
+                for (unsigned i = 0; i < options.alignment_samples; ++i) {
+                    const double u = static_cast<double>(i) / options.alignment_samples;
+                    const Vec2   p = traced_a.at(u).first, q = traced_b.at(u + traced_b.features[j].at).first;
+                    sum += (p.x - q.x) * (p.x - q.x) + (p.y - q.y) * (p.y - q.y);
+                }
+                likely.emplace_back(sum, j);
+            }
+            std::ranges::sort(likely);
+            likely.resize(std::min<std::size_t>(likely.size(), 3));
+            std::vector<std::size_t> starts;
+            for (const auto& [_, j] : likely) starts.push_back(j);
+            if (auto found = paired(traced_a, traced_b, starts); !found.knots.empty()) {
+                start = found.knots.front().second;
+                for (auto& [u, v] : found.knots) v -= start;
+                found.knots.back() = {1, 1};
+                knots = std::move(found.knots);
+            }
+        }
+    }
+    result.phase_ = mb.at_corner(start);
     if (result.phase_ != 0) {
         *b = rotate_start(mb, result.phase_);
         mb = Measured(*b, options.arc_samples);
     }
     if (auto ok = valid(mb, ab); !ok) return std::unexpected(ok.error());
-    std::vector<double> boundaries{0, 1};
-    boundaries.reserve(ma.metrics.size() + mb.metrics.size() + 2);
-    for (const auto& m : ma.metrics) boundaries.push_back(m.end);
-    for (const auto& m : mb.metrics) boundaries.push_back(m.end);
+    // Both cut where either has an end, and where one share of the lengths gives way to another.
+    std::vector<std::pair<double, double>> boundaries = knots;
+    boundaries.reserve(knots.size() + ma.metrics.size() + mb.metrics.size());
+    const auto through = [&](double at, auto from, auto into) {
+        auto next = std::ranges::upper_bound(knots, at, {}, from);
+        if (next == knots.end()) --next;
+        if (next == knots.begin()) ++next;
+        const auto   last = std::prev(next);
+        const double share = (at - std::invoke(from, *last)) / (std::invoke(from, *next) - std::invoke(from, *last));
+        return std::invoke(into, *last) + (std::invoke(into, *next) - std::invoke(into, *last)) * share;
+    };
+    using Knot = std::pair<double, double>;
+    if (knots.size() == 2) {
+        for (const auto& m : ma.metrics) boundaries.emplace_back(m.end, m.end);
+        for (const auto& m : mb.metrics) boundaries.emplace_back(m.end, m.end);
+    } else {
+        for (const auto& m : ma.metrics) boundaries.emplace_back(m.end, through(m.end, &Knot::first, &Knot::second));
+        for (const auto& m : mb.metrics) boundaries.emplace_back(through(m.end, &Knot::second, &Knot::first), m.end);
+    }
     std::ranges::sort(boundaries);
-    boundaries.erase(std::unique(boundaries.begin(), boundaries.end()), boundaries.end());
+    // Two ends a hair apart are one: a corner of each that met there.
+    constexpr double hair = 1e-9;
+    const double     near = knots.size() == 2 ? 0 : hair;
+    std::vector<Knot> kept{boundaries.front()};
+    for (const Knot& one : boundaries)
+        if (one.first - kept.back().first > near && one.second - kept.back().second > near) kept.push_back(one);
+    if (kept.back() != Knot{1, 1}) kept.back() = {1, 1};
+    boundaries = std::move(kept);
     if (boundaries.size() - 1 > options.max_output_segments)
         return std::unexpected(ShapeMorphError::segment_budget);
     result.from_.reserve(boundaries.size() - 1); result.to_.reserve(boundaries.size() - 1);
     auto append = [](std::vector<ShapeCubic>& output, const Measured& m, double lo, double hi) {
-        const auto index = m.index(lo);
+        const auto index = m.index((lo + hi) / 2);
         output.push_back(portion(m.curves[index], m.parameter(index, lo), m.parameter(index, hi)));
     };
     for (std::size_t i = 1; i < boundaries.size(); ++i) {
-        append(result.from_, ma, boundaries[i - 1], boundaries[i]);
-        append(result.to_, mb, boundaries[i - 1], boundaries[i]);
+        append(result.from_, ma, boundaries[i - 1].first, boundaries[i].first);
+        append(result.to_, mb, boundaries[i - 1].second, boundaries[i].second);
     }
     // Shared vertices make closure bit-exact, including rounding at split seams
     // (an open stroke keeps its own two ends).
@@ -270,10 +471,38 @@ std::expected<ShapeMeasure, ShapeMorphError> measure(ShapeContour contour, std::
     return ShapeMeasure{measured.area, {measured.centroid_x, measured.centroid_y}};
 }
 
+bool is_point(ShapeContour contour) noexcept {
+    const double near = 1e-9 * (1 + std::max(std::abs(contour.start.x), std::abs(contour.start.y)));
+    const auto here = [&](Vec2 at) { return std::abs(at.x - contour.start.x) <= near && std::abs(at.y - contour.start.y) <= near; };
+    return std::ranges::all_of(contour.segments, [&](const ShapeSegment& segment) {
+        return here(segment.end) && (segment.verb == ShapeVerb::line || here(segment.control1)) && (segment.verb != ShapeVerb::cubic || here(segment.control2));
+    });
+}
+
+namespace {
+// How wide and how tall a closed contour is (its curves looked at by quarters).
+Vec2 size_of(const ShapeContour& contour) {
+    const auto curves = cubics(contour, 4096);
+    if (!curves || curves->empty()) return {};
+    Vec2 low = contour.start, high = contour.start;
+    for (const ShapeCubic& curve : *curves)
+        for (const double at : {0.25, 0.5, 0.75, 1.0}) {
+            const double back = 1 - at;
+            const auto along = [&](double Vec2::*axis) {
+                return back * back * back * curve.start.*axis + 3 * back * back * at * curve.control1.*axis + 3 * back * at * at * curve.control2.*axis + at * at * at * curve.end.*axis;
+            };
+            const Vec2 point{along(&Vec2::x), along(&Vec2::y)};
+            low = {std::min(low.x, point.x), std::min(low.y, point.y)};
+            high = {std::max(high.x, point.x), std::max(high.y, point.y)};
+        }
+    return {high.x - low.x, high.y - low.y};
+}
+}  // namespace
+
 std::expected<std::vector<ContourPair>, ContourPairFailure>
 pair_contours(std::span<const ShapeContour> from, std::span<const ShapeContour> to, const ContourRules& rules) {
     constexpr auto none = ContourPair::none;
-    struct Measured { std::size_t index; ShapeMeasure measure; bool outline; bool open = false; };
+    struct Measured { std::size_t index; ShapeMeasure measure; bool outline; bool open = false; Vec2 size{}; };
     const auto measure_all = [](std::span<const ShapeContour> contours, bool from_end) -> std::expected<std::vector<Measured>, ContourPairFailure> {
         std::vector<Measured> measured;
         for (std::size_t index = 0; index < contours.size(); ++index) {
@@ -288,14 +517,10 @@ pair_contours(std::span<const ShapeContour> from, std::span<const ShapeContour> 
                 continue;
             }
             // A contour that is one point (a grown contour's first frame) is no contour.
-            if (std::ranges::all_of(view.segments, [&](const ShapeSegment& segment) {
-                    return segment.end == view.start && (segment.verb == ShapeVerb::line || segment.control1 == view.start) &&
-                        (segment.verb != ShapeVerb::cubic || segment.control2 == view.start);
-                }))
-                continue;
+            if (is_point(view)) continue;
             const auto value = measure(view);
             if (!value) return std::unexpected(ContourPairFailure{ContourPairError::measure, from_end, index, value.error()});
-            measured.push_back({index, *value, true});
+            measured.push_back({index, *value, true, false, size_of(view)});
         }
         double largest = 0, sign = 1;
         for (const auto& item : measured)
@@ -309,8 +534,14 @@ pair_contours(std::span<const ShapeContour> from, std::span<const ShapeContour> 
     if (!targets) return std::unexpected(targets.error());
     double extent = 0;
     for (const auto* side : {&*sources, &*targets})
-        for (const auto& item : *side) extent = std::max(extent, std::abs(item.measure.area));
+        for (const auto& item : *side) extent = std::max(extent, item.size.x * item.size.y);
     extent = extent > 0 ? std::sqrt(extent) : 1;
+    // How much wider and taller one is than the other, not how much more ink it has: a letter's thin limb and the same
+    // one heavy are one limb, whose area is many times the other's.
+    const auto apart = [&](double left, double right) {
+        const double least = 1e-3 * extent;
+        return std::abs(dm::log(std::max(left, least) / std::max(right, least)));
+    };
     const auto distance = [](Vec2 left, Vec2 right) { return std::sqrt((left.x - right.x) * (left.x - right.x) + (left.y - right.y) * (left.y - right.y)); };
     struct Candidate { double cost; std::size_t from, to; };
     std::vector<Candidate> candidates;
@@ -319,7 +550,7 @@ pair_contours(std::span<const ShapeContour> from, std::span<const ShapeContour> 
             const auto& left = (*sources)[from_index];
             const auto& right = (*targets)[to_index];
             if (left.open != right.open || left.outline != right.outline) continue;
-            const double sizes = left.open ? 0.0 : std::abs(dm::log(std::abs(left.measure.area) / std::abs(right.measure.area)));
+            const double sizes = left.open ? 0.0 : apart(left.size.x, right.size.x) + apart(left.size.y, right.size.y);
             candidates.push_back({rules.distance * distance(left.measure.centroid, right.measure.centroid) / extent + rules.size * sizes, from_index, to_index});
         }
     std::ranges::sort(candidates, [](const Candidate& left, const Candidate& right) {
@@ -431,6 +662,25 @@ PreparedShapeMorph::sample_segment(double progress, std::size_t segment) const n
                           shape_mix(a.control2, b.control2, t), shape_mix(a.end, b.end, t)};
     return ShapeCubic{point_path_.interpolate(a.start, b.start, t), point_path_.interpolate(a.control1, b.control1, t),
                       point_path_.interpolate(a.control2, b.control2, t), point_path_.interpolate(a.end, b.end, t)};
+}
+
+std::expected<std::size_t, ShapeMorphError>
+PreparedShapeMorph::sample(const Turn::Frame& turn, std::span<ShapeCubic> output) const noexcept {
+    if (from_.empty()) return std::unexpected(ShapeMorphError::unprepared);
+    if (!std::isfinite(turn.t)) return std::unexpected(ShapeMorphError::invalid_progress);
+    if (output.size() < from_.size()) return std::unexpected(ShapeMorphError::output_too_small);
+    for (std::size_t i = 0; i < from_.size(); ++i) output[i] = *sample_segment(turn, i);
+    return from_.size();
+}
+
+std::expected<ShapeCubic, ShapeMorphError>
+PreparedShapeMorph::sample_segment(const Turn::Frame& turn, std::size_t segment) const noexcept {
+    if (from_.empty()) return std::unexpected(ShapeMorphError::unprepared);
+    if (!std::isfinite(turn.t)) return std::unexpected(ShapeMorphError::invalid_progress);
+    if (segment >= from_.size()) return std::unexpected(ShapeMorphError::invalid_segment);
+    const auto& a = from_[segment]; const auto& b = to_[segment];
+    return ShapeCubic{turn.interpolate(a.start, b.start, point_path_), turn.interpolate(a.control1, b.control1, point_path_),
+                      turn.interpolate(a.control2, b.control2, point_path_), turn.interpolate(a.end, b.end, point_path_)};
 }
 
 } // namespace hanim

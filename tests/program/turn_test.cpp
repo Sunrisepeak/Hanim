@@ -40,7 +40,7 @@ double angle(const Rotation& a, const Rotation& b) {
 
 }  // namespace
 
-UTest cases{"hanim.turn", [] {
+static UTest cases{"hanim.turn", [] {
 
     "through keys by squad: the course's value everywhere, every key reached, angular velocity continuous at the keys"_test = [] {
         Engine engine = *Engine::make();

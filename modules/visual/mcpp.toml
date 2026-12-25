@@ -24,7 +24,7 @@ maturity = "stable"  # release plan §2.1: stable, preview or experimental (lint
 separate = "library: hanim's visual representations for hosts and studios"
 kind = "runtime"
 agent = { part = "sunrisepeak.hanim" }
-reexports = ["mlibs.geom", "mrender.vector"]  # what its interface re-exports (lint module-closure): hanim.render.vector's
+reexports = ["mlibs.geom", "mrender"]  # what its interface re-exports (lint module-closure): hanim.render.vector's
 
 [targets.hanim-visual]
 kind = "lib"
@@ -35,22 +35,37 @@ sources  = ["src/*.cppm", "src/*.cpp", "src/render/vector/*.cppm", "src/render/v
 cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
 
 [dependencies]
-mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "b04cc1eb376351ae71844d1c42dc1cdc530b721d" }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "b04cc1eb376351ae71844d1c42dc1cdc530b721d" }
-mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "b04cc1eb376351ae71844d1c42dc1cdc530b721d" }
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
 # hanim.visual reads objects; hanim.render.vector records a program's frames (it was the feature `render-vector`).
 sunrisepeak.hanim = { path = "../../.", default-features = false, features = ["program"] }
-mrender.vector = { git = "https://github.com/meng-engine/mrender", rev = "ba5c42ba403bccd51a00187d577ea4f9ac9fbd8a" }
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "4d7c0be07042c55135a7a2af9b6f0a59587b205a" }
+
+[features]
+# An SVG drawing as one of hanim's objects (module hanim.svg; D-359): mlibs.svg's rendering tree mapped to parts, each
+# refusal said. Not a default: only an importer carries mlibs.svg.
+svg = { sources = ["src/svg/*.cppm", "src/svg/*.cpp"] }
+# A Lottie animation as hanim's (module hanim.lottie; D-359): mlibs.lottie's model mapped to keyed values and drawn at
+# any time, each refusal at its JSON pointer. Not a default: only a player or an importer carries mlibs.lottie.
+lottie = { sources = ["src/lottie/*.cppm", "src/lottie/*.cpp"] }
+
+[feature-deps.svg]
+mlibs.svg = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
+
+[feature-deps.lottie]
+mlibs.lottie = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
 
 # The files of tests/visual/ are one program, run a file at a time: one link of the closure for all of them. Files
 # directly in tests/ stay a program each: they count allocations with an operator new of their own.
 [test]
 programs = "directory"
+features = ["svg", "lottie"]  # tests/visual/svg_test.cpp, lottie_test.cpp
 
 [dev-dependencies]
-mcpplibs.mtest = "0.11.6"
-mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "b04cc1eb376351ae71844d1c42dc1cdc530b721d" }  # tests/errors_test.cpp: the bridge's error codes
-mrender.raster = { git = "https://github.com/meng-engine/mrender", rev = "ba5c42ba403bccd51a00187d577ea4f9ac9fbd8a" }
+mcpplibs.mtest = "0.11.7"
+mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # tests/errors_test.cpp: the bridge's error codes
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "4d7c0be07042c55135a7a2af9b6f0a59587b205a", default-features = false }
 # shape_morph_test: a prepared morph drawn by the renderer, written out as pictures.
-mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "b04cc1eb376351ae71844d1c42dc1cdc530b721d" }
-mcpplibs.os     = "0.4.14"
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
+mcpplibs.os     = "0.4.23"

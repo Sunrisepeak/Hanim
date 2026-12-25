@@ -68,7 +68,7 @@ std::vector<Reference> reference() {
 
 }  // namespace
 
-UTest cases{"hanim.math", [] {
+static UTest cases{"hanim.math", [] {
 
     // Accuracy against correctly rounded values (data/math-reference.tsv,
     // made with mpmath at 256 bits), not against the platform's libm: libm's

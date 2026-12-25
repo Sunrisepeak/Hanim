@@ -7,7 +7,7 @@ import mcpplibs.mtest;
 using namespace hanim;
 using namespace mcpplibs::mtest;
 
-UTest cases{"hanim.effect", [] {
+static UTest cases{"hanim.effect", [] {
     "pixelate recipe separates animated appearance from a fixed grid"_test = [] {
         const auto input = fx::chain({fx::pixelate({4, 0}, {12, 1}, {fx::PixelUnit::device, -2, 3})});
         const auto plan = PreparedEffects::prepare(input); expect(plan.has_value()); if (!plan) return;

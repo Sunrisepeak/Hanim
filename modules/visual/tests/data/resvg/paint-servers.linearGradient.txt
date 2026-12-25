@@ -1,0 +1,823 @@
+%%% attributes-via-xlink-href-complex-order.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Attributes via `xlink:href`. Complex order</title>
+
+    <linearGradient id="lg1" xlink:href="#lg2" y1="0.1"/>
+    <linearGradient id="lg2" xlink:href="#lg3" spreadMethod="reflect"/>
+    <linearGradient id="lg3" y2="0.7"/>
+    <linearGradient id="lg4" xlink:href="#lg1" x1="0.1" x2="0.9">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg4)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% attributes-via-xlink-href-from-radialGradient.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Attributes via `xlink:href` from `radialGradient`</title>
+    <desc>`y2` should be ignored</desc>
+
+    <radialGradient id="lg1" y2="1" spreadMethod="reflect"/>
+    <linearGradient id="lg2" xlink:href="#lg1" x2="0.7">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% attributes-via-xlink-href-from-rect.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Attributes via `xlink:href` from `rect`</title>
+    <desc>`y2` should be ignored</desc>
+
+    <defs id="defs1">
+        <rect id="lg1" y2="1" spreadMethod="reflect" width="50" height="50"/>
+    </defs>
+    <linearGradient id="lg2" xlink:href="#lg1" x2="0.7">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% attributes-via-xlink-href-only-required.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Attributes via `xlink:href`. Only required</title>
+
+    <linearGradient id="lg1" x1="0.2" y1="0.1" x2="0.8" y2="0.7">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+    <linearGradient id="lg2" xlink:href="#lg1" x1="0.1" x2="0.9"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% attributes-via-xlink-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Attributes via `xlink:href`</title>
+
+    <linearGradient id="lg1" x1="0.2" y1="0.1" x2="0.8" y2="0.7">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+    <linearGradient id="lg2" xlink:href="#lg1"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% color-interpolation=linearRGB-on-parent.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>color-interpolation=linearRGB on parent</title>
+
+    <defs id="defs1" color-interpolation="linearRGB">
+        <linearGradient id="lg1">
+            <stop offset="0" stop-color="red"/>
+            <stop offset="1" stop-color="lime"/>
+        </linearGradient>
+    </defs>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% color-interpolation=linearRGB.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>color-interpolation=linearRGB</title>
+
+    <linearGradient id="lg1" color-interpolation="linearRGB">
+        <stop offset="0" stop-color="red"/>
+        <stop offset="0.5" stop-color="lime"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% color-interpolation=linearRGB-via-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>color-interpolation=linearRGB via href</title>
+    <desc>Only the value of the referenced gradient is used</desc>
+
+    <linearGradient id="lg1" color-interpolation="linearRGB">
+        <stop offset="0" stop-color="red"/>
+        <stop offset="1" stop-color="lime"/>
+    </linearGradient>
+    <linearGradient id="lg2" href="#lg1"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% color-interpolation=linearRGB-with-stop-opacity.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>color-interpolation=linearRGB with stop-opacity</title>
+
+    <linearGradient id="lg1" color-interpolation="linearRGB">
+        <stop offset="0" stop-color="blue"/>
+        <stop offset="1" stop-color="yellow" stop-opacity="0"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% default-attributes.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Default attributes</title>
+
+    <linearGradient id="lg1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% empty-gradientTransform-via-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Empty `gradientTransform` via `href`</title>
+
+    <linearGradient id="lg1" gradientTransform="rotate(90 0.5 0.5)">
+        <stop offset="0" stop-color="green"/>
+        <stop offset="1" stop-color="blue"/>
+    </linearGradient>
+    <linearGradient id="lg2" href="#lg1" gradientTransform=""/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% gradientTransform-and-transform.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>gradientTransform and transform</title>
+
+    <linearGradient id="lg-test" gradientTransform="rotate(30)">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="100" y="40" width="110" height="110"
+          fill="url(#lg-test)" transform="skewX(-30)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% gradientTransform=none-via-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`gradientTransform=none` via `href`</title>
+
+    <linearGradient id="lg1" gradientTransform="rotate(90 0.5 0.5)">
+        <stop offset="0" stop-color="green"/>
+        <stop offset="1" stop-color="blue"/>
+    </linearGradient>
+    <linearGradient id="lg2" href="#lg1" gradientTransform="none"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% gradientTransform.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>gradientTransform</title>
+
+    <linearGradient id="lg-test" gradientTransform="rotate(30)">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg-test)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% gradientTransform-via-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Linear gradient transform via href</title>
+
+    <linearGradient id="template" gradientTransform="rotate(90 0.5 0.5)">
+        <stop id="stop1" offset="0" stop-color="gold"/>
+        <stop id="stop2" offset="1" stop-color="navy"/>
+    </linearGradient>
+    <linearGradient id="inherited" xlink:href="#template"/>
+    <linearGradient id="chained" href="#inherited"/>
+    <linearGradient id="overridden" href="#chained" gradientTransform="scale(1)"/>
+
+    <!-- Direct, inherited, and chained transforms must render identically. -->
+    <g id="direct-group" transform="translate(20 20)">
+        <rect id="direct-rect" width="70" height="70" fill="url(#template)"/>
+    </g>
+    <g id="inherited-group" transform="translate(110 20)">
+        <rect id="inherited-rect" width="70" height="70" fill="url(#inherited)"/>
+    </g>
+    <g id="chained-group" transform="translate(20 110)">
+        <rect id="chained-rect" width="70" height="70" fill="url(#chained)"/>
+    </g>
+    <!-- An explicit identity transform overrides the inherited transform. -->
+    <g id="overridden-group" transform="translate(110 110)">
+        <rect id="overridden-rect" width="70" height="70" fill="url(#overridden)"/>
+    </g>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% gradientUnits=objectBoundingBox-with-percent.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>gradientUnits=objectBoundingBox with %</title>
+
+    <linearGradient id="lg1" x2="40%" gradientUnits="objectBoundingBox">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% gradientUnits=userSpaceOnUse.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>gradientUnits=userSpaceOnUse</title>
+
+    <linearGradient id="lg1" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% gradientUnits=userSpaceOnUse-with-percent.svg
+<svg id="svg1" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+    <title>gradientUnits=userSpaceOnUse with %</title>
+
+    <linearGradient id="lg1" x1="15%" y2="80%" gradientUnits="userSpaceOnUse">
+        <stop offset="0.4" stop-color="white"/>
+        <stop offset="0.6" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="60" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="98" fill="none" stroke="black"/>
+</svg>
+%%% href-precedence-over-xlink.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>`href` precedence over `xlink:href` on gradients</title>
+
+    <defs id="defs1">
+        <linearGradient id="red">
+            <stop id="red-stop1" offset="0" stop-color="red"/>
+            <stop id="red-stop2" offset="1" stop-color="red"/>
+        </linearGradient>
+        <linearGradient id="green">
+            <stop id="green-stop1" offset="0" stop-color="green"/>
+            <stop id="green-stop2" offset="1" stop-color="green"/>
+        </linearGradient>
+        <linearGradient id="gradient1" href="#green" xlink:href="#red"/>
+        <linearGradient id="gradient2" xlink:href="#red" href="#green"/>
+    </defs>
+
+    <rect id="background1" x="15" y="60" width="80" height="80" fill="red"/>
+    <rect id="background2" x="105" y="60" width="80" height="80" fill="red"/>
+    <rect id="rect1" x="15" y="60" width="80" height="80" fill="url(#gradient1)"/>
+    <rect id="rect2" x="105" y="60" width="80" height="80" fill="url(#gradient2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% href-with-invalid-prefix.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:svg="http://www.w3.org/2000/svg">
+    <title>`href` with an invalid prefix does not take precedence</title>
+
+    <defs id="defs1">
+        <linearGradient id="red">
+            <stop id="red-stop1" offset="0" stop-color="red"/>
+            <stop id="red-stop2" offset="1" stop-color="red"/>
+        </linearGradient>
+        <linearGradient id="green">
+            <stop id="green-stop1" offset="0" stop-color="green"/>
+            <stop id="green-stop2" offset="1" stop-color="green"/>
+        </linearGradient>
+        <linearGradient id="gradient1" href="#green" svg:href="#red"/>
+    </defs>
+
+    <rect id="background1" x="60" y="60" width="80" height="80" fill="red"/>
+    <rect id="rect1" x="60" y="60" width="80" height="80" fill="url(#gradient1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% hsla-color.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`hsla` color (SVG 2)</title>
+
+    <linearGradient id="lg1">
+        <stop offset="0" stop-color="white" stop-opacity="0"/>
+        <stop offset="1" stop-color="hsla(120, 100%, 75%, 0.5)"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-child-1.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid child (1)</title>
+
+    <linearGradient id="lg-test">
+        <rect id="rect2" offset="0" stop-color="red"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg-test)"
+          stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-child-2.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid child (2)</title>
+
+    <linearGradient id="lg-test">
+        <rect id="rect2" x="20" y="20" width="160" height="160" fill="url(#lg-test)"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg-test)"
+          stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-child-3.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Invalid child (3)</title>
+
+    <linearGradient id="lg1">
+        <rect id="rect2" offset="0" stop-color="red"/>
+        <stop offset="1" stop-color="green"/>
+    </linearGradient>
+    <linearGradient id="lg2" xlink:href="#lg1"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-coordinates-via-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid coordinates via `href`</title>
+
+    <linearGradient id="lg1" x2="0" y2="1">
+        <stop offset="0" stop-color="green"/>
+        <stop offset="1" stop-color="blue"/>
+    </linearGradient>
+    <linearGradient id="lg2" href="#lg1" x2="invalid" y2="invalid"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-gradientTransform.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid `gradientTransform` (UB)</title>
+
+    <linearGradient id="lg1" gradientTransform="matrix(0 0 0 0 0 0)">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="green"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-gradientTransform-via-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid `gradientTransform` via `href`</title>
+
+    <linearGradient id="lg1" gradientTransform="rotate(90 0.5 0.5)">
+        <stop offset="0" stop-color="green"/>
+        <stop offset="1" stop-color="blue"/>
+    </linearGradient>
+    <linearGradient id="lg2" href="#lg1" gradientTransform="invalid"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-gradientUnits.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid `gradientUnits`</title>
+
+    <linearGradient id="lg1" gradientUnits="qwe">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-spreadMethod.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid `spreadMethod`</title>
+
+    <linearGradient id="lg1" x1=".4" y1="0" x2=".6" y2="0" spreadMethod="invalid">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-xlink-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Invalid `xlink:href`</title>
+
+    <defs id="defs1">
+        <rect id="rect1" x="20" y="20" width="160" height="160"/>
+    </defs>
+    <linearGradient id="lg1" xlink:href="#rect1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect2" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% many-stops.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Many stops</title>
+
+    <linearGradient id="lg-test">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="0.25" stop-color="black"/>
+        <stop offset="0.5" stop-color="red"/>
+        <stop offset="0.9" stop-color="green"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg-test)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% no-stops.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>No stops</title>
+    <desc>The same as `none`</desc>
+
+    <linearGradient id="lg-test"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg-test)"
+          stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% recursive-xlink-href-1.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Recursive `xlink:href` (1)</title>
+
+    <linearGradient id="lg1" xlink:href="#lg2">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+    <linearGradient id="lg2" xlink:href="#lg1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% recursive-xlink-href-2.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Recursive `xlink:href` (2)</title>
+
+    <linearGradient id="lg1" xlink:href="#lg2"/>
+    <linearGradient id="lg2" xlink:href="#lg3"/>
+    <linearGradient id="lg3" xlink:href="#lg1"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg3)"
+          stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% recursive-xlink-href-3.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Recursive `xlink:href` (3)</title>
+
+    <linearGradient id="lg1" xlink:href="#lg2"/>
+    <linearGradient id="lg2" xlink:href="#lg3">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+    <linearGradient id="lg3" xlink:href="#lg1"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg3)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% recursive-xlink-href-into-loop-long-chain.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Long recursive `xlink:href` chain leading into a loop</title>
+
+    <linearGradient id="lg1" xlink:href="#lg2" x2="0.25">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+    <linearGradient id="lg2" xlink:href="#lg3"/>
+    <linearGradient id="lg3" xlink:href="#lg4"/>
+    <linearGradient id="lg4" xlink:href="#lg5"/>
+    <linearGradient id="lg5" xlink:href="#lg6"/>
+    <linearGradient id="lg6" xlink:href="#lg7"/>
+    <linearGradient id="lg7" xlink:href="#lg3" spreadMethod="reflect"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% recursive-xlink-href-into-loop.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Recursive `xlink:href` leading into a loop</title>
+
+    <linearGradient id="lg1" xlink:href="#lg2"/>
+    <linearGradient id="lg2" xlink:href="#lg1" spreadMethod="reflect"/>
+    <linearGradient id="lg3" xlink:href="#lg1" x2="0.25">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg3)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% self-recursive-xlink-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Self-recursive `xlink:href`</title>
+
+    <linearGradient id="lg1" xlink:href="#lg1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% single-stop.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Single stop</title>
+
+    <linearGradient id="lg1">
+        <stop offset="0.5" stop-color="green"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% single-stop-with-opacity-used-by-fill-and-stroke.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Single stop with opacity used by `fill` and `stroke`</title>
+
+    <linearGradient id="lg1">
+        <stop offset="0.5" stop-color="green" stop-opacity="0.5"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160"
+          fill="url(#lg1)" stroke="url(#lg1)" stroke-width="10"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% single-stop-with-opacity-used-by-fill.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Single stop with opacity used by `fill`</title>
+
+    <linearGradient id="lg1">
+        <stop offset="0.5" stop-color="green" stop-opacity="0.5"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% single-stop-with-opacity-used-by-stroke.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Single stop with opacity used by `stroke`</title>
+
+    <linearGradient id="lg1">
+        <stop offset="0.5" stop-color="green" stop-opacity="0.5"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="none"
+          stroke="url(#lg1)" stroke-width="10"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% spreadMethod=pad.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>spreadMethod=pad</title>
+
+    <linearGradient id="lg1" x1=".4" y1="0" x2=".6" y2="0" spreadMethod="pad">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% spreadMethod=reflect.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>spreadMethod=reflect</title>
+
+    <linearGradient id="lg1" x1=".4" y1="0" x2=".6" y2="0" spreadMethod="reflect">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% spreadMethod=repeat.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>spreadMethod=repeat</title>
+
+    <linearGradient id="lg1" x1=".4" y1="0" x2=".6" y2="0" spreadMethod="repeat">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% stops-via-xlink-href-complex-order-1.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Stops via `xlink:href`. Complex order (1)</title>
+
+    <linearGradient id="lg1" xlink:href="#lg3"/>
+    <linearGradient id="lg2">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+    <linearGradient id="lg3" xlink:href="#lg2"/>
+    <linearGradient id="lg4" xlink:href="#lg1"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg4)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% stops-via-xlink-href-complex-order-2.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Stops via `xlink:href`. Complex order (2)</title>
+
+    <linearGradient id="lg1" xlink:href="#lg2">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+    <linearGradient id="lg2">
+        <stop offset="0" stop-color="red"/>
+        <stop offset="1" stop-color="red"/>
+    </linearGradient>
+    <linearGradient id="lg3" xlink:href="#lg1"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg3)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% stops-via-xlink-href-from-radialGradient.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Stops via `xlink:href` from `radialGradient`</title>
+
+    <radialGradient id="rg1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </radialGradient>
+    <linearGradient id="lg1" xlink:href="#rg1"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% stops-via-xlink-href-from-rect.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Stops via `xlink:href` from `rect`</title>
+
+    <defs id="defs1">
+        <rect id="rg-test0" x="20" y="20" width="160" height="160">
+            <stop offset="0" stop-color="white"/>
+            <stop offset="1" stop-color="black"/>
+        </rect>
+        <linearGradient id="lg-test" xlink:href="#rg-test0"/>
+    </defs>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg-test)"
+          stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% stops-via-xlink-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Stops via `xlink:href`</title>
+
+    <linearGradient id="lg1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+    <linearGradient id="lg2" xlink:href="#lg1"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% unresolved-xlink-href.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Unresolved `xlink:href`</title>
+
+    <linearGradient id="lg2" xlink:href="#lg1">
+        <stop offset="0" stop-color="white"/>
+        <stop offset="1" stop-color="black"/>
+    </linearGradient>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>

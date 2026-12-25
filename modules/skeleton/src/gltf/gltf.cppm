@@ -45,15 +45,27 @@ struct Made {
 // `meshes()` is the document's, each skinned instance's in place of the one posed at rest; `before()` is the
 // frame before's of each bent mesh (none for the others, and none before the second frame) — its velocity.
 // Two meshes an instance in turn: after the first frame nothing is allocated.
+//
+// A device moves its meshes itself: it loads `rests()` once and is given a frame's matrices, no corner of them.
+//
+//     device_pass.load(bent.rests());
+//     for (const std::uint32_t mesh : bent.changed()) device_pass.pose(list, mesh, {}, bent.matrices(player.skin()));
 class Bent {
 public:
     // The instances of `asset` that `made`'s skin (`Options::skin`, `skin`) bends.
     [[nodiscard]] static std::expected<Bent, Error> of(const mrender::asset::Imported& asset, const Made& made, std::uint32_t skin = 0);
     void bend(std::span<const Mat4> skin);
+    // A matrix a joint of the skin its corners name, from one a joint of the skeleton (kept until asked again).
+    [[nodiscard]] std::span<const Mat4> matrices(std::span<const Mat4> skin) noexcept;
+    // The document's meshes, each bent one's at rest in its place.
+    [[nodiscard]] std::vector<const mlibs::geom::ClusteredMesh*> rests() const;
     [[nodiscard]] std::span<const mlibs::geom::ClusteredMesh* const> meshes() const noexcept { return meshes_; }
     [[nodiscard]] std::span<const mlibs::geom::ClusteredMesh* const> before() const noexcept { return before_; }
     [[nodiscard]] std::span<const std::uint32_t> changed() const noexcept { return changed_; }  // the meshes bent: the asset's numbers
     [[nodiscard]] std::uint64_t frames() const noexcept { return frames_; }
+    // A box in the model's space that holds every bent corner, the skeleton's joints as in `model`: about each joint,
+    // as far as what it holds reaches — what a scene leaves out by, before any corner is moved.
+    [[nodiscard]] mlibs::geom::Box3 box(std::span<const Mat4> model) const noexcept;
 
 private:
     struct Kept {
@@ -66,6 +78,7 @@ private:
     std::vector<std::uint32_t>                     changed_, skin_joints_;
     std::vector<Mat4>                              matrices_;
     std::vector<Vec3>                              room_;
+    std::vector<float>                             holds_;  // by joint of the skeleton: how far from it the furthest corner it holds is, at rest
     std::uint64_t                                  frames_ = 0;
 };
 

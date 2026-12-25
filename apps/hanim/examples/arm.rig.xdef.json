@@ -1,0 +1,74 @@
+{
+  "$format": "rig@1",
+  "rig": {
+    "bones": [
+      { "name": "root" },
+      { "name": "upper", "parent": "root", "length": 40 },
+      { "name": "lower", "parent": "upper", "length": 36, "x": 40 },
+      { "name": "target", "parent": "root", "x": 60, "y": 20 }
+    ],
+    "slots": [
+      { "name": "card", "bone": "root", "attachment": "card" },
+      { "name": "window", "bone": "root", "attachment": "window" },
+      { "name": "arm", "bone": "upper", "attachment": "arm" },
+      { "name": "hand", "bone": "lower", "attachment": "hand" }
+    ],
+    "skins": [
+      {
+        "name": "default",
+        "attachments": [
+          { "slot": "card", "name": "card", "region": { "path": "card.png", "x": 30, "width": 160, "height": 110, "colour": [0.92, 0.94, 0.98, 1] } },
+          {
+            "slot": "window",
+            "name": "window",
+            "mask": {
+              "until": "hand",
+              "vertices": [
+                { "bone": "root", "at": [-12, -30] },
+                { "bone": "root", "at": [72, -30] },
+                { "bone": "root", "at": [72, 30] },
+                { "bone": "root", "at": [-12, 30] }
+              ]
+            }
+          },
+          { "slot": "arm", "name": "arm", "region": { "path": "arm.png", "x": 20, "width": 44, "height": 12, "colour": [0.3, 0.5, 0.9, 1] } },
+          {
+            "slot": "hand",
+            "name": "hand",
+            "mesh": {
+              "path": "hand.png",
+              "uvs": [[0, 0], [36, 0], [36, 12], [0, 12]],
+              "triangles": [0, 1, 2, 0, 2, 3],
+              "colour": [0.95, 0.7, 0.5, 1],
+              "vertices": [
+                [{ "bone": "lower", "at": [0, 6], "weight": 0.5 }, { "bone": "upper", "at": [40, 6], "weight": 0.5 }],
+                { "bone": "lower", "at": [36, 6] },
+                { "bone": "lower", "at": [36, -6] },
+                [{ "bone": "lower", "at": [0, -6], "weight": 0.5 }, { "bone": "upper", "at": [40, -6], "weight": 0.5 }]
+              ]
+            }
+          }
+        ]
+      }
+    ],
+    "ik": [{ "name": "reach", "bones": ["upper", "lower"], "target": "target", "bend": 1 }],
+    "clips": [
+      {
+        "name": "wave",
+        "duration": 1,
+        "bones": [
+          {
+            "bone": "target",
+            "channel": "translate",
+            "keys": [
+              { "time": 0, "value": [0, 0], "ease": "smoothstep" },
+              { "time": 0.5, "value": [-30, 28], "ease": "smoothstep" },
+              { "time": 1, "value": [0, 0] }
+            ]
+          }
+        ],
+        "slots": [{ "slot": "hand", "colour": [{ "time": 0, "value": [1, 1, 1, 1] }, { "time": 1, "value": [1, 0.6, 0.4, 1] }] }]
+      }
+    ]
+  }
+}

@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  XLINGS_VERSION: v2026.12.5.2
+  XLINGS_VERSION: v2026.12.23.1
   XLINGS_NON_INTERACTIVE: '1'
 
 jobs:
@@ -29,15 +29,15 @@ jobs:
           fetch-depth: 2
       - name: Install xlings
         run: |
-          curl -fsSL https://raw.githubusercontent.com/openxlings/xlings/main/tools/other/quick_install.sh \
-            | bash -s "$XLINGS_VERSION"
+          curl -fsSL --retry 8 --retry-all-errors --retry-delay 10 -o "$RUNNER_TEMP/quick_install.sh" https://raw.githubusercontent.com/openxlings/xlings/main/tools/other/quick_install.sh
+          bash "$RUNNER_TEMP/quick_install.sh" "$XLINGS_VERSION"
           echo "$HOME/.xlings/subos/current/bin" >> "$GITHUB_PATH"
       - name: Install mcpp
         run: |
           MCPP_VERSION="$(sed -n 's/.*"mcpp": *"\([^"]*\)".*/\1/p' .xlings.json)"
           for attempt in 1 2 3 4 5 6; do
             xlings update > /dev/null 2>&1 || true
-            if xlings install "mcpp@$MCPP_VERSION" -y -g; then break; fi
+            if xlings install "mcpp@$MCPP_VERSION" -y -g && xlings install -y; then break; fi
             [ "$attempt" = 6 ] && { echo "::error::mcpp could not be installed"; exit 1; }
             sleep 60
           done
@@ -67,15 +67,15 @@ jobs:
       - uses: actions/checkout@v4
       - name: Install xlings
         run: |
-          curl -fsSL https://raw.githubusercontent.com/openxlings/xlings/main/tools/other/quick_install.sh \
-            | bash -s "$XLINGS_VERSION"
+          curl -fsSL --retry 8 --retry-all-errors --retry-delay 10 -o "$RUNNER_TEMP/quick_install.sh" https://raw.githubusercontent.com/openxlings/xlings/main/tools/other/quick_install.sh
+          bash "$RUNNER_TEMP/quick_install.sh" "$XLINGS_VERSION"
           echo "$HOME/.xlings/subos/current/bin" >> "$GITHUB_PATH"
       - name: Install mcpp
         run: |
           MCPP_VERSION="$(sed -n 's/.*"mcpp": *"\([^"]*\)".*/\1/p' .xlings.json)"
           for attempt in 1 2 3 4 5 6; do
             xlings update > /dev/null 2>&1 || true
-            if xlings install "mcpp@$MCPP_VERSION" -y -g; then break; fi
+            if xlings install "mcpp@$MCPP_VERSION" -y -g && xlings install -y; then break; fi
             [ "$attempt" = 6 ] && { echo "::error::mcpp could not be installed"; exit 1; }
             sleep 60
           done

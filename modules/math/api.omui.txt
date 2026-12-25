@@ -52,9 +52,13 @@ namespace hanim::math {
   using MathFailure = mlibs::error::Error<MathError>;
   using Function = std::function<double(double)>;
   [[nodiscard]] std::expected<Function, MathFailure> function_of(std::string_view text);
-  using Function2 = std::function<double(double, double)>;
-  [[nodiscard]] std::expected<Function2, MathFailure> function2_of(std::string_view text);
-  [[nodiscard]] mlibs::geom::Mesh axes_mesh(double length = 2, double radius = 0.015);
+  class Field {
+    [[nodiscard]] static std::expected<Field, MathFailure> of(std::string_view text);
+    [[nodiscard]] double operator()(double x, double z, double t = 0) const;
+    void at(std::span<const double> x, std::span<const double> z, double t, std::span<double> height, std::span<double> along_x, std::span<double> along_z) const;
+    [[nodiscard]] bool moves() const noexcept;
+  };
+  [[nodiscard]] std::shared_ptr<const mlibs::geom::Shape> axes_shape(double length = 2, double radius = 0.015);
   [[nodiscard]] std::expected<ObjectDescription, MathFailure> axes(const Plane& plane, AxesOptions options = {…});
   [[nodiscard]] std::expected<ObjectDescription, MathFailure> number_line(Range range, Vec2 start, double length, NumberLineOptions options = {…});
   [[nodiscard]] std::expected<ObjectDescription, MathFailure> number_plane(const Plane& plane, PlaneOptions options = {…});
@@ -100,7 +104,21 @@ namespace hanim::math {
   struct Matched {
     ObjectDescription from, to;
     std::vector<std::string> kept, changed, added, removed;
+    std::map<std::string, std::pair<std::string, std::string>, std::less<>> addresses;
   };
   [[nodiscard]] std::expected<Matched, FormulaFailure> match(const Typeset& from, const Typeset& to);
   [[nodiscard]] std::expected<Typeset, FormulaFailure> aligned(const Typeset& anchor, Typeset formula, std::string_view address = {…}, std::string_view anchor_address = {…});
+  struct DeriveOptions {
+    seconds hold{…};
+    seconds change{…};
+    Ease easing = ease::in_out_cubic;
+    std::string align;
+  };
+  struct Derivation {
+    std::vector<Typeset> steps;
+    std::vector<Matched> transitions;
+    std::vector<std::vector<std::string>> moved;
+  };
+  [[nodiscard]] std::expected<Derivation, FormulaFailure> derive(std::span<const std::string> steps, FormulaFont font, FormulaOptions options = {…}, DeriveOptions derive = {…});
+  [[nodiscard]] std::expected<Program, FormulaFailure> play(const Derivation& derivation, ObjectRegistry& registry, DeriveOptions options = {…});
 }

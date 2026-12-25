@@ -9,3 +9,4 @@ export module hanim.visual;
 
 export import :matter;
 export import :morph;
+export import :ink;

@@ -11,7 +11,7 @@ using namespace mlibs::testing;
 using namespace mcpplibs::mtest;
 using hanim::seconds;
 
-UTest cases{"hanim.golden", [] {
+static UTest cases{"hanim.golden", [] {
 
     "curves"_test = [] {
         Hash h;

@@ -1,0 +1,96 @@
+%%% 50percent.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>50% (SVG 2)</title>
+
+    <rect id="rect1" x="40" y="40" width="120" height="120" fill="gray"
+          stroke="green" stroke-opacity="50%" stroke-width="40"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% half-opacity.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Half opacity</title>
+
+    <rect id="rect1" x="40" y="40" width="120" height="120" fill="gray"
+          stroke="green" stroke-opacity="0.5" stroke-width="40"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% nested.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Nested</title>
+    <desc>Unlike `opacity`, `stroke-opacity` isn't accumulated</desc>
+
+    <g id="g1" stroke-opacity="0.5">
+        <rect id="rect1" x="40" y="40" width="120" height="120" fill="gray"
+              stroke="green" stroke-opacity="0.5" stroke-width="40"/>
+    </g>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% on-parent.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>On parent</title>
+
+    <g stroke-opacity="0.5">
+        <rect id="rect1" x="40" y="40" width="120" height="120" fill="gray"
+              stroke="green" stroke-width="40"/>
+    </g>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% on-text.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>On text</title>
+
+    <text id="text1" x="100" y="120" text-anchor="middle"
+          font-family="Noto Sans" font-size="64"
+          fill="none" stroke="green" stroke-opacity="0.5" stroke-width="3">Text</text>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-linearGradient.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>With `linearGradient`</title>
+    <desc>`stroke-opacity` affects gradient</desc>
+
+    <linearGradient id="lg1">
+        <stop id="stop1" offset="0" stop-color="white"/>
+        <stop id="stop2" offset="1" stop-color="black"/>
+    </linearGradient>
+    <rect id="rect1" x="40" y="40" width="120" height="120" fill="gray"
+          stroke="url(#lg1)" stroke-opacity="0.5" stroke-width="40"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-opacity.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>With `opacity`</title>
+
+    <rect id="rect1" x="40" y="40" width="120" height="120" fill="gray" opacity="0.5"
+          stroke="green" stroke-opacity="0.5" stroke-width="40"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-pattern.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>With `pattern`</title>
+    <desc>`stroke-opacity` affects pattern</desc>
+
+    <pattern id="patt1" patternUnits="userSpaceOnUse" width="20" height="20">
+        <rect id="rect1" x="0" y="0" width="10" height="10" fill="grey"/>
+        <rect id="rect2" x="10" y="10" width="10" height="10" fill="green"/>
+    </pattern>
+    <rect id="rect3" x="40" y="40" width="120" height="120" fill="gray"
+          stroke="url(#patt1)" stroke-opacity="0.5" stroke-width="40"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>

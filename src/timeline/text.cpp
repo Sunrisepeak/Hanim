@@ -5,23 +5,20 @@ import std;
 
 namespace hanim::timeline {
 
-std::string Problem::text() const {
-    return std::format("{}:{}:{}: {}{}{}", file, line, column, at.empty() ? "" : std::format("{}: ", at), message, hint.empty() ? "" : std::format(" ({})", hint));
-}
-
 namespace {
 
 // "123", "1.25" as a whole part and a fraction of `digits` places; nothing when it is not a plain decimal.
 struct Decimal {
     std::int64_t whole = 0, fraction = 0, scale = 1;
 };
-std::optional<Decimal> decimal(std::string_view s) {
+// (`most`: the limit of the whole part before its last digit, by what the value is multiplied with after.)
+std::optional<Decimal> decimal(std::string_view s, std::int64_t most = 1'000'000'000) {
     Decimal d;
     const std::size_t dot = s.find('.');
     const std::string_view w = s.substr(0, dot), f = dot == std::string_view::npos ? std::string_view() : s.substr(dot + 1);
     if (w.empty() && f.empty()) return std::nullopt;
     for (const char c : w) {
-        if (c < '0' || c > '9' || d.whole > 1'000'000'000) return std::nullopt;
+        if (c < '0' || c > '9' || d.whole > most) return std::nullopt;
         d.whole = d.whole * 10 + (c - '0');
     }
     if (dot != std::string_view::npos && f.empty()) return std::nullopt;
@@ -49,7 +46,8 @@ std::optional<Flicks> parse_time(std::string_view text, Rate rate) {
     std::optional<Flicks> t;
     auto ends = [&](std::string_view suffix) { return text.size() > suffix.size() && text.ends_with(suffix); };
     if (ends("fl")) {
-        if (auto d = decimal(text.substr(0, text.size() - 2)); d && d->scale == 1) t = d->whole;
+        // (Flicks are whole as they are: as many as a time holds, 705,600,000 a second.)
+        if (auto d = decimal(text.substr(0, text.size() - 2), std::numeric_limits<std::int64_t>::max() / 10 - 1); d && d->scale == 1) t = d->whole;
     } else if (ends("ms")) {
         if (auto d = decimal(text.substr(0, text.size() - 2))) t = exactly(*d, flicks_per_second / 1000);
     } else if (ends("f")) {

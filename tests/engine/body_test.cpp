@@ -82,7 +82,7 @@ Dropped drop(Engine& engine, ObjectRef object, std::string part) {
 }
 }  // namespace
 
-UTest cases{"hanim.engine.body", [] {
+static UTest cases{"hanim.engine.body", [] {
 
     mcpplibs::mtest::test(std::string_view("made soft, a ball keeps its shape until it moves; dropped, it flattens, bounces "
                "and rests on the ground")) = [] {

@@ -47,7 +47,7 @@ bool near(double left, double right) {
 }
 }  // namespace
 
-UTest cases{"hanim.layer", [] {
+static UTest cases{"hanim.layer", [] {
 
     "an added layer rides on the base: a sway over a move"_test = [] {
         Fixture f;

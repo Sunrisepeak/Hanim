@@ -5,65 +5,121 @@ export module hanim.studio:catalog;
 import std;
 import meng.agent.control;
 
+// The catalog's prose, after its mark (mlibs.apart): what an agent asks for, not read as the program starts.
+namespace hanim::studio::carried {
+inline constexpr char words_block[] = "\0" "omui.apart\0" "data\0" "8442\0" "" R"words(an example's: bouncea step, a recipe or a shape a document uses: move_to, fade_out, stagger, pathshapes, combine, links, text, fill, composing, moves, entrances, cues, ease, emitters, look, stage, world, cloud, character, documenta <name>.animation.xdef.jsonthe moments in seconds, one --at eachthe moment in secondsonly the steps that move this objecta list, the body first: {file, clips (none: all), author, licence}the .glb writtenkeep the body's textures (left out by default)the character's node: <doc>/world/<node>; `<doc>` is the file `<doc>.animation.xdef.json`, where the command runsthe moment in seconds (none: 0)the character's node: <doc>/world/<node>the joint, by its namesecondsthe turn beyond what plays, in the joint's own space: [x, y, z, w], or {"axis": [x, y, z], "degrees": d}more than it is turned there now, in its own spacethe turn it is to have in the world: what a hand on a 3D handle asksfrom this key to the next (none: as it is)the JSON pointer of the value to vary (a key the step lacks is added)each value, as JSON, one --value each (15 at most)the prefix of the files writtenevenly spaced over the longest variant (8 by default)given moments insteadthe Lottie file written (`.json`)the format: "lottie" (the default and, for now, the only one)frames a second it is baked at (30 by default, 1 … 120): the animation agrees with the stage at every frame and is a line betweenseconds of a program that loops forever (its own length otherwise)the prefix of the files written1 … 7200 evenly spaced (9 by default)given moments insteadseconds: only what is from here on; with `fps`, the whole's own frames, numbered as they are in it, so that a part drawn again takes its placeseconds: … and before herethe animations written beside the frames: "webp" (lossless), "apng" (`<out>.png`, lossless), "gif" (one palette), or a list of them; "frames" alone (the default) writes noneframes a second of the animations (30 by default); with no `frames` or `at`, the frames of the length at this rate, one each 1/fps from the start: two seconds at 30 are 60frames a second of an animated WebP: the same as `to: "webp"` with `fps`each frame as SVG too (vectors at any size; what SVG cannot say kept as pixels, counted per frame)what draws a document seen through its look (bloom, a shutter, points of light): "auto" (the default: the graphics card, or the CPU where there is none; the answer's `drawn_on` says which, `no_device` why not), "gpu", or "cpu" (many times slower, the same bytes on every machine)the new value (null: an optional member taken out)a <name>.animation.xdef.json (with `pointer`)the value's JSON pointer: /objects/1/fill (with `file`)a node's address, as `tree` gives it (with `property`)the property's name, as `props` gives it (with `node`)of content made in code: the literal to write, as a taken-back change answers it (`'#fff'`, `1.10`); it must give `value`the object or step to insert (or `from`)a node's address (an object, a node, a step): a copy of it is put in, its source as written, under a name of its ownbefore which element (none: at the end)a <name>.animation.xdef.json (with `pointer`)the array's JSON pointer: /objects, /program/items (with `file`)the node it goes into: `<doc>/objects`, a step with steps (`<doc>/program`)a <name>.animation.xdef.json (with `pointer`)its JSON pointer (with `file`)its address, as `tree` gives itbefore which element of where it goes (as it is before the move)a <name>.animation.xdef.json (with `pointer` and `to`)its JSON pointer (with `file`)the array's JSON pointer (with `file`)its address (with `into`)the node it goes into (with `node`)the edits in order, each as its own request: [{"op":"document.insert","node":"bounce/objects","value":{…}}, {"op":"document.set","node":"bounce/objects/ball","property":"fill","value":"#ff6600"}]A document is JSON: `version` 1, `size` [width, height], `background`, `objects` (each an `id`, a `shape`, a `fill` or a `stroke`, `at` its centre in pixels) and one `program` of steps: `{"do":"sequence","items":[…]}` one after another, `parallel` together, `stagger` one start after another; `move_to`, `fade_out` and the rest each with an `object`, a `duration` in seconds and an `ease`. `document.example` gives a whole one to change; `document.format` lists what else a document can say (text, particles, bloom, a world in space, time turned back), each told when asked for; `document.check` says every problem at its place and what is there instead; `document.render` with `to` and `fps` writes the animation, `<out>.png` for apng, `<out>.webp`, `<out>.gif`.Start from an example close to the task (`document.example`): each composed from hanim's recipe library. Write `<name>.animation.xdef.json`: the stage, and objects each with a stable id, a shape (`rect`, `circle`, `ellipse`, `polygon`, `star`, SVG `path` data, `combine` (others' outlines, live), `line` and `trace` (between others, the way one has gone), a `formula` in LaTeX — its terms nodes by address, a term's LaTeX written through `props` — or a `graph` of functions of x on axes); a `world` behind them is a 3D stage of nodes (box, sphere, cylinder, surface, axes or a glTF file) moved by `place_to`, `turn_to`, `turn_through`, `scale3_to`, `color3_to` and seen by a camera (`camera_to`, `camera_through`, `camera_orbit`, `camera_dolly`, `camera_hand`, `focus_to`; its points places or followed nodes and joints), a fill or a stroke and where it stands. The program is steps: the recipes (entrances, exits, cues, idle loops, moves) for the common motions, `move_to`, `scale_to`, `morph` and the like with an ease or a spring for the rest, composed in `sequence`, `parallel`, `stagger` and `loop`. Put a `marker` at each moment the task names. `document.check` answers the plan, or every problem at its JSON pointer: fix them all, then check again; a composition hanim refuses (two recipes with effects on one object at once) is said there too. `document.render` with `frames` (8 is a good strip) gives the frames, a strip of them and a report with each frame's pixel hash: look at the whole course, not only its ends, as entrances appear only when they begin and later objects draw over earlier ones in the document's order. With `svg` each frame is written as SVG too: vectors at any size, to read exact positions, paths and colours rather than estimate them from pixels, and a frame's `islands` counts what had to stay pixels (none in the examples). The strip shows the motion asked for; keep the document, its samples and its strip's frame hashes as the record.A world's node whose mesh is a skinned glTF has a `character`: `plays` (the file's clips one after another, each gone over to in `fade` seconds), `turns` (joints turned beyond them by keys), `looks` and `reaches` (a joint that looks at, or is brought to, another node or a place). Its lists are nodes: insert into `<doc>/world/<node>/plays`, `turns`, `looks`, `reaches`. `document.character` reads the pose at any moment — the joints' names, the clips, how far each reach ended — and `document.key` turns a joint there. The pose is a function of the time, so moments may be asked in any order.`document.sample` at the markers and between them gives positions, scales, rotations, fills, opacity and bounds: the numbers to hold against the task (where things end, how high, when, how many times). Every object stays where the task allows: compare the bounds at many moments against the stage.When the person points at a moment (and an object), such as "here it is too slow" or "this bounce is too high", `document.at` names the steps that govern it, innermost first. Change the innermost one's numbers at its JSON pointer, not a guess at which step it is; check, sample and render again, and show the person the same moment before and after.When the right value is a matter of taste (how high, how long, which ease), it is not picked for the person: `document.vary` draws each beside the document as written, a row each at the same moments. Show them the sheet, and apply the row they choose (its document is written beside it).`document.set` writes one value at its JSON pointer and leaves the rest of the file as it was, byte for byte; the whole document is read first, so a value it refuses is answered with the problem at its pointer and nothing is written. Its answer's `before` is the value to set back. Render or sample the moment it governs before and after.)words";
+inline constexpr const char* words = words_block + 22;
+}  // namespace hanim::studio::carried
+
 export namespace hanim::studio {
 
+inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_document_example{{
+    {"name", "string", std::string_view{carried::words + 0, 20}, true},
+    {"uses", "string", std::string_view{carried::words + 20, 77}, true},
+}};
+inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_document_format{{
+    {"part", "string", std::string_view{carried::words + 97, 133}, true},
+}};
 inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_document_check{{
-    {"file", "path", "a <name>.animation.xdef.json", false},
+    {"file", "path", std::string_view{carried::words + 230, 28}, false},
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_document_sample{{
     {"file", "path", "", false},
-    {"at", "json", "the moments in seconds, one --at each", false},
+    {"at", "json", std::string_view{carried::words + 258, 37}, false},
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 3> parameters_document_at{{
     {"file", "path", "", false},
-    {"at", "number", "the moment in seconds", false},
-    {"object", "string", "only the steps that move this object", true},
+    {"at", "number", std::string_view{carried::words + 295, 21}, false},
+    {"object", "string", std::string_view{carried::words + 316, 36}, true},
+}};
+inline constexpr std::array<meng::agent::control::Parameter, 3> parameters_character_pack{{
+    {"from", "json", std::string_view{carried::words + 352, 66}, false},
+    {"out", "path", std::string_view{carried::words + 418, 16}, false},
+    {"textures", "bool", std::string_view{carried::words + 434, 46}, true},
+}};
+inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_document_character{{
+    {"node", "string", std::string_view{carried::words + 480, 113}, false},
+    {"time", "number", std::string_view{carried::words + 593, 31}, true},
+}};
+inline constexpr std::array<meng::agent::control::Parameter, 7> parameters_document_key{{
+    {"node", "string", std::string_view{carried::words + 624, 40}, false},
+    {"joint", "string", std::string_view{carried::words + 664, 22}, false},
+    {"time", "number", std::string_view{carried::words + 686, 7}, false},
+    {"to", "json", std::string_view{carried::words + 693, 104}, true},
+    {"by", "json", std::string_view{carried::words + 797, 50}, true},
+    {"world", "json", std::string_view{carried::words + 847, 68}, true},
+    {"ease", "string", std::string_view{carried::words + 915, 42}, true},
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 6> parameters_document_vary{{
     {"file", "path", "", false},
-    {"set", "string", "the JSON pointer of the value to vary (a key the step lacks is added)", false},
-    {"value", "json", "each value, as JSON, one --value each (15 at most)", false},
-    {"out", "path", "the prefix of the files written", false},
-    {"frames", "integer", "evenly spaced over the longest variant (8 by default)", true},
-    {"at", "json", "given moments instead", true},
+    {"set", "string", std::string_view{carried::words + 957, 69}, false},
+    {"value", "json", std::string_view{carried::words + 1026, 50}, false},
+    {"out", "path", std::string_view{carried::words + 1076, 31}, false},
+    {"frames", "integer", std::string_view{carried::words + 1107, 53}, true},
+    {"at", "json", std::string_view{carried::words + 1160, 21}, true},
 }};
-inline constexpr std::array<meng::agent::control::Parameter, 6> parameters_document_render{{
+inline constexpr std::array<meng::agent::control::Parameter, 5> parameters_document_export{{
     {"file", "path", "", false},
-    {"out", "path", "the prefix of the files written", false},
-    {"frames", "integer", "1 … 240 evenly spaced (9 by default)", true},
-    {"at", "json", "given moments instead", true},
-    {"webp", "integer", "frames a second of an animated WebP", true},
-    {"svg", "bool", "each frame as SVG too (vectors at any size; what SVG cannot say kept as pixels, counted per frame)", true},
+    {"out", "path", std::string_view{carried::words + 1181, 33}, false},
+    {"to", "string", std::string_view{carried::words + 1214, 61}, true},
+    {"fps", "number", std::string_view{carried::words + 1275, 131}, true},
+    {"duration", "number", std::string_view{carried::words + 1406, 66}, true},
 }};
-inline constexpr std::array<meng::agent::control::Parameter, 5> parameters_document_set{{
-    {"value", "json", "the new value (null: an optional member taken out)", false},
-    {"file", "path", "a <name>.animation.xdef.json (with `pointer`)", true},
-    {"pointer", "string", "the value's JSON pointer: /objects/1/fill (with `file`)", true},
-    {"node", "string", "a node's address, as `tree` gives it (with `property`)", true},
-    {"property", "string", "the property's name, as `props` gives it (with `node`)", true},
+inline constexpr std::array<meng::agent::control::Parameter, 11> parameters_document_render{{
+    {"file", "path", "", false},
+    {"out", "path", std::string_view{carried::words + 1472, 31}, false},
+    {"frames", "integer", std::string_view{carried::words + 1503, 39}, true},
+    {"at", "json", std::string_view{carried::words + 1542, 21}, true},
+    {"from", "number", std::string_view{carried::words + 1563, 142}, true},
+    {"until", "number", std::string_view{carried::words + 1705, 28}, true},
+    {"to", "json", std::string_view{carried::words + 1733, 173}, true},
+    {"fps", "integer", std::string_view{carried::words + 1906, 171}, true},
+    {"webp", "integer", std::string_view{carried::words + 2077, 72}, true},
+    {"svg", "bool", std::string_view{carried::words + 2149, 98}, true},
+    {"device", "string", std::string_view{carried::words + 2247, 279}, true},
 }};
-inline constexpr std::array<meng::agent::control::Parameter, 5> parameters_document_insert{{
-    {"value", "json", "the object or step to insert", false},
-    {"index", "integer", "before which element (none: at the end)", true},
-    {"file", "path", "a <name>.animation.xdef.json (with `pointer`)", true},
-    {"pointer", "string", "the array's JSON pointer: /objects, /program/items (with `file`)", true},
-    {"node", "string", "the node it goes into: `<doc>/objects`, a step with steps (`<doc>/program`)", true},
+inline constexpr std::array<meng::agent::control::Parameter, 6> parameters_document_set{{
+    {"value", "json", std::string_view{carried::words + 2526, 50}, false},
+    {"file", "path", std::string_view{carried::words + 2576, 45}, true},
+    {"pointer", "string", std::string_view{carried::words + 2621, 55}, true},
+    {"node", "string", std::string_view{carried::words + 2676, 54}, true},
+    {"property", "string", std::string_view{carried::words + 2730, 54}, true},
+    {"written", "string", std::string_view{carried::words + 2784, 121}, true},
+}};
+inline constexpr std::array<meng::agent::control::Parameter, 6> parameters_document_insert{{
+    {"value", "json", std::string_view{carried::words + 2905, 40}, true},
+    {"from", "string", std::string_view{carried::words + 2945, 116}, true},
+    {"index", "integer", std::string_view{carried::words + 3061, 39}, true},
+    {"file", "path", std::string_view{carried::words + 3100, 45}, true},
+    {"pointer", "string", std::string_view{carried::words + 3145, 64}, true},
+    {"node", "string", std::string_view{carried::words + 3209, 75}, true},
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 3> parameters_document_remove{{
-    {"file", "path", "a <name>.animation.xdef.json (with `pointer`)", true},
-    {"pointer", "string", "its JSON pointer (with `file`)", true},
-    {"node", "string", "its address, as `tree` gives it", true},
+    {"file", "path", std::string_view{carried::words + 3284, 45}, true},
+    {"pointer", "string", std::string_view{carried::words + 3329, 30}, true},
+    {"node", "string", std::string_view{carried::words + 3359, 31}, true},
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 6> parameters_document_move{{
-    {"index", "integer", "before which element of where it goes (as it is before the move)", false},
-    {"file", "path", "a <name>.animation.xdef.json (with `pointer` and `to`)", true},
-    {"pointer", "string", "its JSON pointer (with `file`)", true},
-    {"to", "string", "the array's JSON pointer (with `file`)", true},
-    {"node", "string", "its address (with `into`)", true},
-    {"into", "string", "the node it goes into (with `node`)", true},
+    {"index", "integer", std::string_view{carried::words + 3390, 64}, false},
+    {"file", "path", std::string_view{carried::words + 3454, 54}, true},
+    {"pointer", "string", std::string_view{carried::words + 3508, 30}, true},
+    {"to", "string", std::string_view{carried::words + 3538, 38}, true},
+    {"node", "string", std::string_view{carried::words + 3576, 25}, true},
+    {"into", "string", std::string_view{carried::words + 3601, 35}, true},
+}};
+inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_document_edit{{
+    {"edits", "json", std::string_view{carried::words + 3636, 197}, false},
+}};
+inline constexpr std::array<std::string_view, 2> examples_document_example{{
+    "{\"op\":\"document.example\",\"name\":\"bounce\"}",
+    "{\"op\":\"document.example\",\"uses\":\"stagger\"}",
+}};
+inline constexpr std::array<std::string_view, 2> examples_document_format{{
+    "{\"op\":\"document.format\"}",
+    "{\"op\":\"document.format\",\"part\":\"moves\"}",
 }};
 inline constexpr std::array<std::string_view, 1> examples_document_check{{
-    "{\"op\":\"document.check\",\"file\":\"studio/examples/bounce.animation.xdef.json\"}",
+    "{\"op\":\"document.check\",\"file\":\"bounce.animation.xdef.json\"}",
 }};
 inline constexpr std::array<std::string_view, 1> examples_document_sample{{
     "{\"op\":\"document.sample\",\"file\":\"studio/examples/bounce.animation.xdef.json\",\"at\":[0.6,1.2,1.8]}",
@@ -71,11 +127,20 @@ inline constexpr std::array<std::string_view, 1> examples_document_sample{{
 inline constexpr std::array<std::string_view, 1> examples_document_at{{
     "{\"op\":\"document.at\",\"file\":\"studio/examples/bounce.animation.xdef.json\",\"at\":0.5,\"object\":\"ball\"}",
 }};
+inline constexpr std::array<std::string_view, 1> examples_character_pack{{
+    "{\"op\":\"character.pack\",\"out\":\"figure.glb\",\"from\":[{\"file\":\"body.glb\",\"clips\":[\"Idle_Loop\"],\"author\":\"Quaternius\",\"licence\":\"CC0-1.0\"}]}",
+}};
+inline constexpr std::array<std::string_view, 1> examples_document_character{{
+    "{\"op\":\"document.character\",\"node\":\"character-reach/world/figure\",\"time\":1.5}",
+}};
+inline constexpr std::array<std::string_view, 1> examples_document_key{{
+    "{\"op\":\"document.key\",\"node\":\"character-reach/world/figure\",\"joint\":\"spine\",\"time\":2.4,\"by\":{\"axis\":[0,1,0],\"degrees\":12}}",
+}};
 inline constexpr std::array<std::string_view, 1> examples_document_vary{{
     "{\"op\":\"document.vary\",\"file\":\"studio/examples/bounce.animation.xdef.json\",\"set\":\"/program/items/0/duration\",\"value\":[0.8,1.2,1.6],\"out\":\"bounce-duration\"}",
 }};
 inline constexpr std::array<std::string_view, 1> examples_document_render{{
-    "{\"op\":\"document.render\",\"file\":\"studio/examples/bounce.animation.xdef.json\",\"out\":\"bounce\",\"frames\":5}",
+    "{\"op\":\"document.render\",\"file\":\"bounce.animation.xdef.json\",\"out\":\"bounce\",\"to\":\"apng\",\"fps\":30}",
 }};
 inline constexpr std::array<std::string_view, 2> examples_document_set{{
     "{\"op\":\"document.set\",\"file\":\"bounce.animation.xdef.json\",\"pointer\":\"/objects/1/fill\",\"value\":\"#3366ff\"}",
@@ -90,23 +155,47 @@ inline constexpr std::array<std::string_view, 1> examples_document_remove{{
 inline constexpr std::array<std::string_view, 1> examples_document_move{{
     "{\"op\":\"document.move\",\"file\":\"bounce.animation.xdef.json\",\"pointer\":\"/program/items/5\",\"to\":\"/program/items\",\"index\":0}",
 }};
+inline constexpr std::array<std::string_view, 1> examples_document_edit{{
+    "{\"op\":\"document.edit\",\"edits\":[{\"op\":\"document.set\",\"file\":\"bounce.animation.xdef.json\",\"pointer\":\"/objects/0/fill\",\"value\":\"#ff6600\"},{\"op\":\"document.set\",\"file\":\"bounce.animation.xdef.json\",\"pointer\":\"/objects/0/at\",\"value\":[200,120]}]}",
+}};
+inline constexpr std::array<meng::agent::control::Way, 1> next_document_format{{
+    {"a whole document to begin from", "{\"op\":\"document.example\",\"name\":\"bounce\"}"},
+}};
 
 // Check, sample, point into, vary and render hanim animation documents (<name>.animation.xdef.json) headless, as the `hanim` command by each operation's name (`hanim document.check --file FILE`) or a tool of `hanim mcp`: a line of record each, exit 0 done, 1 the document's problems, 2 arguments that make no request. Operating a running host's Engine is hanim's own catalog; authoring in code is hanim's C++ API.
-inline constexpr std::array<meng::agent::control::CatalogEntry, 9> catalog{{
+inline constexpr std::array<meng::agent::control::CatalogEntry, 16> catalog{{
+    {{"document.example", openas::Effect::read, false}, "A whole document to begin from: the text of one of those the command carries, by its `name`; without one, the list — each with what its program does and its shapes, those using a word given (`uses`) alone", parameters_document_example, "json", meng::agent::control::Cost::instant, "", false, false, false, examples_document_example},
+    {{"document.format", openas::Effect::read, false}, "What a document is made of, a part at a time: without `part` the parts, a line each; with one, that part whole and an example of it that reads", parameters_document_format, "json", meng::agent::control::Cost::instant, "", false, false, false, examples_document_format, "", next_document_format},
     {{"document.check", openas::Effect::read, false}, "The document's plan (duration, tracks, segments, markers, stage size) and the operations it took, or every problem at its JSON pointer (syntax at line and column)", parameters_document_check, "json", meng::agent::control::Cost::bounded, "", false, false, false, examples_document_check},
     {{"document.sample", openas::Effect::read, false}, "Every object at given moments: drawn or not, position, scale, rotation, fill, group opacity and the bounds it covers", parameters_document_sample, "json", meng::agent::control::Cost::bounded, "", false, false, false, examples_document_sample},
     {{"document.at", openas::Effect::read, false}, "What governs a moment someone points at: the steps that run then (of one object, if given), innermost first — each one's JSON pointer, start, end, how far through it is, the objects it moves and its own JSON: what to change to change what is seen", parameters_document_at, "json", meng::agent::control::Cost::bounded, "", false, false, false, examples_document_at},
+    {{"character.pack", openas::Effect::reversible, false}, "A body and named clips of glTF files with the same skeleton (joints' names alike) made into one small .glb, each file's name, SHA-256, author and licence written in it (asset.copyright, asset.extras)", parameters_character_pack, "json", meng::agent::control::Cost::heavy, "delete the written file", false, false, false, examples_character_pack},
+    {{"document.character", openas::Effect::read, false}, "A character of a document's world at a moment: each joint's place and turn in the world and how it is turned beyond what plays, the file's clips, how much of each look is left (degrees) and how far each reach ended from its place (metres)", parameters_document_character, "json", meng::agent::control::Cost::bounded, "", false, false, false, examples_document_character},
+    {{"document.key", openas::Effect::reversible, false}, "Key a character's joint at a moment: how it is turned beyond what plays; the key there changed, or one put in its place in time (going on by the ease it divides), the joint's keys made when it has none; without a rotation, as it is turned there; one change", parameters_document_key, "json", meng::agent::control::Cost::bounded, "the key before, or the key or the joint's keys taken out", false, false, false, examples_document_key},
     {{"document.vary", openas::Effect::reversible, false}, "Alternatives a person picks from by looking: one value (at a JSON pointer) set several ways, every variant drawn at the same moments, a row each under the document as written — a sheet, each variant's document, and a report with each one's duration, frame hashes or problems", parameters_document_vary, "json", meng::agent::control::Cost::heavy, "delete the written files", false, false, false, examples_document_vary},
-    {{"document.render", openas::Effect::reversible, false}, "The stage drawn at evenly spaced or given moments: PNG frames (and SVG), a strip of them, an optional animated WebP and a report with each frame's pixel hash and objects", parameters_document_render, "json", meng::agent::control::Cost::heavy, "delete the written files", false, false, false, examples_document_render},
-    {{"document.set", openas::Effect::reversible, false}, "Set one value of a document — by `file` and a JSON `pointer`, or by a designed subject's `node` and its `property` — the text changed there alone, the whole document read before it is written; null takes an optional member out", parameters_document_set, "json", meng::agent::control::Cost::bounded, "document.set with the answer's `before`", false, false, false, examples_document_set},
+    {{"document.export", openas::Effect::reversible, false}, "The stage as a Lottie animation, baked at a rate: every part a shape layer with its place, outline, fill and stroke keyed where they change, the background a solid under them; the keyframes and bytes it took beside the document's", parameters_document_export, "json", meng::agent::control::Cost::heavy, "delete the written file", false, false, false, {}},
+    {{"document.render", openas::Effect::reversible, false}, "The stage drawn at evenly spaced or given moments, on every core or the graphics card: PNG frames (and SVG), a strip of them (up to 64, on one sheet that can be looked at whole), animations in the formats asked for (WebP and PNG lossless, GIF; `held` counts the frames the same as the one before, which WebP and PNG store once and show longer) and a report with each frame's pixel hash and objects (up to 24 are in the answer too)", parameters_document_render, "json", meng::agent::control::Cost::heavy, "delete the written files", false, false, false, examples_document_render},
+    {{"document.set", openas::Effect::reversible, false}, "Set one value of a document — by `file` and a JSON `pointer`, or by a designed subject's `node` and its `property` — the text changed there alone, the whole document read before it is written; null takes an optional member out. Of a designed project's directory, a document may also be an animation made in code, named by module and export (`src/shots/walk.ts#walk`): the value is then changed where its module writes it, evaluated again, and written only if it comes out; a computed value is refused with where it is computed", parameters_document_set, "json", meng::agent::control::Cost::bounded, "document.set with the answer's `before` (content made in code: the answer's `undo` request, which gives the bytes back)", false, false, false, examples_document_set},
     {{"document.insert", openas::Effect::reversible, false}, "Insert an object or a step: a value into an array — by `file` and the array's `pointer`, or into a designed subject's `node` (a document's objects, a sequence's steps) — at `index` or at its end", parameters_document_insert, "json", meng::agent::control::Cost::bounded, "document.remove of the answer's `pointer`", false, false, false, examples_document_insert},
     {{"document.remove", openas::Effect::reversible, false}, "Take out an object, a step or an optional member — by `file` and `pointer`, or by a designed subject's `node`", parameters_document_remove, "json", meng::agent::control::Cost::bounded, "document.insert of the answer's `before` at its `pointer`", false, false, false, examples_document_remove},
     {{"document.move", openas::Effect::reversible, false}, "Move an object or a step to another place in an array — by `file`, `pointer` and the array `to`, or by a designed subject's `node` and the node `into` — before `index`", parameters_document_move, "json", meng::agent::control::Cost::bounded, "document.move back to the answer's `from`", false, false, false, examples_document_move},
+    {{"document.edit", openas::Effect::reversible, false}, "Several edits of one document as one change: each a request of document.set, .insert, .remove or .move, worked out on the text the ones before it left; the document is read, opened and written once, and taken back as one, the last first", parameters_document_edit, "json", meng::agent::control::Cost::bounded, "the answer's undo: each edit's, the last first", false, false, false, examples_document_edit},
 }};
 
+inline constexpr std::array<std::string_view, 3> steps_make_an_animation{{
+    "{\"op\":\"document.example\",\"name\":\"bounce\"}",
+    "{\"op\":\"document.check\",\"file\":\"bounce.animation.xdef.json\"}",
+    "{\"op\":\"document.render\",\"file\":\"bounce.animation.xdef.json\",\"out\":\"bounce\",\"to\":\"apng\",\"fps\":30}",
+}};
 inline constexpr std::array<std::string_view, 2> steps_check_and_look{{
     "{\"op\":\"document.check\",\"file\":\"studio/examples/bounce.animation.xdef.json\"}",
     "{\"op\":\"document.render\",\"file\":\"studio/examples/bounce.animation.xdef.json\",\"out\":\"bounce\",\"frames\":5}",
+}};
+inline constexpr std::array<std::string_view, 4> steps_pose_a_character{{
+    "{\"op\":\"document.character\",\"node\":\"character-reach/world/figure\",\"time\":0}",
+    "{\"op\":\"document.insert\",\"node\":\"character-reach/world/figure/plays\",\"value\":{\"clip\":\"wave\",\"start\":2.4}}",
+    "{\"op\":\"document.key\",\"node\":\"character-reach/world/figure\",\"joint\":\"chest\",\"time\":2.6,\"by\":{\"axis\":[1,0,0],\"degrees\":10}}",
+    "{\"op\":\"document.character\",\"node\":\"character-reach/world/figure\",\"time\":2.6}",
 }};
 inline constexpr std::array<std::string_view, 1> steps_sample_the_moments{{
     "{\"op\":\"document.sample\",\"file\":\"studio/examples/bounce.animation.xdef.json\",\"at\":[0.6,1.2,1.8]}",
@@ -121,12 +210,14 @@ inline constexpr std::array<std::string_view, 2> steps_change_a_value{{
     "{\"op\":\"document.check\",\"file\":\"studio/examples/bounce.animation.xdef.json\"}",
     "{\"op\":\"document.at\",\"file\":\"studio/examples/bounce.animation.xdef.json\",\"at\":0.5,\"object\":\"ball\"}",
 }};
-inline constexpr std::array<meng::agent::control::Task, 5> guide_tasks{{
-    {"check-and-look", "Check a document, then look at five of its frames", steps_check_and_look, "Start from an example close to the task: twenty, each composed from hanim's recipe library (`studio/examples/README.md`). Write `<name>.animation.xdef.json`: the stage, and objects each with a stable id, a shape (`rect`, `circle`, `ellipse`, `polygon`, `star`, SVG `path` data, a `formula` in LaTeX — its terms nodes by address, a term's LaTeX written through `props` — or a `graph` of functions of x on axes); a `world` behind them is a 3D stage of nodes (box, sphere, cylinder, surface, axes or a glTF file) moved by `place_to`, `turn_to`, `turn_through`, `scale3_to`, `color3_to` and seen by a camera (`camera_orbit`, `camera_dolly`, `camera_look`), a fill or a stroke and where it stands. The program is steps: the recipes (entrances, exits, cues, idle loops, moves) for the common motions, `move_to`, `scale_to`, `morph` and the like with an ease or a spring for the rest, composed in `sequence`, `parallel`, `stagger` and `loop`. Put a `marker` at each moment the task names. `document.check` answers the plan, or every problem at its JSON pointer: fix them all, then check again; a composition hanim refuses (two recipes with effects on one object at once) is said there too. `document.render` with `frames` (8 is a good strip) gives the frames, a strip of them and a report with each frame's pixel hash: look at the whole course, not only its ends, as entrances appear only when they begin and later objects draw over earlier ones in the document's order. With `svg` each frame is written as SVG too: vectors at any size, to read exact positions, paths and colours rather than estimate them from pixels, and a frame's `islands` counts what had to stay pixels (none in the examples). The strip shows the motion asked for; keep the document, its samples and its strip's frame hashes as the record."},
-    {"sample-the-moments", "Read every object's numbers at the moments that matter and between them", steps_sample_the_moments, "`document.sample` at the markers and between them gives positions, scales, rotations, fills, opacity and bounds: the numbers to hold against the task (where things end, how high, when, how many times). Every object stays where the task allows: compare the bounds at many moments against the stage."},
-    {"find-the-step-at-a-moment", "Name the steps that govern a moment the person points at", steps_find_the_step_at_a_moment, "When the person points at a moment (and an object), such as \"here it is too slow\" or \"this bounce is too high\", `document.at` names the steps that govern it, innermost first. Change the innermost one's numbers at its JSON pointer, not a guess at which step it is; check, sample and render again, and show the person the same moment before and after."},
-    {"try-values-side-by-side", "Draw one value set several ways, a row each, for the person to choose from", steps_try_values_side_by_side, "When the right value is a matter of taste (how high, how long, which ease), it is not picked for the person: `document.vary` draws each beside the document as written, a row each at the same moments. Show them the sheet, and apply the row they choose (its document is written beside it)."},
-    {"change-a-value", "Change one number or colour of a document where it is, and look at the moment it shows", steps_change_a_value, "`document.set` writes one value at its JSON pointer and leaves the rest of the file as it was, byte for byte; the whole document is read first, so a value it refuses is answered with the problem at its pointer and nothing is written. Its answer's `before` is the value to set back. Render or sample the moment it governs before and after."},
+inline constexpr std::array<meng::agent::control::Task, 7> guide_tasks{{
+    {"make-an-animation", "Make an animation: begin from an example, write the document, check it, render it to a file", steps_make_an_animation, std::string_view{carried::words + 3833, 765}},
+    {"check-and-look", "Check a document, then look at five of its frames", steps_check_and_look, std::string_view{carried::words + 4598, 1976}},
+    {"pose-a-character", "Give a glTF file's character something to do: a clip, something to look at, a joint turned at a moment", steps_pose_a_character, std::string_view{carried::words + 6574, 597}},
+    {"sample-the-moments", "Read every object's numbers at the moments that matter and between them", steps_sample_the_moments, std::string_view{carried::words + 7171, 297}},
+    {"find-the-step-at-a-moment", "Name the steps that govern a moment the person points at", steps_find_the_step_at_a_moment, std::string_view{carried::words + 7468, 349}},
+    {"try-values-side-by-side", "Draw one value set several ways, a row each, for the person to choose from", steps_try_values_side_by_side, std::string_view{carried::words + 7817, 287}},
+    {"change-a-value", "Change one number or colour of a document where it is, and look at the moment it shows", steps_change_a_value, std::string_view{carried::words + 8104, 338}},
 }};
 inline constexpr meng::agent::control::Guide guide{"Check, sample, point into, vary and render hanim animation documents (<name>.animation.xdef.json) headless, as the `hanim` command by each operation's name (`hanim document.check --file FILE`) or a tool of `hanim mcp`: a line of record each, exit 0 done, 1 the document's problems, 2 arguments that make no request. Operating a running host's Engine is hanim's own catalog; authoring in code is hanim's C++ API.", guide_tasks};
 }  // namespace hanim::studio
@@ -134,14 +225,21 @@ inline constexpr meng::agent::control::Guide guide{"Check, sample, point into, v
 // The listing (studio.ops.json), as written beside this file, after its mark (mlibs.apart: data a page
 // carries apart until it is first read — a reader asks for it through mlibs::apart::present).
 namespace hanim::studio::carried {
-inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "14144\0" "" R"listing({
+inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "25585\0" "" R"listing({
   "kind": "omui.ops",
   "version": 2,
   "product": "studio",
   "doc": "Check, sample, point into, vary and render hanim animation documents (<name>.animation.xdef.json) headless, as the `hanim` command by each operation's name (`hanim document.check --file FILE`) or a tool of `hanim mcp`: a line of record each, exit 0 done, 1 the document's problems, 2 arguments that make no request. Operating a running host's Engine is hanim's own catalog; authoring in code is hanim's C++ API.",
   "tools": [
+    {"name": "document.example", "description": "A whole document to begin from: the text of one of those the command carries, by its `name`; without one, the list — each with what its program does and its shapes, those using a word given (`uses`) alone", "effect": "read", "person": false, "delegated": false, "cost": "instant", "undo": "", "undoable": false, "cancellable": false, "result": "json",
+     "examples": [{"op":"document.example","name":"bounce"}, {"op":"document.example","uses":"stagger"}],
+     "inputSchema": {"type": "object", "properties": {"name": {"type": "string", "description": "an example's: bounce"}, "uses": {"type": "string", "description": "a step, a recipe or a shape a document uses: move_to, fade_out, stagger, path"}}, "required": []}},
+    {"name": "document.format", "description": "What a document is made of, a part at a time: without `part` the parts, a line each; with one, that part whole and an example of it that reads", "effect": "read", "person": false, "delegated": false, "cost": "instant", "undo": "", "undoable": false, "cancellable": false, "result": "json",
+     "next": [{"why": "a whole document to begin from", "request": {"op":"document.example","name":"bounce"}}],
+     "examples": [{"op":"document.format"}, {"op":"document.format","part":"moves"}],
+     "inputSchema": {"type": "object", "properties": {"part": {"type": "string", "description": "shapes, combine, links, text, fill, composing, moves, entrances, cues, ease, emitters, look, stage, world, cloud, character, document"}}, "required": []}},
     {"name": "document.check", "description": "The document's plan (duration, tracks, segments, markers, stage size) and the operations it took, or every problem at its JSON pointer (syntax at line and column)", "effect": "read", "person": false, "delegated": false, "cost": "bounded", "undo": "", "undoable": false, "cancellable": false, "result": "json",
-     "examples": [{"op":"document.check","file":"studio/examples/bounce.animation.xdef.json"}],
+     "examples": [{"op":"document.check","file":"bounce.animation.xdef.json"}],
      "inputSchema": {"type": "object", "properties": {"file": {"type": "string", "description": "a file or directory path: a <name>.animation.xdef.json"}}, "required": ["file"]}},
     {"name": "document.sample", "description": "Every object at given moments: drawn or not, position, scale, rotation, fill, group opacity and the bounds it covers", "effect": "read", "person": false, "delegated": false, "cost": "bounded", "undo": "", "undoable": false, "cancellable": false, "result": "json",
      "examples": [{"op":"document.sample","file":"studio/examples/bounce.animation.xdef.json","at":[0.6,1.2,1.8]}],
@@ -149,30 +247,55 @@ inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "14144\0" "" R"li
     {"name": "document.at", "description": "What governs a moment someone points at: the steps that run then (of one object, if given), innermost first — each one's JSON pointer, start, end, how far through it is, the objects it moves and its own JSON: what to change to change what is seen", "effect": "read", "person": false, "delegated": false, "cost": "bounded", "undo": "", "undoable": false, "cancellable": false, "result": "json",
      "examples": [{"op":"document.at","file":"studio/examples/bounce.animation.xdef.json","at":0.5,"object":"ball"}],
      "inputSchema": {"type": "object", "properties": {"file": {"type": "string", "description": "a file or directory path"}, "at": {"type": "number", "description": "the moment in seconds"}, "object": {"type": "string", "description": "only the steps that move this object"}}, "required": ["file", "at"]}},
+    {"name": "character.pack", "description": "A body and named clips of glTF files with the same skeleton (joints' names alike) made into one small .glb, each file's name, SHA-256, author and licence written in it (asset.copyright, asset.extras)", "effect": "reversible", "person": false, "delegated": false, "cost": "heavy", "undo": "delete the written file", "undoable": false, "cancellable": false, "result": "json",
+     "examples": [{"op":"character.pack","out":"figure.glb","from":[{"file":"body.glb","clips":["Idle_Loop"],"author":"Quaternius","licence":"CC0-1.0"}]}],
+     "inputSchema": {"type": "object", "properties": {"from": {"description": "a list, the body first: {file, clips (none: all), author, licence}"}, "out": {"type": "string", "description": "a file or directory path: the .glb written"}, "textures": {"type": "boolean", "description": "keep the body's textures (left out by default)"}}, "required": ["from", "out"]}},
+    {"name": "document.character", "description": "A character of a document's world at a moment: each joint's place and turn in the world and how it is turned beyond what plays, the file's clips, how much of each look is left (degrees) and how far each reach ended from its place (metres)", "effect": "read", "person": false, "delegated": false, "cost": "bounded", "undo": "", "undoable": false, "cancellable": false, "result": "json",
+     "examples": [{"op":"document.character","node":"character-reach/world/figure","time":1.5}],
+     "inputSchema": {"type": "object", "properties": {"node": {"type": "string", "description": "the character's node: <doc>/world/<node>; `<doc>` is the file `<doc>.animation.xdef.json`, where the command runs"}, "time": {"type": "number", "description": "the moment in seconds (none: 0)"}}, "required": ["node"]}},
+    {"name": "document.key", "description": "Key a character's joint at a moment: how it is turned beyond what plays; the key there changed, or one put in its place in time (going on by the ease it divides), the joint's keys made when it has none; without a rotation, as it is turned there; one change", "effect": "reversible", "person": false, "delegated": false, "cost": "bounded", "undo": "the key before, or the key or the joint's keys taken out", "undoable": false, "cancellable": false, "result": "json",
+     "examples": [{"op":"document.key","node":"character-reach/world/figure","joint":"spine","time":2.4,"by":{"axis":[0,1,0],"degrees":12}}],
+     "inputSchema": {"type": "object", "properties": {"node": {"type": "string", "description": "the character's node: <doc>/world/<node>"}, "joint": {"type": "string", "description": "the joint, by its name"}, "time": {"type": "number", "description": "seconds"}, "to": {"description": "the turn beyond what plays, in the joint's own space: [x, y, z, w], or {\"axis\": [x, y, z], \"degrees\": d}"}, "by": {"description": "more than it is turned there now, in its own space"}, "world": {"description": "the turn it is to have in the world: what a hand on a 3D handle asks"}, "ease": {"type": "string", "description": "from this key to the next (none: as it is)"}}, "required": ["node", "joint", "time"]}},
     {"name": "document.vary", "description": "Alternatives a person picks from by looking: one value (at a JSON pointer) set several ways, every variant drawn at the same moments, a row each under the document as written — a sheet, each variant's document, and a report with each one's duration, frame hashes or problems", "effect": "reversible", "person": false, "delegated": false, "cost": "heavy", "undo": "delete the written files", "undoable": false, "cancellable": false, "result": "json",
      "examples": [{"op":"document.vary","file":"studio/examples/bounce.animation.xdef.json","set":"/program/items/0/duration","value":[0.8,1.2,1.6],"out":"bounce-duration"}],
      "inputSchema": {"type": "object", "properties": {"file": {"type": "string", "description": "a file or directory path"}, "set": {"type": "string", "description": "the JSON pointer of the value to vary (a key the step lacks is added)"}, "value": {"description": "each value, as JSON, one --value each (15 at most)"}, "out": {"type": "string", "description": "a file or directory path: the prefix of the files written"}, "frames": {"type": "integer", "description": "evenly spaced over the longest variant (8 by default)"}, "at": {"description": "given moments instead"}}, "required": ["file", "set", "value", "out"]}},
-    {"name": "document.render", "description": "The stage drawn at evenly spaced or given moments: PNG frames (and SVG), a strip of them, an optional animated WebP and a report with each frame's pixel hash and objects", "effect": "reversible", "person": false, "delegated": false, "cost": "heavy", "undo": "delete the written files", "undoable": false, "cancellable": false, "result": "json",
-     "examples": [{"op":"document.render","file":"studio/examples/bounce.animation.xdef.json","out":"bounce","frames":5}],
-     "inputSchema": {"type": "object", "properties": {"file": {"type": "string", "description": "a file or directory path"}, "out": {"type": "string", "description": "a file or directory path: the prefix of the files written"}, "frames": {"type": "integer", "description": "1 … 240 evenly spaced (9 by default)"}, "at": {"description": "given moments instead"}, "webp": {"type": "integer", "description": "frames a second of an animated WebP"}, "svg": {"type": "boolean", "description": "each frame as SVG too (vectors at any size; what SVG cannot say kept as pixels, counted per frame)"}}, "required": ["file", "out"]}},
-    {"name": "document.set", "description": "Set one value of a document — by `file` and a JSON `pointer`, or by a designed subject's `node` and its `property` — the text changed there alone, the whole document read before it is written; null takes an optional member out", "effect": "reversible", "person": false, "delegated": false, "cost": "bounded", "undo": "document.set with the answer's `before`", "undoable": false, "cancellable": false, "result": "json",
+    {"name": "document.export", "description": "The stage as a Lottie animation, baked at a rate: every part a shape layer with its place, outline, fill and stroke keyed where they change, the background a solid under them; the keyframes and bytes it took beside the document's", "effect": "reversible", "person": false, "delegated": false, "cost": "heavy", "undo": "delete the written file", "undoable": false, "cancellable": false, "result": "json",
+     "inputSchema": {"type": "object", "properties": {"file": {"type": "string", "description": "a file or directory path"}, "out": {"type": "string", "description": "a file or directory path: the Lottie file written (`.json`)"}, "to": {"type": "string", "description": "the format: \"lottie\" (the default and, for now, the only one)"}, "fps": {"type": "number", "description": "frames a second it is baked at (30 by default, 1 … 120): the animation agrees with the stage at every frame and is a line between"}, "duration": {"type": "number", "description": "seconds of a program that loops forever (its own length otherwise)"}}, "required": ["file", "out"]}},
+    {"name": "document.render", "description": "The stage drawn at evenly spaced or given moments, on every core or the graphics card: PNG frames (and SVG), a strip of them (up to 64, on one sheet that can be looked at whole), animations in the formats asked for (WebP and PNG lossless, GIF; `held` counts the frames the same as the one before, which WebP and PNG store once and show longer) and a report with each frame's pixel hash and objects (up to 24 are in the answer too)", "effect": "reversible", "person": false, "delegated": false, "cost": "heavy", "undo": "delete the written files", "undoable": false, "cancellable": false, "result": "json",
+     "examples": [{"op":"document.render","file":"bounce.animation.xdef.json","out":"bounce","to":"apng","fps":30}],
+     "inputSchema": {"type": "object", "properties": {"file": {"type": "string", "description": "a file or directory path"}, "out": {"type": "string", "description": "a file or directory path: the prefix of the files written"}, "frames": {"type": "integer", "description": "1 … 7200 evenly spaced (9 by default)"}, "at": {"description": "given moments instead"}, "from": {"type": "number", "description": "seconds: only what is from here on; with `fps`, the whole's own frames, numbered as they are in it, so that a part drawn again takes its place"}, "until": {"type": "number", "description": "seconds: … and before here"}, "to": {"description": "the animations written beside the frames: \"webp\" (lossless), \"apng\" (`<out>.png`, lossless), \"gif\" (one palette), or a list of them; \"frames\" alone (the default) writes none"}, "fps": {"type": "integer", "description": "frames a second of the animations (30 by default); with no `frames` or `at`, the frames of the length at this rate, one each 1/fps from the start: two seconds at 30 are 60"}, "webp": {"type": "integer", "description": "frames a second of an animated WebP: the same as `to: \"webp\"` with `fps`"}, "svg": {"type": "boolean", "description": "each frame as SVG too (vectors at any size; what SVG cannot say kept as pixels, counted per frame)"}, "device": {"type": "string", "description": "what draws a document seen through its look (bloom, a shutter, points of light): \"auto\" (the default: the graphics card, or the CPU where there is none; the answer's `drawn_on` says which, `no_device` why not), \"gpu\", or \"cpu\" (many times slower, the same bytes on every machine)"}}, "required": ["file", "out"]}},
+    {"name": "document.set", "description": "Set one value of a document — by `file` and a JSON `pointer`, or by a designed subject's `node` and its `property` — the text changed there alone, the whole document read before it is written; null takes an optional member out. Of a designed project's directory, a document may also be an animation made in code, named by module and export (`src/shots/walk.ts#walk`): the value is then changed where its module writes it, evaluated again, and written only if it comes out; a computed value is refused with where it is computed", "effect": "reversible", "person": false, "delegated": false, "cost": "bounded", "undo": "document.set with the answer's `before` (content made in code: the answer's `undo` request, which gives the bytes back)", "undoable": false, "cancellable": false, "result": "json",
      "examples": [{"op":"document.set","file":"bounce.animation.xdef.json","pointer":"/objects/1/fill","value":"#3366ff"}, {"op":"document.set","node":"bounce/objects/ball","property":"fill","value":"#3366ff"}],
-     "inputSchema": {"type": "object", "properties": {"value": {"description": "the new value (null: an optional member taken out)"}, "file": {"type": "string", "description": "a file or directory path: a <name>.animation.xdef.json (with `pointer`)"}, "pointer": {"type": "string", "description": "the value's JSON pointer: /objects/1/fill (with `file`)"}, "node": {"type": "string", "description": "a node's address, as `tree` gives it (with `property`)"}, "property": {"type": "string", "description": "the property's name, as `props` gives it (with `node`)"}}, "required": ["value"]}},
+     "inputSchema": {"type": "object", "properties": {"value": {"description": "the new value (null: an optional member taken out)"}, "file": {"type": "string", "description": "a file or directory path: a <name>.animation.xdef.json (with `pointer`)"}, "pointer": {"type": "string", "description": "the value's JSON pointer: /objects/1/fill (with `file`)"}, "node": {"type": "string", "description": "a node's address, as `tree` gives it (with `property`)"}, "property": {"type": "string", "description": "the property's name, as `props` gives it (with `node`)"}, "written": {"type": "string", "description": "of content made in code: the literal to write, as a taken-back change answers it (`'#fff'`, `1.10`); it must give `value`"}}, "required": ["value"]}},
     {"name": "document.insert", "description": "Insert an object or a step: a value into an array — by `file` and the array's `pointer`, or into a designed subject's `node` (a document's objects, a sequence's steps) — at `index` or at its end", "effect": "reversible", "person": false, "delegated": false, "cost": "bounded", "undo": "document.remove of the answer's `pointer`", "undoable": false, "cancellable": false, "result": "json",
      "examples": [{"op":"document.insert","file":"bounce.animation.xdef.json","pointer":"/program/items","value":{"do":"fade_out","object":"star"}}],
-     "inputSchema": {"type": "object", "properties": {"value": {"description": "the object or step to insert"}, "index": {"type": "integer", "description": "before which element (none: at the end)"}, "file": {"type": "string", "description": "a file or directory path: a <name>.animation.xdef.json (with `pointer`)"}, "pointer": {"type": "string", "description": "the array's JSON pointer: /objects, /program/items (with `file`)"}, "node": {"type": "string", "description": "the node it goes into: `<doc>/objects`, a step with steps (`<doc>/program`)"}}, "required": ["value"]}},
+     "inputSchema": {"type": "object", "properties": {"value": {"description": "the object or step to insert (or `from`)"}, "from": {"type": "string", "description": "a node's address (an object, a node, a step): a copy of it is put in, its source as written, under a name of its own"}, "index": {"type": "integer", "description": "before which element (none: at the end)"}, "file": {"type": "string", "description": "a file or directory path: a <name>.animation.xdef.json (with `pointer`)"}, "pointer": {"type": "string", "description": "the array's JSON pointer: /objects, /program/items (with `file`)"}, "node": {"type": "string", "description": "the node it goes into: `<doc>/objects`, a step with steps (`<doc>/program`)"}}, "required": []}},
     {"name": "document.remove", "description": "Take out an object, a step or an optional member — by `file` and `pointer`, or by a designed subject's `node`", "effect": "reversible", "person": false, "delegated": false, "cost": "bounded", "undo": "document.insert of the answer's `before` at its `pointer`", "undoable": false, "cancellable": false, "result": "json",
      "examples": [{"op":"document.remove","file":"bounce.animation.xdef.json","pointer":"/program/items/5"}],
      "inputSchema": {"type": "object", "properties": {"file": {"type": "string", "description": "a file or directory path: a <name>.animation.xdef.json (with `pointer`)"}, "pointer": {"type": "string", "description": "its JSON pointer (with `file`)"}, "node": {"type": "string", "description": "its address, as `tree` gives it"}}, "required": []}},
     {"name": "document.move", "description": "Move an object or a step to another place in an array — by `file`, `pointer` and the array `to`, or by a designed subject's `node` and the node `into` — before `index`", "effect": "reversible", "person": false, "delegated": false, "cost": "bounded", "undo": "document.move back to the answer's `from`", "undoable": false, "cancellable": false, "result": "json",
      "examples": [{"op":"document.move","file":"bounce.animation.xdef.json","pointer":"/program/items/5","to":"/program/items","index":0}],
-     "inputSchema": {"type": "object", "properties": {"index": {"type": "integer", "description": "before which element of where it goes (as it is before the move)"}, "file": {"type": "string", "description": "a file or directory path: a <name>.animation.xdef.json (with `pointer` and `to`)"}, "pointer": {"type": "string", "description": "its JSON pointer (with `file`)"}, "to": {"type": "string", "description": "the array's JSON pointer (with `file`)"}, "node": {"type": "string", "description": "its address (with `into`)"}, "into": {"type": "string", "description": "the node it goes into (with `node`)"}}, "required": ["index"]}}
+     "inputSchema": {"type": "object", "properties": {"index": {"type": "integer", "description": "before which element of where it goes (as it is before the move)"}, "file": {"type": "string", "description": "a file or directory path: a <name>.animation.xdef.json (with `pointer` and `to`)"}, "pointer": {"type": "string", "description": "its JSON pointer (with `file`)"}, "to": {"type": "string", "description": "the array's JSON pointer (with `file`)"}, "node": {"type": "string", "description": "its address (with `into`)"}, "into": {"type": "string", "description": "the node it goes into (with `node`)"}}, "required": ["index"]}},
+    {"name": "document.edit", "description": "Several edits of one document as one change: each a request of document.set, .insert, .remove or .move, worked out on the text the ones before it left; the document is read, opened and written once, and taken back as one, the last first", "effect": "reversible", "person": false, "delegated": false, "cost": "bounded", "undo": "the answer's undo: each edit's, the last first", "undoable": false, "cancellable": false, "result": "json",
+     "examples": [{"op":"document.edit","edits":[{"op":"document.set","file":"bounce.animation.xdef.json","pointer":"/objects/0/fill","value":"#ff6600"},{"op":"document.set","file":"bounce.animation.xdef.json","pointer":"/objects/0/at","value":[200,120]}]}],
+     "inputSchema": {"type": "object", "properties": {"edits": {"description": "the edits in order, each as its own request: [{\"op\":\"document.insert\",\"node\":\"bounce/objects\",\"value\":{…}}, {\"op\":\"document.set\",\"node\":\"bounce/objects/ball\",\"property\":\"fill\",\"value\":\"#ff6600\"}]"}}, "required": ["edits"]}}
   ],
   "tiers": [],
   "tasks": [
-    {"name": "check-and-look", "summary": "Check a document, then look at five of its frames", "doc": "Start from an example close to the task: twenty, each composed from hanim's recipe library (`studio/examples/README.md`). Write `<name>.animation.xdef.json`: the stage, and objects each with a stable id, a shape (`rect`, `circle`, `ellipse`, `polygon`, `star`, SVG `path` data, a `formula` in LaTeX — its terms nodes by address, a term's LaTeX written through `props` — or a `graph` of functions of x on axes); a `world` behind them is a 3D stage of nodes (box, sphere, cylinder, surface, axes or a glTF file) moved by `place_to`, `turn_to`, `turn_through`, `scale3_to`, `color3_to` and seen by a camera (`camera_orbit`, `camera_dolly`, `camera_look`), a fill or a stroke and where it stands. The program is steps: the recipes (entrances, exits, cues, idle loops, moves) for the common motions, `move_to`, `scale_to`, `morph` and the like with an ease or a spring for the rest, composed in `sequence`, `parallel`, `stagger` and `loop`. Put a `marker` at each moment the task names. `document.check` answers the plan, or every problem at its JSON pointer: fix them all, then check again; a composition hanim refuses (two recipes with effects on one object at once) is said there too. `document.render` with `frames` (8 is a good strip) gives the frames, a strip of them and a report with each frame's pixel hash: look at the whole course, not only its ends, as entrances appear only when they begin and later objects draw over earlier ones in the document's order. With `svg` each frame is written as SVG too: vectors at any size, to read exact positions, paths and colours rather than estimate them from pixels, and a frame's `islands` counts what had to stay pixels (none in the examples). The strip shows the motion asked for; keep the document, its samples and its strip's frame hashes as the record.", "steps": [
+    {"name": "make-an-animation", "summary": "Make an animation: begin from an example, write the document, check it, render it to a file", "doc": "A document is JSON: `version` 1, `size` [width, height], `background`, `objects` (each an `id`, a `shape`, a `fill` or a `stroke`, `at` its centre in pixels) and one `program` of steps: `{\"do\":\"sequence\",\"items\":[…]}` one after another, `parallel` together, `stagger` one start after another; `move_to`, `fade_out` and the rest each with an `object`, a `duration` in seconds and an `ease`. `document.example` gives a whole one to change; `document.format` lists what else a document can say (text, particles, bloom, a world in space, time turned back), each told when asked for; `document.check` says every problem at its place and what is there instead; `document.render` with `to` and `fps` writes the animation, `<out>.png` for apng, `<out>.webp`, `<out>.gif`.", "steps": [
+      {"op":"document.example","name":"bounce"},
+      {"op":"document.check","file":"bounce.animation.xdef.json"},
+      {"op":"document.render","file":"bounce.animation.xdef.json","out":"bounce","to":"apng","fps":30}
+    ]},
+    {"name": "check-and-look", "summary": "Check a document, then look at five of its frames", "doc": "Start from an example close to the task (`document.example`): each composed from hanim's recipe library. Write `<name>.animation.xdef.json`: the stage, and objects each with a stable id, a shape (`rect`, `circle`, `ellipse`, `polygon`, `star`, SVG `path` data, `combine` (others' outlines, live), `line` and `trace` (between others, the way one has gone), a `formula` in LaTeX — its terms nodes by address, a term's LaTeX written through `props` — or a `graph` of functions of x on axes); a `world` behind them is a 3D stage of nodes (box, sphere, cylinder, surface, axes or a glTF file) moved by `place_to`, `turn_to`, `turn_through`, `scale3_to`, `color3_to` and seen by a camera (`camera_to`, `camera_through`, `camera_orbit`, `camera_dolly`, `camera_hand`, `focus_to`; its points places or followed nodes and joints), a fill or a stroke and where it stands. The program is steps: the recipes (entrances, exits, cues, idle loops, moves) for the common motions, `move_to`, `scale_to`, `morph` and the like with an ease or a spring for the rest, composed in `sequence`, `parallel`, `stagger` and `loop`. Put a `marker` at each moment the task names. `document.check` answers the plan, or every problem at its JSON pointer: fix them all, then check again; a composition hanim refuses (two recipes with effects on one object at once) is said there too. `document.render` with `frames` (8 is a good strip) gives the frames, a strip of them and a report with each frame's pixel hash: look at the whole course, not only its ends, as entrances appear only when they begin and later objects draw over earlier ones in the document's order. With `svg` each frame is written as SVG too: vectors at any size, to read exact positions, paths and colours rather than estimate them from pixels, and a frame's `islands` counts what had to stay pixels (none in the examples). The strip shows the motion asked for; keep the document, its samples and its strip's frame hashes as the record.", "steps": [
       {"op":"document.check","file":"studio/examples/bounce.animation.xdef.json"},
       {"op":"document.render","file":"studio/examples/bounce.animation.xdef.json","out":"bounce","frames":5}
+    ]},
+    {"name": "pose-a-character", "summary": "Give a glTF file's character something to do: a clip, something to look at, a joint turned at a moment", "doc": "A world's node whose mesh is a skinned glTF has a `character`: `plays` (the file's clips one after another, each gone over to in `fade` seconds), `turns` (joints turned beyond them by keys), `looks` and `reaches` (a joint that looks at, or is brought to, another node or a place). Its lists are nodes: insert into `<doc>/world/<node>/plays`, `turns`, `looks`, `reaches`. `document.character` reads the pose at any moment — the joints' names, the clips, how far each reach ended — and `document.key` turns a joint there. The pose is a function of the time, so moments may be asked in any order.", "steps": [
+      {"op":"document.character","node":"character-reach/world/figure","time":0},
+      {"op":"document.insert","node":"character-reach/world/figure/plays","value":{"clip":"wave","start":2.4}},
+      {"op":"document.key","node":"character-reach/world/figure","joint":"chest","time":2.6,"by":{"axis":[1,0,0],"degrees":10}},
+      {"op":"document.character","node":"character-reach/world/figure","time":2.6}
     ]},
     {"name": "sample-the-moments", "summary": "Read every object's numbers at the moments that matter and between them", "doc": "`document.sample` at the markers and between them gives positions, scales, rotations, fills, opacity and bounds: the numbers to hold against the task (where things end, how high, when, how many times). Every object stays where the task allows: compare the bounds at many moments against the stage.", "steps": [
       {"op":"document.sample","file":"studio/examples/bounce.animation.xdef.json","at":[0.6,1.2,1.8]}
@@ -193,5 +316,5 @@ inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "14144\0" "" R"li
 }  // namespace hanim::studio::carried
 
 export namespace hanim::studio {
-inline constexpr std::string_view listing{carried::listing + 23, 14144};
+inline constexpr std::string_view listing{carried::listing + 23, 25585};
 }  // namespace hanim::studio

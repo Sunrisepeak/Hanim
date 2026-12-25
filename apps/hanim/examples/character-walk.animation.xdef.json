@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "size": [480, 300],
+  "background": "#e9ebf2",
+  "objects": [],
+  "world": {
+    "camera": { "at": [5.2, 2.2, 4.4], "look": [0.4, 0.9, 0.6], "fov": 40 },
+    "light": [-0.5, -1, -0.45],
+    "shadows": true,
+    "nodes": [
+      { "id": "floor", "mesh": { "box": [12, 0.04, 12] }, "color": "#c9cddb", "at": [0, -0.02, 0] },
+      {
+        "id": "figure",
+        "mesh": { "gltf": "mannequin.glb" },
+        "at": [0, 0, -2.4],
+        "character": {
+          "gaits": ["walk", "run"],
+          "goes": [
+            { "to": [0, 0], "start": 0.6 },
+            { "to": [2.2, 2.2], "start": 2.4, "gait": "run" }
+          ],
+          "plays": [
+            { "clip": "idle" },
+            { "clip": "wave", "on": "upper_chest", "start": 1.2, "until": 2.4, "fade": 0.3 }
+          ]
+        }
+      }
+    ]
+  },
+  "program": { "do": "wait", "duration": 6 }
+}

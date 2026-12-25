@@ -133,6 +133,13 @@ private:
     seconds duration_{0};
 };
 
+// ── a way through values at their times ────────────────────────────────────
+
+// Smooth all along: no stop at a value it passes through, at rest at its two ends, and never past a value (Fritsch and
+// Carlson's monotone cubic, by the harmonic mean of the slopes about each; two values alike are stood still between).
+// `times` rise, one a value; before the first and after the last it stands there.
+[[nodiscard]] double smooth_through(std::span<const double> times, std::span<const double> values, double time) noexcept;
+
 // ── spring ─────────────────────────────────────────────────────────────────
 
 struct SpringParams {

@@ -65,7 +65,7 @@ std::expected<ObjectDescription,PathImportFailure> object_from_paths(std::string
     object.parts.push_back({.id=std::move(root)});
     for(const auto& part:parts) {
         PartDescription described{.id=part.id,.parent=part.parent.empty()?object.parts.front().id:part.parent,.local=part.local,
-            .fill=part.fill,.stroke=part.stroke};
+            .fill=part.fill,.stroke=part.stroke,.fill_rule=part.fill_rule};
         if(!part.path.verbs.empty()) {
             auto imported=import_path(part.path,limits);
             if(!imported)return std::unexpected(imported.error());

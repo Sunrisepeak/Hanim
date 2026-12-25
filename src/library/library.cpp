@@ -6,7 +6,8 @@ import mlibs.log;
 import mlibs.trace;
 
 namespace hanim::detail {
-struct MorphEndpoints { Transform2D from, to; std::optional<Rgba> from_fill, to_fill; std::optional<PartStroke> from_stroke, to_stroke; };
+struct MorphEndpoints { Transform2D from, to; std::optional<Rgba> from_fill, to_fill; std::optional<PartStroke> from_stroke, to_stroke;
+                        mlibs::geom::FillRule from_rule = mlibs::geom::FillRule::nonzero, to_rule = mlibs::geom::FillRule::nonzero; };
 struct PropertyValue { Vec2 vector; double scalar = 0; Rgba color; ch::Lanes lanes{}; bool rotation = false; };
 struct PropertyEndpoints { PropertyValue from, to; std::optional<std::array<Rotation, 2>> controls; };
 struct ChannelRun { std::size_t first=0, count=0; };
@@ -16,9 +17,11 @@ struct ObjectMorphData {
     std::vector<MorphContourInfo> contours;
     std::vector<MorphEndpoints> states;
     std::vector<PreparedShapeMorph> shapes;
+    std::vector<ContourEnds> ends;  // one a contour
     std::vector<ShapeCubic> static_cubics;
     std::size_t cubic_count = 0;
     PointPath translation_path;
+    double apart=0;
     std::vector<PropertyChannelInfo> channels;
     std::vector<PropertyEndpoints> channel_values;
     std::vector<ChannelRun> channel_runs;
@@ -62,6 +65,7 @@ bool valid(MorphOptions options) noexcept {
         options.max_contours && options.max_contours <= (1u<<16) &&
         options.max_cubics && options.max_cubics <= (1u<<20) &&
         options.shape.point_path.valid() && options.translation_path.valid() && options.max_route_segments<=(1u<<20) &&
+        std::isfinite(options.apart) && options.apart>=0 && options.apart<=0.5 &&
         std::isfinite(options.match.distance) && options.match.distance>=0 && std::isfinite(options.match.size) && options.match.size>=0;
 }
 struct CurveInput { ShapeContour view; std::vector<ShapeSegment> owned; };
@@ -75,6 +79,7 @@ struct PartInput {
     std::optional<PartStroke> stroke;
     std::vector<PartDeformer> deformers;
     std::vector<CurveInput> contours;
+    mlibs::geom::FillRule fill_rule = mlibs::geom::FillRule::nonzero;
 };
 // A value channel's value carried from the frame an animation continues from.
 struct CarriedValue { std::string part; ch::Id id; ch::Lanes lanes{}; };
@@ -260,7 +265,7 @@ std::expected<Input,MorphFailure> snapshot_input(const Snapshot& snapshot, Morph
         const auto index = static_cast<std::uint32_t>(result.parts.size());
         if (part.contours.size() > options.max_contours - contours) return std::unexpected(failure(MorphError::contour_budget,index));
         contours += part.contours.size();
-        PartInput item; item.id=part.id; item.ref=part.ref; item.parent=visit.parent; item.local=part.local; item.fill=part.fill; item.stroke=part.stroke;
+        PartInput item; item.id=part.id; item.ref=part.ref; item.parent=visit.parent; item.local=part.local; item.fill=part.fill; item.stroke=part.stroke; item.fill_rule=part.fill_rule;
         item.deformers=part.deformers;
         item.contours.reserve(part.contours.size()); item.children.reserve(part.children.size());
         for (std::size_t ordinal=0;ordinal<part.contours.size();++ordinal) {
@@ -292,7 +297,7 @@ std::expected<Input,MorphFailure> frame_input(FrameView frame, MorphOptions opti
             return std::unexpected(failure(MorphError::invalid_frame,i));
         if (info.parent==invalid_object_slot) { ++roots; root=static_cast<std::uint32_t>(i); }
         else if (info.parent>=frame.parts.size() || info.parent==i) return std::unexpected(failure(MorphError::invalid_frame,i));
-        PartInput item; item.id=info.id; item.ref=info.from_ref; item.parent=info.parent; item.local=part.local; item.fill=part.fill; item.stroke=part.stroke;
+        PartInput item; item.id=info.id; item.ref=info.from_ref; item.parent=info.parent; item.local=part.local; item.fill=part.fill; item.stroke=part.stroke; item.fill_rule=part.fill_rule;
         item.deformers.assign(info.deformers.begin(),info.deformers.end());
         item.contours.reserve(info.contour_count);
         const auto part_first_cubic=first_cubic;
@@ -308,7 +313,16 @@ std::expected<Input,MorphFailure> frame_input(FrameView frame, MorphOptions opti
                 return std::unexpected(failure(MorphError::invalid_frame,i,j));
             const auto cubics=undeformed ? info.base.subspan(first_cubic-part_first_cubic,range.cubic_count)
                                          : frame.cubics.subspan(first_cubic,range.cubic_count);
-            CurveInput curve; curve.owned.reserve(cubics.size());
+            // At an end of the animation before: that end's contour as it was given.
+            const ContourEnds::End* end=nullptr;
+            if (frame.ends.size()==frame.contours.size() && (frame.progress==0 || frame.progress==1) && (info.deformers.empty() || undeformed))
+                end=frame.progress==0 ? &frame.ends[first_contour+j].from : &frame.ends[first_contour+j].to;
+            CurveInput curve;
+            if (end && !end->segments.empty()) {
+                curve.owned=end->segments; curve.view={end->start,curve.owned,range.closed};
+                item.contours.push_back(std::move(curve)); first_cubic+=range.cubic_count; continue;
+            }
+            curve.owned.reserve(cubics.size());
             for (std::size_t k=0;k<cubics.size();++k) {
                 const auto& cubic=cubics[k];
                 // Connected: each cubic ends where the next begins (round to the first, when closed).
@@ -361,7 +375,9 @@ std::expected<std::vector<ContourPlan>,MorphFailure> pair_contours(const PartInp
     std::vector<ContourPlan> plans;
     if (pairing==ContourPairing::strict) {
         if (source.contours.size()!=target.contours.size()) return std::unexpected(failure(MorphError::contour_count_mismatch,part));
-        for (std::size_t index=0;index<source.contours.size();++index) plans.push_back({index,index});
+        // What a morph before closed into a point stays one: nothing to move, nothing drawn.
+        for (std::size_t index=0;index<source.contours.size();++index)
+            if (!is_point(source.contours[index].view) || !is_point(target.contours[index].view)) plans.push_back({index,index});
         return plans;
     }
     // hanim.core's pairing (shared with drawings' glyphs), with this part's pins.
@@ -382,8 +398,20 @@ std::expected<std::vector<ContourPlan>,MorphFailure> pair_contours(const PartInp
     return plans;
 }
 
+// A value written before this holds through it: the frame it continues from carries it, unwritten here, at where it was
+// left (`parts` as in the source).
+void carry_values(detail::ObjectMorphData& data, const Input& source) {
+    for(const auto& carried:source.values) {
+        const auto owner=std::ranges::find(source.parts,carried.part,&PartInput::id);
+        if(owner==source.parts.end())continue;
+        const auto part=static_cast<std::size_t>(owner-source.parts.begin());
+        if(std::ranges::any_of(data.value_slots,[&](const ValueSlot& slot){return slot.part==part && slot.id.name==carried.id.name;}))continue;
+        data.value_slots.push_back({part,carried.id,data.value_count,carried.lanes});data.value_count+=carried.id.lanes;
+    }
+}
+
 std::expected<std::shared_ptr<detail::ObjectMorphData>,MorphFailure>
-compile(Input from, Input to, MorphOptions options, bool property_only = false) {
+compile(Input from, Input to, MorphOptions options, bool property_only = false, bool carried = true) {
     if (from.parts.size()!=to.parts.size()) return std::unexpected(failure(MorphError::part_set_mismatch));
     const auto count=from.parts.size();
     std::vector<std::size_t> a(count),b(count),matched(count);
@@ -423,7 +451,9 @@ compile(Input from, Input to, MorphOptions options, bool property_only = false) 
             return std::unexpected(failure(MorphError::contour_budget,i));
         result->ids.push_back(x.id);
         result->parts.push_back({{},x.ref,y.ref,x.parent,result->contours.size(),plans->size()});
-        result->states.push_back({x.local,y.local,x.fill,y.fill,x.stroke,y.stroke});
+        result->states.push_back({x.local,y.local,x.fill,y.fill,x.stroke,y.stroke,x.fill_rule,y.fill_rule});
+        // Something goes or comes: the course is shared out.
+        if(x.fill && y.fill && !x.contours.empty() && (x.fill->a>0)!=(y.fill->a>0))result->apart=options.apart;
         std::optional<bool> reversed;
         // Pairs first: a grown contour runs the way their targets were turned.
         for (std::size_t j=0;j<plans->size();++j) {
@@ -447,6 +477,12 @@ compile(Input from, Input to, MorphOptions options, bool property_only = false) 
                 reversed=shape->target_reversed();
             }
             result->contours.push_back({static_cast<std::uint32_t>(i),j,result->cubic_count,shape->segment_count(),shape->closed()});
+            const auto given=[](const PartInput& part,std::size_t contour)->ContourEnds::End {
+                if (contour==none) return {};
+                const auto& view=part.contours[contour].view;
+                return {view.start,{view.segments.begin(),view.segments.end()}};
+            };
+            result->ends.push_back({given(x,plan.from),given(y,plan.to)});
             result->cubic_count+=shape->segment_count(); result->shapes.push_back(std::move(*shape));
         }
     }
@@ -498,6 +534,7 @@ compile(Input from, Input to, MorphOptions options, bool property_only = false) 
         result->shapes.clear();
     }
     set_bases();
+    if(carried)carry_values(*result,from);  // a timeline does so itself, after what it writes
     mlibs::trace::count("morph.parts",static_cast<double>(count),"hanim.library");
     mlibs::trace::count("morph.cubics",static_cast<double>(result->cubic_count),"hanim.library");
     return result;
@@ -554,7 +591,7 @@ std::expected<MorphOptions,MorphFailure> timeline_options(std::span<const Proper
 std::expected<std::shared_ptr<const detail::ObjectMorphData>,MorphFailure> compile_timeline(
     Input source,std::span<const PropertyClip> clips,MorphOptions options,PropertyTimelineLimits limits) {
     const PropertyIndex index(source);
-    auto prepared=compile(source,source,options,true);if(!prepared)return std::unexpected(prepared.error());
+    auto prepared=compile(source,source,options,true,false);if(!prepared)return std::unexpected(prepared.error());
     auto data=std::move(*prepared);
     std::vector<std::size_t> order(clips.size()),last(source.parts.size()*4,none),value_last;
     std::iota(order.begin(),order.end(),std::size_t{0});
@@ -666,15 +703,7 @@ std::expected<std::shared_ptr<const detail::ObjectMorphData>,MorphFailure> compi
             }
         }
     }
-    // A value written before this timeline holds through it: the frame it
-    // continues from carries it, unwritten here, at where it was left.
-    for(const auto& carried:source.values) {
-        const auto owner=std::ranges::find(source.parts,carried.part,&PartInput::id);
-        if(owner==source.parts.end())continue;
-        const auto part=static_cast<std::size_t>(owner-source.parts.begin());
-        if(std::ranges::any_of(data->value_slots,[&](const ValueSlot& slot){return slot.part==part && slot.id.name==carried.id.name;}))continue;
-        data->value_slots.push_back({part,carried.id,data->value_count,carried.lanes});data->value_count+=carried.id.lanes;
-    }
+    carry_values(*data,source);
     // One run per part/channel. Sampling finds just its current segment rather
     // than replaying every earlier writer or allocating a mutable pose cache.
     std::vector<std::size_t> sorted(data->channels.size());std::iota(sorted.begin(),sorted.end(),std::size_t{0});
@@ -709,27 +738,7 @@ void apply_deformers(const detail::ObjectMorphData& data, std::span<ShapeCubic> 
             if (slot.part==deformation.part && slot.id.name==deformer.channel && slot.id.lanes==lanes)
                 for (std::size_t lane=0;lane<lanes;++lane) amount[lane]=values[slot.offset+lane];
         for (auto& lane:amount) lane=std::clamp(lane,-largest,largest);
-        const auto anchor=deformer.anchor;
-        const auto* weight=deformation.weights.data();
-        for (auto& cubic:cubics.subspan(deformation.first_cubic,deformation.cubic_count))
-            for (auto* point:{&cubic.start,&cubic.control1,&cubic.control2,&cubic.end}) {
-                const double share=*weight++;
-                if (share==0) continue;
-                switch (deformer.kind) {
-                    case DeformKind::displace: point->x+=share*amount[0]; point->y+=share*amount[1]; break;
-                    case DeformKind::scale:
-                        point->x=anchor.x+(point->x-anchor.x)*(1+share*(amount[0]-1));
-                        point->y=anchor.y+(point->y-anchor.y)*(1+share*(amount[1]-1));
-                        break;
-                    case DeformKind::rotate: {
-                        const double angle=share*amount[0], cosine=mlibs::math::det::cos(angle), sine=mlibs::math::det::sin(angle);
-                        const double across=point->x-anchor.x, down=point->y-anchor.y;
-                        point->x=anchor.x+across*cosine-down*sine; point->y=anchor.y+across*sine+down*cosine;
-                        break;
-                    }
-                }
-            }
-        // A contour's seams stay shared: each start is the previous end, moved alike.
+        deform_points(deformer.kind,deformer.anchor,amount,cubics.subspan(deformation.first_cubic,deformation.cubic_count),deformation.weights);
     }
 }
 // A layer's value over the channel's current one; a nonfinite result leaves it.
@@ -780,6 +789,29 @@ std::string_view property_channel_name(PropertyChannel channel) noexcept {
         case PropertyChannel::fill:return "fill";
         case PropertyChannel::value:return "value";
     }return "unknown";
+}
+void deform_points(DeformKind kind, Vec2 anchor, std::array<double,2> amount, std::span<ShapeCubic> cubics, std::span<const double> weights) noexcept {
+    const bool weighed=!weights.empty();
+    const auto* weight=weights.data();
+    for (auto& cubic:cubics)
+        for (auto* point:{&cubic.start,&cubic.control1,&cubic.control2,&cubic.end}) {
+            const double share=weighed?*weight++:1.0;
+            if (share==0) continue;
+            switch (kind) {
+                case DeformKind::displace: point->x+=share*amount[0]; point->y+=share*amount[1]; break;
+                case DeformKind::scale:
+                    point->x=anchor.x+(point->x-anchor.x)*(1+share*(amount[0]-1));
+                    point->y=anchor.y+(point->y-anchor.y)*(1+share*(amount[1]-1));
+                    break;
+                case DeformKind::rotate: {
+                    const double angle=share*amount[0], cosine=mlibs::math::det::cos(angle), sine=mlibs::math::det::sin(angle);
+                    const double across=point->x-anchor.x, down=point->y-anchor.y;
+                    point->x=anchor.x+across*cosine-down*sine; point->y=anchor.y+across*sine+down*cosine;
+                    break;
+                }
+            }
+        }
+    // A contour's seams stay shared: each start is the previous end, moved alike.
 }
 std::string describe_where(const MorphWhere& where) {
     std::string out;
@@ -879,6 +911,11 @@ std::expected<FrameView,MorphFailure> PreparedObjectAnimation::sample_at(double 
     if (output.parts.size()<needed.parts || output.cubics.size()<needed.cubics || output.values.size()<needed.values)
         return std::unexpected(failure(MorphError::output_too_small));
     const double u=std::clamp(progress,0.0,1.0);
+    // Each value channel where it was left; what this animation writes is written over it.
+    const auto hold_values=[&] {
+        for(const auto& slot:data_->value_slots)
+            std::copy_n(slot.rest.begin(),slot.id.lanes,output.values.begin()+static_cast<std::ptrdiff_t>(slot.offset));
+    };
     if(!data_->channels.empty()) {
         const auto time=seconds(u==1?data_->timeline_duration.count():u*data_->timeline_duration.count());
         // Progress past an end (an overshooting curve) reaches the clips that
@@ -902,9 +939,8 @@ std::expected<FrameView,MorphFailure> PreparedObjectAnimation::sample_at(double 
             if(keep)kept[run]=*value;
         }
         for(std::size_t i=0;i<needed.parts;++i)
-            output.parts[i]={data_->parts[i],data_->states[i].from,data_->states[i].from_fill,data_->states[i].from_stroke};
-        for(const auto& slot:data_->value_slots)
-            std::copy_n(slot.rest.begin(),slot.id.lanes,output.values.begin()+static_cast<std::ptrdiff_t>(slot.offset));
+            output.parts[i]={data_->parts[i],data_->states[i].from,data_->states[i].from_fill,data_->states[i].from_stroke,data_->states[i].from_rule};
+        hold_values();
         if(!exact_source)for(std::size_t run=0;run<data_->channel_runs.size();++run) {
             const auto i=keep?kept_channel[run]:current_channel(*data_,data_->channel_runs[run],time);if(i==none)continue;
             const auto& info=data_->channels[i];
@@ -926,15 +962,16 @@ std::expected<FrameView,MorphFailure> PreparedObjectAnimation::sample_at(double 
         std::ranges::copy(data_->static_cubics,output.cubics.begin());
         apply_deformers(*data_,output.cubics,output.values);
         return FrameView{output.parts.first(needed.parts),data_->contours,output.cubics.first(needed.cubics),u,source_,revision_,identity(),
-                         output.values.first(needed.values),data_->value_slots};
+                         output.values.first(needed.values),data_->value_slots,data_->ends};
     }
     // A property plan's transforms overshoot with the curve; a morph's geometry
     // and every fill stay within the ends.
-    const double moved=data_->static_cubics.empty()?u:progress;
+    const double shaped=data_->apart>0?std::clamp((u-data_->apart/2)/(1-data_->apart),0.,1.):u;
+    const double moved=data_->static_cubics.empty()?shaped:progress;
     auto transform = [&](const detail::MorphEndpoints& state) {
         auto value=lerp(state.from,state.to,moved);
         if (!data_->translation_path.linear()) {
-            const auto position=data_->translation_path.interpolate({state.from.tx,state.from.ty},{state.to.tx,state.to.ty},u);
+            const auto position=data_->translation_path.interpolate({state.from.tx,state.from.ty},{state.to.tx,state.to.ty},shaped);
             value.tx=position.x; value.ty=position.y;
         }
         return value;
@@ -944,22 +981,37 @@ std::expected<FrameView,MorphFailure> PreparedObjectAnimation::sample_at(double 
     // core shape plans have already proved the numeric geometry domain.
     for (std::size_t i=0;i<data_->states.size();++i)
         if (!finite(transform(data_->states[i]))) return std::unexpected(failure(MorphError::nonfinite_transform,i));
+    // How far a part's fill is along: one that only comes or goes has its share of the course.
+    const auto filled=[&](const detail::MorphEndpoints& state) {
+        const bool from=state.from_fill && state.from_fill->a>0,to=state.to_fill && state.to_fill->a>0;
+        if(data_->apart<=0)return u;
+        if(from==to)return shaped;
+        return std::clamp((from?u:u-(1-data_->apart))/data_->apart,0.,1.);
+    };
     for (std::size_t i=0;i<needed.parts;++i) {
         const auto& state=data_->states[i];
-        output.parts[i]={data_->parts[i],transform(state),state.from_fill ? std::optional<Rgba>(lerp(*state.from_fill,*state.to_fill,u)) : std::nullopt,
+        // Caps, joins and the fill rule are the source's until the target is reached.
+        const bool reached=u>=1;
+        output.parts[i]={data_->parts[i],transform(state),state.from_fill ? std::optional<Rgba>(lerp(*state.from_fill,*state.to_fill,filled(state))) : std::nullopt,
                          state.from_stroke ? std::optional<PartStroke>(PartStroke{lerp(state.from_stroke->color,state.to_stroke->color,u),
-                                                                                  lerp(state.from_stroke->width,state.to_stroke->width,u)})
-                                           : std::nullopt};
+                                                                                  lerp(state.from_stroke->width,state.to_stroke->width,u),
+                                                                                  (reached?state.to_stroke:state.from_stroke)->cap,
+                                                                                  (reached?state.to_stroke:state.from_stroke)->join,
+                                                                                  lerp(state.from_stroke->miter_limit,state.to_stroke->miter_limit,u)})
+                                           : std::nullopt,
+                         reached?state.to_rule:state.from_rule};
     }
     if (!data_->static_cubics.empty()) std::ranges::copy(data_->static_cubics,output.cubics.begin());
     else for (std::size_t i=0;i<data_->shapes.size();++i) {
         const auto& range=data_->contours[i];
-        const auto sampled=data_->shapes[i].sample(u,output.cubics.subspan(range.first_cubic,range.cubic_count));
+        const auto sampled=data_->shapes[i].sample(shaped,output.cubics.subspan(range.first_cubic,range.cubic_count));
         // With a private prepared shape, finite clamped u and its exact
         // prechecked span this cannot fail; a violation is an internal bug,
         // never a partially returned successful/failed frame.
         mlibs::log::invariant(sampled.has_value(),"prepared object morph shape invariant");
     }
-    return FrameView{output.parts.first(needed.parts),data_->contours,output.cubics.first(needed.cubics),u,source_,revision_,identity()};
+    hold_values();
+    return FrameView{output.parts.first(needed.parts),data_->contours,output.cubics.first(needed.cubics),u,source_,revision_,identity(),
+                     output.values.first(needed.values),data_->value_slots,data_->ends};
 }
 } // namespace hanim

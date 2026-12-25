@@ -78,7 +78,7 @@ bool legs_still(const FrameView& frame) {
 }
 }  // namespace
 
-UTest cases{"hanim.library.deform", [] {
+static UTest cases{"hanim.library.deform", [] {
 
     "a selection weighs its points: full inside, falling off to none"_test = [] {
         expect(crossbar.weight({50, 50}) == 1 && crossbar.weight({20, 50}) == 0 &&

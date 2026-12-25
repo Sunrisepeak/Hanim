@@ -6,7 +6,7 @@ The rules of the whole system (layers, single owners, agent-native design, deter
 
 - The one owner of general animation, layer 2: values, curves, channels, representations, orchestration, playback and recipes. Nobody else implements them; a gap found elsewhere is filled here.
 - It depends on mlibs and, for drawing (the bridge `modules/visual`, and `modules/rhi`), on mrender; never on a UI framework, the specification or a game.
-- Packages are `sunrisepeak.hanim.<name>`, modules `hanim.<name>` (D-292): the one stated exception to "the package is its primary module".
+- Packages are `sunrisepeak.hanim.<name>`, modules `hanim.<name>`: the one stated exception to "the package is its primary module".
 
 ## Rules of this repository
 
@@ -36,4 +36,4 @@ Run through the governor (90% of the machine at most): `hanim-devtools govern --
 
 - [STATUS.md](STATUS.md): this repository's open tasks and reds, at most 200 lines, a row a task (≤ 600 characters, with its evidence).
 - A commit is one checkpoint with its evidence in the body; its subject at most 100 characters. Work arrives on the `design` branch's pull request; it merges with a merge commit only at release quality, after mlibs and mrender. The repository is outside the organisation: its train upgrades are a manual step.
-- Detail lives in [docs/](docs); the README stays within 100 lines.
+- Detail lives in [docs/](docs); the README stays within 50 lines.

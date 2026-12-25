@@ -53,7 +53,8 @@ Program leave(const ObjectInput& object, const Timing& t, PropertyTargets away) 
 PropertyTargets offset(Vec2 by) { return {.offset = by}; }
 PropertyTargets scaled(Vec2 by) { return {.scale_factor = by}; }
 PropertyTargets turned(double by) { return {.rotation_offset = by}; }
-PropertyTargets still() { return {.offset = Vec2{0, 0}}; }
+// Nothing moved: a layer of nothing, added to where it is, so that another step may move it meanwhile.
+PropertyTargets still() { return {.offset = Vec2{0, 0}, .blend = Blend::add}; }
 
 // A pose relative to rest as the relative writes that reach it: only what
 // the pose changes (nothing: the still pose, an opacity-only course).
@@ -62,7 +63,7 @@ PropertyTargets targets_of(const PresencePose& pose) {
     if (pose.offset != Vec2{0, 0}) out.offset = pose.offset;
     if (pose.scale != Vec2{1, 1}) out.scale_factor = pose.scale;
     if (pose.rotation != 0) out.rotation_offset = pose.rotation;
-    if (!out.offset && !out.scale_factor && !out.rotation_offset) out.offset = Vec2{0, 0};
+    if (!out.offset && !out.scale_factor && !out.rotation_offset) return still();
     return out;
 }
 // The writes that come back from it.
@@ -71,8 +72,17 @@ PropertyTargets back_of(const PresencePose& pose) {
     if (pose.offset != Vec2{0, 0}) out.offset = Vec2{-pose.offset.x, -pose.offset.y};
     if (pose.scale != Vec2{1, 1}) out.scale_factor = Vec2{1 / pose.scale.x, 1 / pose.scale.y};
     if (pose.rotation != 0) out.rotation_offset = -pose.rotation;
-    if (!out.offset && !out.scale_factor && !out.rotation_offset) out.offset = Vec2{0, 0};
+    if (!out.offset && !out.scale_factor && !out.rotation_offset) return still();
     return out;
+}
+
+// Why hanim.core gives no such course, as a program says it.
+Program refused(PresenceError error) {
+    switch (error) {
+    case PresenceError::invalid_time: return invalid_program(ProgramFailure{ProgramError::invalid_time});
+    case PresenceError::invalid_ease: return invalid_program(ProgramFailure{ProgramError::invalid_ease});
+    default: return bad_value();
+    }
 }
 
 // A course of hanim.core's played on an object: the one definition of every
@@ -82,13 +92,7 @@ Program play_presence(const ObjectInput& object, std::string_view name, const Pr
     chosen.duration = options.duration;
     chosen.ease = options.easing;
     const auto made = presence(name, chosen);
-    if (!made) {
-        switch (made.error()) {
-        case PresenceError::invalid_time: return invalid_program(ProgramFailure{ProgramError::invalid_time});
-        case PresenceError::invalid_ease: return invalid_program(ProgramFailure{ProgramError::invalid_ease});
-        default: return bad_value();
-        }
-    }
+    if (!made) return refused(made.error());
     const Presence& c = *made;
     const Timing t{c.duration, c.ease, options.part};
     if (c.writes) {
@@ -152,94 +156,92 @@ Program spin_out(ObjectInput object, double radians, RecipeOptions options) { re
 Program fold_out(ObjectInput object, RecipeOptions options) { return play_presence(object, "fold_out", {}, options); }
 Program unwrite(ObjectInput object, RecipeOptions options) { return play_presence(object, "unwrite", {}, options); }
 
-// ── Attention ──
+// ── Attention ── (hanim.core's cues: their legs, paces and eases are defined there)
 
+namespace {
+
+// From one pose to the next as the relative writes that make the step: only what changes.
+PropertyTargets step_of(const PresencePose& from, const PresencePose& to) {
+    PropertyTargets out;
+    if (to.offset != from.offset) out.offset = Vec2{to.offset.x - from.offset.x, to.offset.y - from.offset.y};
+    if (to.scale != from.scale) out.scale_factor = Vec2{to.scale.x / from.scale.x, to.scale.y / from.scale.y};
+    if (to.rotation != from.rotation) out.rotation_offset = to.rotation - from.rotation;
+    return out;
+}
+
+// A cue played on an object, a step a leg (a loop's: one round of it).
+Program play_cue(const ObjectInput& object, std::string_view name, CueOptions values, const RecipeOptions& options) {
+    values.duration = options.duration;
+    values.ease = options.easing;
+    const auto made = cue(name, values);
+    if (!made) return refused(made.error());
+    const seconds round = made->duration / static_cast<double>(made->rounds);
+    // Its shortest leg still a length of time.
+    const double shortest = std::ranges::min(std::span(made->legs).first(made->count), {}, &CueLeg::share).share;
+    if (round.count() > 0 && round.count() < std::numeric_limits<double>::denorm_min() / shortest) return invalid_program(ProgramFailure{ProgramError::invalid_time});
+    std::vector<Program> steps;
+    for (std::uint32_t turn = 0; turn < made->rounds; ++turn) {
+        PresencePose was;
+        double seen = 1;
+        for (const CueLeg& leg : std::span(made->legs).first(made->count)) {
+            const seconds lasts = round * leg.share;
+            PropertyTargets targets = step_of(was, leg.pose);
+            targets.part = options.part;
+            const bool moves = targets.offset || targets.scale_factor || targets.rotation_offset, fades = leg.opacity != seen;
+            if (!moves && !fades) {
+                steps.push_back(wait(lasts));
+            } else {
+                if (!moves) targets.offset = Vec2{0, 0};
+                auto animation = to(object, std::move(targets)).duration(lasts).easing(leg.ease);
+                if (fades) animation = animation.with_effect(fx::opacity(static_cast<float>(seen), static_cast<float>(leg.opacity)));
+                steps.push_back(std::move(animation));
+            }
+            was = leg.pose, seen = leg.opacity;
+        }
+    }
+    return sequence(std::span<const Program>(steps));
+}
+
+// Whether a step there and back can be written: twice an amount, and one over a factor, still numbers.
+bool can_double(double value) { return std::isfinite(value) && std::abs(value) <= std::numeric_limits<double>::max() / 2; }
+bool can_invert(double value) { return std::isfinite(value) && std::abs(value) > 1.0 / std::numeric_limits<double>::max(); }
+
+}  // namespace
+
+Program pulse(ObjectInput object, Vec2 factor, RecipeOptions options) {
+    return can_invert(factor.x) && can_invert(factor.y) ? play_cue(object, "pulse", {.scale = factor}, options) : bad_value();
+}
+Program shake(ObjectInput object, Vec2 amplitude, RecipeOptions options) {
+    return can_double(amplitude.x) && can_double(amplitude.y) ? play_cue(object, "shake", {.offset = amplitude}, options) : bad_value();
+}
+Program wobble(ObjectInput object, double radians, RecipeOptions options) {
+    return can_double(radians) ? play_cue(object, "wobble", {.radians = radians}, options) : bad_value();
+}
 Program bounce(ObjectInput object, double height, RecipeOptions options) {
-    auto t = timing(options, .8, ease::linear, 4);
-    if (!t) return invalid_program(t.error());
-    if (!finite(height)) return bad_value();
-    // Two hops, the second a third as high: up decelerating, down accelerating, as thrown.
-    const double d = t->duration.count();
-    const auto leg = [&](double dy, double share, Ease e) {
-        PropertyTargets p = offset({0, dy});
-        p.part = t->part;
-        return Program(to(object, std::move(p)).duration(seconds(d * share)).easing(e));
-    };
-    return sequence({leg(-height, .3, ease::out_quad), leg(height, .3, ease::in_quad), leg(-height / 3, .2, ease::out_quad), leg(height / 3, .2, ease::in_quad)});
+    return finite(height) ? play_cue(object, "bounce", {.distance = height}, options) : bad_value();
 }
 Program flash(ObjectInput object, int times, RecipeOptions options) {
-    if (times < 1 || times > 100) return bad_value();
-    auto t = timing(options, .3 * times, ease::in_out_sine, 2.0 * times);
-    if (!t) return invalid_program(t.error());
-    std::vector<Program> legs;
-    const seconds half = t->duration / (2.0 * times);
-    for (int k = 0; k < times; ++k) {
-        legs.push_back(to(object, {.offset = Vec2{0, 0}, .part = t->part}).duration(half).easing(t->easing).with_effect(fx::opacity(1, 0)));
-        legs.push_back(to(object, {.offset = Vec2{0, 0}, .part = t->part}).duration(half).easing(t->easing).with_effect(fx::opacity(0, 1)));
-    }
-    return sequence(std::span<const Program>(legs));
+    return times >= 1 && times <= 100 ? play_cue(object, "flash", {.times = static_cast<std::uint32_t>(times)}, options) : bad_value();
 }
 Program heartbeat(ObjectInput object, double factor, RecipeOptions options) {
-    auto t = timing(options, .9, ease::in_out_sine, 6);
-    if (!t) return invalid_program(t.error());
-    if (!invertible(factor)) return bad_value();
-    // Two beats, the second softer, then a rest before the next.
-    const double d = t->duration.count(), second = 1 + (factor - 1) * .7;
-    const auto beat = [&](double by, double share) {
-        return Program(to(object, {.part = t->part, .scale_factor = Vec2{by, by}}).duration(seconds(d * share)).easing(t->easing));
-    };
-    return sequence({beat(factor, .14), beat(1 / factor, .14), beat(second, .14), beat(1 / second, .28), wait(seconds(d * .3))});
+    return invertible(factor) ? play_cue(object, "heartbeat", {.scale = Vec2{factor, factor}}, options) : bad_value();
 }
-Program rubber_band(ObjectInput object, RecipeOptions options) {
-    auto t = timing(options, .8, ease::in_out_sine, 4);
-    if (!t) return invalid_program(t.error());
-    // Its pose's scale through (1.25, .75), (.75, 1.25), (1.15, .85) and back, each step relative to the last.
-    const std::array<Vec2, 4> poses{Vec2{1.25, .75}, Vec2{.75, 1.25}, Vec2{1.15, .85}, Vec2{1, 1}};
-    const std::array<double, 4> shares{.3, .25, .2, .25};
-    std::vector<Program> legs;
-    Vec2 was{1, 1};
-    for (std::size_t k = 0; k < poses.size(); ++k) {
-        legs.push_back(to(object, {.part = t->part, .scale_factor = Vec2{poses[k].x / was.x, poses[k].y / was.y}})
-                           .duration(t->duration * shares[k])
-                           .easing(t->easing));
-        was = poses[k];
-    }
-    return sequence(std::span<const Program>(legs));
-}
+Program rubber_band(ObjectInput object, RecipeOptions options) { return play_cue(object, "rubber_band", {}, options); }
 Program swing(ObjectInput object, double radians, RecipeOptions options) {
-    auto t = timing(options, 1, ease::in_out_sine, 5);
+    return finite(radians) ? play_cue(object, "swing", {.radians = radians}, options) : bad_value();
+}
+Program tada(ObjectInput object, RecipeOptions options) { return play_cue(object, "tada", {}, options); }
+Program nudge(ObjectInput object, Vec2 by, RecipeOptions options) {
+    return finite(by) ? play_cue(object, "nudge", {.offset = by}, options) : bad_value();
+}
+
+Program turn(ObjectInput object, double radians, RecipeOptions options) {
+    auto t = timing(options, .35, ease::standard);
     if (!t) return invalid_program(t.error());
     if (!finite(radians)) return bad_value();
-    // To r, -0.66r, 0.4r, -0.2r and rest: each swing less.
-    const std::array<double, 5> angles{radians, -.66 * radians, .4 * radians, -.2 * radians, 0};
-    std::vector<Program> legs;
-    double was = 0;
-    for (const double angle : angles) {
-        legs.push_back(to(object, {.part = t->part, .rotation_offset = angle - was}).duration(t->duration / 5.0).easing(t->easing));
-        was = angle;
-    }
-    return sequence(std::span<const Program>(legs));
-}
-Program tada(ObjectInput object, RecipeOptions options) {
-    auto t = timing(options, 1, ease::in_out_sine, 7);
-    if (!t) return invalid_program(t.error());
-    // Shrinks a little turning, grows shaking from side to side, and comes back.
-    const double r = .05;
-    const seconds step = t->duration / 7.0;
-    const auto leg = [&](PropertyTargets p) {
-        p.part = t->part;
-        return Program(to(object, std::move(p)).duration(step).easing(t->easing));
-    };
-    return sequence({leg({.rotation_offset = -r, .scale_factor = Vec2{.9, .9}}), leg({.rotation_offset = 2 * r, .scale_factor = Vec2{1.1 / .9, 1.1 / .9}}),
-                     leg(turned(-2 * r)), leg(turned(2 * r)), leg(turned(-2 * r)), leg(turned(2 * r)),
-                     leg({.rotation_offset = -r, .scale_factor = Vec2{1 / 1.1, 1 / 1.1}})});
-}
-Program nudge(ObjectInput object, Vec2 by, RecipeOptions options) {
-    auto t = timing(options, .5, ease::out_quad, 2);
-    if (!t) return invalid_program(t.error());
-    if (!finite(by)) return bad_value();
-    return sequence({Program(to(object, {.offset = by, .part = t->part}).duration(t->duration * .4).easing(t->easing)),
-                     Program(to(object, {.offset = Vec2{-by.x, -by.y}, .part = t->part}).duration(t->duration * .6).easing(ease::in_out_sine))});
+    auto targets = turned(radians);
+    targets.part = t->part;
+    return change(object, std::move(targets), *t);
 }
 
 // ── Idle loops ──
@@ -251,40 +253,24 @@ std::optional<ProgramFailure> invalid_loop(seconds period, double count) {
     return {};
 }
 }  // namespace
-Program bob(ObjectInput object, double amplitude, seconds period, double count, RecipeOptions options) {
+namespace {
+Program play_loop(const ObjectInput& object, std::string_view name, CueOptions values, seconds period, double count, RecipeOptions options) {
     if (auto e = invalid_loop(period, count)) return invalid_program(*e);
-    auto t = timing({.duration = period, .easing = options.easing, .part = options.part}, period.count(), ease::in_out_sine, 2);
-    if (!t) return invalid_program(t.error());
-    if (!finite(amplitude)) return bad_value();
-    return loop(sequence({Program(to(object, {.offset = Vec2{0, -amplitude}, .part = t->part}).duration(period / 2.0).easing(t->easing)),
-                          Program(to(object, {.offset = Vec2{0, amplitude}, .part = t->part}).duration(period / 2.0).easing(t->easing))}),
-                count);
+    options.duration = period;
+    return loop(play_cue(object, name, std::move(values), options), count);
+}
+}  // namespace
+Program bob(ObjectInput object, double amplitude, seconds period, double count, RecipeOptions options) {
+    return finite(amplitude) ? play_loop(object, "bob", {.distance = amplitude}, period, count, std::move(options)) : bad_value();
 }
 Program breathe(ObjectInput object, double factor, seconds period, double count, RecipeOptions options) {
-    if (auto e = invalid_loop(period, count)) return invalid_program(*e);
-    auto t = timing({.duration = period, .easing = options.easing, .part = options.part}, period.count(), ease::in_out_sine, 2);
-    if (!t) return invalid_program(t.error());
-    if (!invertible(factor)) return bad_value();
-    return loop(sequence({Program(to(object, {.part = t->part, .scale_factor = Vec2{factor, factor}}).duration(period / 2.0).easing(t->easing)),
-                          Program(to(object, {.part = t->part, .scale_factor = Vec2{1 / factor, 1 / factor}}).duration(period / 2.0).easing(t->easing))}),
-                count);
+    return invertible(factor) ? play_loop(object, "breathe", {.scale = Vec2{factor, factor}}, period, count, std::move(options)) : bad_value();
 }
-Program spin(ObjectInput object, seconds period, double count, RecipeOptions options) {
-    if (auto e = invalid_loop(period, count)) return invalid_program(*e);
-    auto t = timing({.duration = period, .easing = options.easing, .part = options.part}, period.count(), ease::linear);
-    if (!t) return invalid_program(t.error());
-    return loop(Program(to(object, {.part = t->part, .rotation_offset = two_pi}).duration(period).easing(t->easing)), count);
-}
+Program spin(ObjectInput object, seconds period, double count, RecipeOptions options) { return play_loop(object, "spin", {}, period, count, std::move(options)); }
 Program sway(ObjectInput object, double radians, seconds period, double count, RecipeOptions options) {
-    if (auto e = invalid_loop(period, count)) return invalid_program(*e);
-    auto t = timing({.duration = period, .easing = options.easing, .part = options.part}, period.count(), ease::in_out_sine, 4);
-    if (!t) return invalid_program(t.error());
-    if (!finite(radians)) return bad_value();
-    const auto leg = [&](double by, double share) {
-        return Program(to(object, {.part = t->part, .rotation_offset = by}).duration(period * share).easing(t->easing));
-    };
-    return loop(sequence({leg(radians, .25), leg(-2 * radians, .5), leg(radians, .25)}), count);
+    return finite(radians) ? play_loop(object, "sway", {.radians = radians}, period, count, std::move(options)) : bad_value();
 }
+Program blink(ObjectInput object, seconds period, double count, RecipeOptions options) { return play_loop(object, "blink", {}, period, count, std::move(options)); }
 Program orbit(ObjectInput object, double radius, seconds period, double count, RecipeOptions options) {
     if (auto e = invalid_loop(period, count)) return invalid_program(*e);
     auto t = timing({.duration = period, .easing = options.easing, .part = options.part}, period.count(), ease::linear);
@@ -297,15 +283,6 @@ Program orbit(ObjectInput object, double radius, seconds period, double count, R
         .cubic_to({-k, -2 * r}, {-r, -r - k}, {-r, -r}).cubic_to({-r, -r + k}, {-k, 0}, {0, 0});
     return loop(Program(follow_path(object, std::move(circle), {.part = t->part}).duration(period).easing(t->easing)), count);
 }
-Program blink(ObjectInput object, seconds period, double count, RecipeOptions options) {
-    if (auto e = invalid_loop(period, count)) return invalid_program(*e);
-    auto t = timing({.duration = period, .easing = options.easing, .part = options.part}, period.count(), ease::in_out_sine, 2);
-    if (!t) return invalid_program(t.error());
-    return loop(sequence({Program(to(object, {.offset = Vec2{0, 0}, .part = t->part}).duration(period / 2.0).easing(t->easing).with_effect(fx::opacity(1, 0))),
-                          Program(to(object, {.offset = Vec2{0, 0}, .part = t->part}).duration(period / 2.0).easing(t->easing).with_effect(fx::opacity(0, 1)))}),
-                count);
-}
-
 // ── Moves ──
 
 Program arc_to(ObjectInput object, Vec2 target, double bend, RecipeOptions options) {
@@ -465,6 +442,7 @@ constexpr std::array catalogue{
     RecipeInfo{"sway", loop, RecipeParam::angle, "degrees", .08, {}, 2.4},
     RecipeInfo{"orbit", loop, RecipeParam::number, "radius", 16, {}, 2},
     RecipeInfo{"blink", loop, RecipeParam::none, {}, 0, {}, 1},
+    RecipeInfo{"turn", move, RecipeParam::angle, "degrees", std::numbers::pi / 2},
 };
 }  // namespace
 
@@ -520,6 +498,7 @@ std::optional<Program> recipe(std::string_view name, ObjectInput object, RecipeV
     if (name == "sway") return sway(std::move(o), n, period, count, options);
     if (name == "orbit") return orbit(std::move(o), n, period, count, options);
     if (name == "blink") return blink(std::move(o), period, count, options);
+    if (name == "turn") return turn(std::move(o), n, options);
     return std::nullopt;
 }
 

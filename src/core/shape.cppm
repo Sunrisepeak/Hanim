@@ -70,6 +70,7 @@ struct ShapeMorphOptions {
     unsigned alignment_samples = 32; // 4..128, phase candidates and witnesses
     bool align_direction = true;
     bool align_start = true;
+    bool pair_features = true;  // unlike shapes: corner to corner, by least work; false: even shares of the two lengths
     PointPath point_path; // after correspondence, in each point's endpoint frame
 };
 
@@ -79,13 +80,17 @@ struct ShapeMeasure {
     double area = 0;
     Vec2   centroid{};
 };
+// Whether a contour is one point (to a billionth of where it is): what a morph closes a contour that has no match into,
+// and grows one from. It draws nothing and pairs with nothing; a plan leaves it out.
+[[nodiscard]] bool is_point(ShapeContour contour) noexcept;
 [[nodiscard]] std::expected<ShapeMeasure, ShapeMorphError> measure(ShapeContour contour, std::size_t max_segments = 4096);
 
 // How two sets of contours correspond (convergence plan §6.8 ③ ⑤), the one
 // rule shape morphs of objects and of drawings (glyphs) share: outlines pair
 // with outlines and holes with holes (winding against the largest), pinned
 // pairs first, then cheapest first — `distance` × centroid distance over the
-// size plus `size` × |log of the area ratio| (ties by ordinal). A contour
+// size plus `size` × (|log of the widths' ratio| + |log of the heights'|),
+// so that a limb and the same limb heavier are a pair (ties by ordinal). A contour
 // left over grows from a point or closes into one: an outline at the nearest
 // outline of the other end, a hole at its own centre. A contour that is a
 // single point is no contour. Pairs come first, then closing, then growing.
@@ -154,6 +159,12 @@ public:
     // temporary vector. Same progress policy as sample; no mutable scratch.
     [[nodiscard]] std::expected<ShapeCubic, ShapeMorphError>
         sample_segment(double progress, std::size_t segment) const noexcept;
+    // Along a turn (D-360, Turn::frame): the far end brought back by the whole turn, the rest interpolated as above,
+    // then carried by the turn at the frame's progress; the ends exactly. One frame serves every contour of a part.
+    [[nodiscard]] std::expected<std::size_t, ShapeMorphError>
+        sample(const Turn::Frame& turn, std::span<ShapeCubic> output) const noexcept;
+    [[nodiscard]] std::expected<ShapeCubic, ShapeMorphError>
+        sample_segment(const Turn::Frame& turn, std::size_t segment) const noexcept;
 
 private:
     std::vector<ShapeCubic> from_, to_;

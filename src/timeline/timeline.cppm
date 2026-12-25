@@ -7,14 +7,19 @@
 // number of them, so an edit never drifts and two machines agree.
 //
 //   :model  time, tracks, clips, keyed properties, markers; what plays when
+//   :markers the marker track: markers by kind, found by time, steps aligned to them (HA6)
 //   :edit   changes made of three steps, each change giving back its inverse
 //   :file   a timeline's JSON read (every problem at its place), written back
 //           and written back as itself
 //   :direct a show's timeline directed from what each step of a history
 //           changed (FE4): a pure function, its rules data (`direction@1`)
+//   :define the kinds a data module imports from "hanim/define" and their
+//           TypeScript declarations
 export module hanim.timeline;
 
 export import :model;
+export import :markers;
 export import :edit;
 export import :file;
 export import :direct;
+export import :define;

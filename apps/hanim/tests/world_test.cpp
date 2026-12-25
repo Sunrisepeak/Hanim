@@ -8,6 +8,7 @@ import std;
 import hanim.studio;
 import hanim.scene;
 import mlibs.hash;
+import mrender.film;  // mrender::mesh::AtMost, on how many threads work is shared
 import mcpplibs.mtest;
 import mcpplibs.os;
 
@@ -36,10 +37,10 @@ std::vector<std::string> asked(agent::Session& session, std::string_view line) {
     return out;
 }
 studio::Studio opened(std::string_view text) {
-    auto document = studio::read(text);
-    expect(fatal(document.has_value())) << (document ? "" : studio::to_text(document.error()));
+    auto document = hanim::document::read(text, studio::extensions());
+    expect(fatal(document.has_value())) << (document ? "" : hanim::document::to_text(document.error()));
     auto made = studio::Studio::open(*document);
-    expect(fatal(made.has_value())) << (made ? "" : studio::to_text(made.error()));
+    expect(fatal(made.has_value())) << (made ? "" : hanim::document::to_text(made.error()));
     return std::move(*made);
 }
 studio::Studio example() { return opened(read_text(examples / "world-orbit.animation.xdef.json")); }
@@ -99,7 +100,7 @@ static UTest cases{"studio.world", [] {
         expect(nodes.front().contains(R"j("address":"world-orbit/world/crate","kind":"node","label":"crate (box)")j") &&
                nodes.front().contains(R"j("label":"wave (surface)")j")) << nodes.front();
         const auto props = asked(session, R"({"op":"props","subject":"document","at":"world-orbit/world/crate"})");
-        expect(props.front().contains(R"("name":"rotation","type":"rotation","value":[0,0,0,1])")) << props.front();
+        expect(props.front().contains(R"("name":"rotation","type":"rotation","value":null)")) << props.front();
         const auto camera = asked(session, R"({"op":"props","subject":"document","at":"world-orbit/world"})");
         expect(camera.front().contains(R"("name":"camera/fov")") && camera.front().contains(R"("name":"light")")) << camera.front();
         const auto before = documents.preview({.at = "world-orbit", .time = 0, .scale = 1});
@@ -170,6 +171,20 @@ static UTest cases{"studio.world", [] {
         expect(hit->node == "ball" && std::ranges::contains(hit->channels, std::string("node.translation")) &&
                std::ranges::contains(hit->channels, std::string("material.base"))) << hit->node << " " << hit->channels.size();
         expect(!stage.object_at(x, y, 480).has_value()) << "no object of the plane there";
+        // Asked for that alone, nothing is lit, and every pixel is the same one's.
+        const auto owners = [&] {
+            std::vector<std::string> out;
+            for (int down = 0; down < 300; ++down)
+                for (int across = 0; across < 480; ++across) {
+                    const auto object = stage.object_at(across, down, 480);
+                    const auto world = stage.world_at(across, down);
+                    out.push_back(object ? std::format("{}", *object) : world ? world->node : std::string());
+                }
+            return out;
+        };
+        const auto lit = owners();
+        expect(fatal(stage.render(seconds(1.0), surface, {.scale = 1, .objects = true, .unlit = true}).has_value()));
+        expect(owners() == lit);
         const auto caption = stage.object_at(240, 282, 480);
         expect(caption.has_value() && eq(*caption, std::size_t{0})) << "the plane's caption over the world";
         // Through the designed subject: the node, then the step moving it at that moment.
@@ -185,29 +200,186 @@ static UTest cases{"studio.world", [] {
         std::filesystem::create_directories(directory);
         std::ofstream(directory / "square.gltf")
             << R"({"asset":{"version":"2.0"},"scene":0,"scenes":[{"nodes":[0]}],"nodes":[{"mesh":0,"translation":[0,0.5,0]}],"meshes":[{"primitives":[{"attributes":{"POSITION":0},"indices":1,"material":0}]}],"materials":[{"pbrMetallicRoughness":{"baseColorFactor":[0.2,0.8,0.3,1]}}],"buffers":[{"byteLength":60,"uri":"data:application/octet-stream;base64,AAAAvwAAAL8AAAAAAAAAPwAAAL8AAAAAAAAAPwAAAD8AAAAAAAAAvwAAAD8AAAAAAAABAAIAAAACAAMA"}],"bufferViews":[{"buffer":0,"byteOffset":0,"byteLength":48},{"buffer":0,"byteOffset":48,"byteLength":12}],"accessors":[{"bufferView":0,"componentType":5126,"count":4,"type":"VEC3","min":[-0.5,-0.5,0],"max":[0.5,0.5,0]},{"bufferView":1,"componentType":5123,"count":6,"type":"SCALAR"}]})";
-        auto document = studio::read(R"({"version": 1, "size": [200, 200], "objects": [],
+        auto document = hanim::document::read(R"({"version": 1, "size": [200, 200], "objects": [],
             "world": {"camera": {"at": [0, 0.5, 3], "look": [0, 0.5, 0]}, "nodes": [{"id": "sign", "mesh": {"gltf": "square.gltf"}}]},
-            "program": {"do": "place_to", "node": "sign", "to": [0.3, 0, 0], "duration": 1}})");
-        expect(fatal(document.has_value())) << (document ? "" : studio::to_text(document.error()));
+            "program": {"do": "place_to", "node": "sign", "to": [0.3, 0, 0], "duration": 1}})", studio::extensions());
+        expect(fatal(document.has_value())) << (document ? "" : hanim::document::to_text(document.error()));
         document->directory = directory;
         auto made = studio::Studio::open(*document);
-        expect(fatal(made.has_value())) << (made ? "" : studio::to_text(made.error()));
+        expect(fatal(made.has_value())) << (made ? "" : hanim::document::to_text(made.error()));
         mrender::raster::Surface surface(200, 200);
         expect(fatal(made->render(seconds(0.5), surface, {.scale = 1, .objects = true}).has_value()));
         const auto hit = made->world_at(100 + 10, 100);
         expect(hit.has_value() && hit->node == "sign" && std::ranges::contains(hit->channels, std::string("node.translation"))) << (hit ? hit->node : "nothing");
+        // One that glows gives off light of its colour from all of its file, in the dark too, and in the colour a step gives it.
+        auto dark = hanim::document::read(R"({"version": 1, "size": [200, 200], "background": "#000000", "objects": [],
+            "world": {"camera": {"at": [0, 0.5, 3], "look": [0, 0.5, 0]}, "light": {"toward": [0, 0, -1], "strength": 0}, "ambient": "#000000",
+                "nodes": [{"id": "sign", "mesh": {"gltf": "square.gltf"}, "color": "#ff0000", "glow": 0.5}]},
+            "program": {"do": "color3_to", "node": "sign", "to": "#0000ff", "duration": 1, "ease": "linear"}})", studio::extensions());
+        expect(fatal(dark.has_value())) << (dark ? "" : hanim::document::to_text(dark.error()));
+        dark->directory = directory;
+        auto glowing = studio::Studio::open(*dark);
+        expect(fatal(glowing.has_value())) << (glowing ? "" : hanim::document::to_text(glowing.error()));
+        const auto middle = [&](double at) {
+            expect(fatal(glowing->render(seconds(at), surface).has_value()));
+            return surface.at(100, 100);
+        };
+        const auto first = middle(0), last = middle(1);
+        expect(first.r > 100 && first.g < 5 && first.b < 5 && last.b > 100 && last.r < 5) << first.r << first.g << first.b << "then" << last.r << last.g << last.b;
         document->directory = temp_dir() / "nowhere";
         const auto missing = studio::Studio::open(*document);
-        expect(!missing && studio::to_text(missing.error()).contains("/world/nodes/0/mesh")) << (missing ? "opened" : studio::to_text(missing.error()));
+        expect(!missing && hanim::document::to_text(missing.error()).contains("/world/nodes/0/mesh")) << (missing ? "opened" : hanim::document::to_text(missing.error()));
+    };
+
+    "words and outlines stand in space, as thick as they are asked, and stay sharp however near"_test = [] {
+        // A frame 2 wide and high about a hole 1 wide, its lower edge on the ground, half a unit thick, back at z = 0.
+        auto stage = opened(R"json({"version": 1, "size": [480, 300], "background": "#000000", "objects": [], "world": {
+            "camera": {"at": [0, 1, 6], "look": [0, 1, 0], "fov": 40}, "light": [0, 0, -1], "nodes": [
+              {"id": "frame", "mesh": {"plate": {"path": "M-100 0V-200H100V0Z M-50 -50H50V-150H-50Z", "thickness": 0.5, "unit": 0.01}}, "color": "#ffffff"},
+              {"id": "word", "mesh": {"text": {"text": "I", "size": 2, "weight": 800, "thickness": 0.4}}, "color": "#ff0000", "roughness": 1, "at": [2, 0, 0]}]},
+            "program": {"do": "wait", "duration": 1}})json");
+        mrender::raster::Surface surface(480, 300);
+        expect(fatal(stage.render(seconds(0), surface).has_value()));
+        const auto at = [&](double x, double y, double z) {
+            const double scale = 150 / std::tan(20 * std::numbers::pi / 180) / (6 - z);
+            return surface.row(static_cast<int>(std::lround(150 - (y - 1) * scale)))[static_cast<int>(std::lround(240 + x * scale))];
+        };
+        expect(at(-0.75, 1, 0.5).r > 200) << "its side";
+        expect(at(0, 1.75, 0.5).r > 200) << "above the hole";
+        expect(at(0, 1, 0).r < 30) << "the hole";
+        expect(at(0, 2.1, 0.5).r < 30 && at(0, -0.1, 0.5).r < 30) << "no higher than drawn, and standing on the ground";
+        expect(at(2, 0.1, 0.4).r > 150 && at(2, 0.1, 0.4).g < 60) << "a word stands on its baseline";
+        expect(at(2, 1.35, 0.4).r > 150 && at(2, 1.55, 0.4).r < 30) << "as high as its capitals: 0.727 of its size";
+        const auto refused = [](std::string_view mesh) {
+            const auto read = hanim::document::read(std::format(R"json({{"version": 1, "objects": [], "world": {{"nodes": [{{"id": "a", "mesh": {}}}]}}, "program": {{"do": "wait", "duration": 1}}}})json", mesh), studio::extensions());
+            return read ? std::string() : hanim::document::to_text(read.error());
+        };
+        expect(refused(R"({"plate": {"path": "M0 0 L"}})").contains("/world/nodes/0/mesh/plate/path"));
+        expect(refused(R"({"text": {"size": 2}})").contains("words in space are"));
+    };
+
+    "what stands between a light and the ground keeps the light from it; a lamp's own ball does not"_test = [] {
+        const auto lit = [](bool shadows, std::string_view light, std::string_view lamp) {
+            auto stage = opened(std::format(R"json({{"version": 1, "size": [480, 300], "background": "#000000", "objects": [], "world": {{
+                "camera": {{"at": [0, 6, 0.01], "look": [0, 0, 0], "fov": 40}}, "light": {}, "ambient": "#000000", "shadows": {}, "nodes": [
+                  {{"id": "ground", "mesh": {{"box": [10, 0.1, 10]}}, "color": "#ffffff", "at": [0, -0.05, 0]}},
+                  {{"id": "roof", "mesh": {{"box": [1, 0.1, 1]}}, "color": "#ffffff", "at": [-1, 1, 0]}}{}]}},
+                "program": {{"do": "wait", "duration": 1}}}})json", light, shadows, lamp));
+            mrender::raster::Surface surface(480, 300);
+            expect(fatal(stage.render(seconds(0), surface).has_value()));
+            const double scale = 150 / std::tan(20 * std::numbers::pi / 180) / 6;
+            const auto ground = [&](double x) { return static_cast<int>(surface.row(150)[static_cast<int>(std::lround(240 + x * scale))].r); };
+            return std::array{ground(0), ground(1.6)};  // where the roof's shadow falls, and away from it
+        };
+        const std::string_view sun = R"({"toward": [1, -1, 0], "color": "#ffffff", "strength": 1})";
+        const auto open = lit(false, sun, ""), shaded = lit(true, sun, "");
+        expect(open[0] > 100 && std::abs(open[0] - open[1]) < 6) << open[0] << open[1];
+        expect(shaded[0] < 8 && std::abs(shaded[1] - open[1]) < 6) << shaded[0] << shaded[1];
+        const auto lamp = lit(true, R"({"toward": [0, -1, 0], "strength": 0})", R"(, {"id": "lamp", "mesh": {"sphere": 0.1}, "color": "#ffffff", "glow": 3, "reach": 6, "at": [-2, 2, 0]})");
+        expect(lamp[0] < 8 && lamp[1] > 12) << lamp[0] << lamp[1];
+    };
+
+    "what gives off light gives it off in the colour it has now"_test = [] {
+        auto stage = opened(R"json({"version": 1, "size": [480, 300], "background": "#000000", "objects": [], "world": {
+            "camera": {"at": [0, 0, 4], "look": [0, 0, 0], "fov": 40}, "light": {"strength": 0}, "ambient": "#000000", "nodes": [{"id": "ball", "mesh": {"sphere": 0.6}, "color": "#200000", "glow": 1}]},
+            "program": {"do": "color3_to", "node": "ball", "to": "#00c000", "duration": 1}})json");
+        mrender::raster::Surface surface(480, 300);
+        expect(fatal(stage.render(seconds(0), surface).has_value()));
+        expect(surface.row(150)[240].r > surface.row(150)[240].g);
+        expect(fatal(stage.render(seconds(1), surface).has_value()));
+        expect(surface.row(150)[240].g > 120 && surface.row(150)[240].r < 30) << static_cast<int>(surface.row(150)[240].g);
+    };
+
+    "a document written as code: evaluated with what it imports, the same document as its JSON; what it is not is said"_test = [] {
+        const auto directory = temp_dir() / "world-code";
+        std::error_code error;
+        std::filesystem::create_directories(directory, error);
+        const auto write = [&](std::string_view name, std::string_view text) { expect(mcpplibs::os::fs::write_atomic(directory / name, text).has_value()); };
+        write("stage.ts", R"(import type { WorldNode } from "hanim";
+export const balls = (count: number): WorldNode[] => Array.from({ length: count }, (_, index) => ({ id: `ball-${index}`, mesh: { sphere: 0.2 }, at: [index, 0, 0] }));
+)");
+        write("three.ts", R"(import { animation } from "hanim";
+import { balls } from "./stage";
+export const row = (count: number) => animation({ size: [320, 200], objects: [], world: { nodes: balls(count) }, program: { do: "wait", duration: 1 } });
+export const pair = row(2);
+export default row(3);
+)");
+        write("other.ts", R"(export default { kind: "timeline", format: "timeline@1", value: { name: "a" } };
+)");
+        const auto address = [&](std::string_view name) { return mcpplibs::os::fs::utf8(directory / name); };
+        const auto three = studio::Studio::written(address("three.ts"));
+        expect(fatal(three.has_value())) << (three ? "" : three.error());
+        const auto read = hanim::document::read(three->text, studio::extensions());
+        expect(fatal(read.has_value())) << (read ? "" : hanim::document::to_text(read.error()));
+        expect(read->world->nodes.size() == 3 && read->world->nodes[2].id == "ball-2" && read->world->nodes[2].at.x == 2 && read->width == 320);
+        const auto pair = studio::Studio::written(address("three.ts#pair"));
+        expect(pair && hanim::document::read(pair->text, studio::extensions())->world->nodes.size() == 2) << "the export named";
+        const auto none = studio::Studio::written(address("three.ts#trio"));
+        expect(!none && none.error().contains("default, pair")) << "what the module does export";
+        const auto other = studio::Studio::written(address("other.ts"));
+        expect(!other && other.error().contains("is a timeline"));
+        expect(!hanim::document::read(R"({"$format": "animation@2", "animation": {}})", studio::extensions()).has_value());
+    };
+
+    // A sea that moves, a figure of points, a cloud sent to another form and then thrown out: each kind of work a frame's points
+    // are, at the three moments of an open shutter, lit by a lamp.
+    "a frame's points and its picture are the same bytes on one thread, two and eight"_test = [] {
+        constexpr std::string_view text = R"json({
+          "version": 1, "size": [240, 150], "background": "#04050c", "objects": [],
+          "look": { "shutter": { "angle": 180, "samples": 3 } },
+          "world": {
+            "camera": { "at": [3, 2, 5], "look": [0, 0.8, 0], "fov": 40 },
+            "nodes": [
+              { "id": "figure", "mesh": { "gltf": "mannequin.glb" }, "at": [-1, 0, 0], "hidden": true, "character": { "plays": [ { "clip": "idle" } ] } },
+              { "id": "lamp", "mesh": { "sphere": 0.05 }, "color": "#ff8a3d", "glow": 3, "reach": 8, "at": [1, 2, 1] },
+              { "id": "sea", "color": "#ffffff", "mesh": { "cloud": { "count": 20000, "size": 0.03, "light": 0.3, "form": { "surface": { "y": "0.05*sin(1.3*(x+0.4*t))", "x": [-5, 5], "z": [-5, 2] } } } } },
+              { "id": "grains", "color": "#ffffff", "mesh": { "cloud": { "count": 9000, "size": 0.02, "light": 0.4, "form": { "character": "figure" } } } },
+              { "id": "ball", "color": "#ffffff", "at": [1, 1, 0], "mesh": { "cloud": { "count": 6000, "size": 0.02, "light": 0.5, "form": { "sphere": 0.6 } } } }
+            ]
+          },
+          "program": { "do": "parallel", "items": [
+            { "do": "camera_orbit", "around": { "node": "figure" }, "radius": 5, "turn": 60, "height": 2, "duration": 4 },
+            { "do": "sequence", "items": [
+              { "do": "flow_to", "node": "ball", "form": { "torus": [0.7, 0.2] }, "swirl": 1, "duration": 1 },
+              { "do": "burst", "node": "ball", "from": "figure", "duration": 1.5 }
+            ] }
+          ] }
+        })json";
+        auto stage = studio::Studio::open(text, examples);
+        expect(fatal(stage.has_value())) << (stage ? "" : hanim::document::to_text(stage.error()));
+        struct Seen {
+            std::vector<std::vector<std::byte>> pictures;
+            std::vector<float>                  boxes;
+        };
+        const auto with = [&](unsigned threads) {
+            const mrender::mesh::AtMost most(threads);
+            Seen seen;
+            // While the ball flows, and while it is thrown out.
+            for (const double time : {0.6, 1.7}) {
+                mrender::raster::Surface surface(240, 150);
+                expect(fatal(stage->render(seconds(time), surface).has_value()));
+                const auto bytes = std::as_bytes(surface.pixels());
+                seen.pictures.emplace_back(bytes.begin(), bytes.end());
+                const auto boxes = stage->cloud_boxes(seconds(time), 240, 150);
+                expect(fatal(boxes.has_value()));
+                for (const auto& box : *boxes) seen.boxes.insert(seen.boxes.end(), {box.left, box.top, box.right, box.bottom});
+            }
+            return seen;
+        };
+        const Seen one = with(1), two = with(2), eight = with(8);
+        expect(one.boxes.size() >= 2u * 2u * 4u) << one.boxes.size() << " numbers of the clouds' places";
+        expect(one.pictures == two.pictures) << "two threads";
+        expect(one.pictures == eight.pictures) << "eight threads";
+        expect(one.boxes == two.boxes && one.boxes == eight.boxes);
     };
 
     "a world's problems where they are"_test = [] {
-        const auto wrong = studio::read(R"({"version": 1, "objects": [], "world": {"nodes": [{"id": "a", "mesh": {"cone": 1}}, {"id": "a", "mesh": {"surface": {"y": "sin(x"}}}]},
-            "program": {"do": "turn_to", "node": "b", "to": [0, 0, 0, 0]}})");
+        const auto wrong = hanim::document::read(R"({"version": 1, "objects": [], "world": {"nodes": [{"id": "a", "mesh": {"cone": 1}}, {"id": "a", "mesh": {"surface": {"y": "sin(x"}}}]},
+            "program": {"do": "turn_to", "node": "b", "to": [0, 0, 0, 0]}})", studio::extensions());
         expect(fatal(!wrong.has_value()));
-        const auto text = studio::to_text(wrong.error());
+        const auto text = hanim::document::to_text(wrong.error());
         expect(text.contains("/world/nodes/0/mesh/cone") && text.contains("/world/nodes/1/id") && text.contains("/world/nodes/1/mesh/surface/y") &&
                text.contains("/program/node") && text.contains("/program/to")) << text;
-        expect(!studio::read(R"({"version": 1, "objects": [], "program": {"do": "wait", "duration": 1}})").has_value()) << "no world: objects still needed";
+        expect(!hanim::document::read(R"({"version": 1, "objects": [], "program": {"do": "wait", "duration": 1}})", studio::extensions()).has_value()) << "no world: objects still needed";
     };
 }};

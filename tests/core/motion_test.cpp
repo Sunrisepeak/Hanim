@@ -33,7 +33,7 @@ void satisfies_ode(const hanim::Oscillator& o, hanim::SpringParams p) {
 
 }  // namespace
 
-UTest cases{"hanim.motion", [] {
+static UTest cases{"hanim.motion", [] {
 
     "tween holds its ends and follows its ease"_test = [] {
         hanim::Tween<double> t{.from = 10, .to = 20, .duration = seconds(2), .ease = hanim::ease::linear,
@@ -174,6 +174,19 @@ UTest cases{"hanim.motion", [] {
         expect(eq(std::bit_cast<std::uint64_t>(double(m.value(seconds(0.2)))), std::bit_cast<std::uint64_t>(double(42.0))));
         expect(eq(std::bit_cast<std::uint64_t>(double(m.value(seconds(3)))), std::bit_cast<std::uint64_t>(double(42.0))));
         expect(m.settled(seconds(0.2)));
+    };
+
+    "a smooth way through values: at each at its time, stopping at none it passes, never past one, at rest at its ends"_test = [] {
+        const std::array<double, 5> times{0, 1, 2, 3, 5}, values{0, 2, 5, 5, 1};
+        for (std::size_t index = 0; index < times.size(); ++index) expect(hanim::smooth_through(times, values, times[index]) == values[index]) << index;
+        const auto at = [&](double time) { return hanim::smooth_through(times, values, time); };
+        const auto speed = [&](double time) { return (at(time + 1e-4) - at(time - 1e-4)) / 2e-4; };
+        expect(speed(1) > 1.5) << speed(1);
+        expect(std::abs(speed(2)) < 1e-2 && std::abs(speed(1e-3)) < 2e-2) << speed(2);
+        for (int tick = 0; tick <= 500; ++tick) expect(at(tick / 100.0) >= 0 && at(tick / 100.0) <= 5);
+        expect(at(2.5) == 5) << "two alike: it stands";
+        expect(at(-1) == 0 && at(9) == 1);
+        expect(speed(3.999) < 0 && speed(4) < 0) << "on its way down";
     };
 
     "interpolate maps ranges like video authoring expects"_test = [] {

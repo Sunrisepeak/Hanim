@@ -4,7 +4,7 @@ import mcpplibs.mtest;
 
 using namespace mcpplibs::mtest;
 
-UTest cases{"hanim.ease", [] {
+static UTest cases{"hanim.ease", [] {
 
     "prepared consumers share parameter validation without forbidding overshoot"_test = [] {
         using namespace hanim;

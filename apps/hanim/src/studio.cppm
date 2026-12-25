@@ -1,197 +1,58 @@
-// hanim.studio — animation as a document an Agent (or a person) writes, and
-// the tool that checks, samples and renders it without a GUI (convergence
-// plan M4: the animation tool's CLI).
+// hanim.studio — animation as a document an Agent (or a person) writes (hanim.document: its model, reader and
+// making), and the tool that checks, samples and renders it without a GUI (convergence plan M4: the animation
+// tool's CLI).
 //
-// A document (`<name>.animation.xdef.json`) names its objects — shapes with a
-// fill, a stroke, where they stand — and its program: steps (move, rotate,
-// scale, fill, fade, morph, drop, pulse, shake, wobble) composed in
-// sequences, parallels, staggers, waits and loops. `read` checks all of it
-// and reports every problem where it is (a JSON pointer, or the line and
-// column of a syntax error); `build` makes the objects in a host's Engine and
-// the program hanim plays. `Studio` operates it through hanim.control (each
-// call admitted by meng.agent.control, recorded) and draws any moment with the
-// shared renderer (hanim.render.vector into mrender's CPU raster); `state`
-// says where every object is and what it covers, so a check needs no pixels.
+// The studio gives a document its extensions (`extensions`: formulas set in Latin Modern Math, graphs and surfaces
+// of hanim.math) and, in `Studio::open`, its 3D world. `Studio` operates it through hanim.control (each call
+// admitted by meng.agent.control, recorded) and draws any moment with the shared renderer (hanim.render.vector into
+// mrender's CPU raster, the world by the mesh pass); `state` says where every object is and what it covers, so a
+// check needs no pixels.
 //
-//     auto document = hanim::studio::read(text);          // or every problem
+//     auto document = hanim::document::read(text, hanim::studio::extensions());   // or every problem
 //     auto studio = hanim::studio::Studio::open(*document);
 //     studio->render(seconds(0.5), surface);              // pixels at 0.5 s
 //     studio->state(seconds(0.5));                        // positions, bounds
 export module hanim.studio;
 
+import mlibs.geom;
 import std;
 export import hanim;
+export import hanim.document;
 export import hanim.control;
 export import hanim.render.vector;
+export import hanim.lottie;
 export import mrender.raster;
 export import meng.agent.control;
 export import meng.agent;
 export import :catalog;
-export import :edit;
 export import :sources;
+import meng.agent.documents;
+import meng.agent.documents.code;
 import mlibs.rhi;
+import mlibs.ts;
+
+// The document's names, in the studio's own code (not exported: an importer names them hanim::document's).
+namespace hanim::studio {
+using namespace hanim::document;
+}
 
 export namespace hanim::studio {
 
-// What is wrong, and where: a JSON pointer into the document ("/program/items/2/ease"),
-// or "line L, column C" for a syntax error.
-struct Problem {
-    std::string where, text;
-};
-using Problems = std::vector<Problem>;
-[[nodiscard]] std::string to_text(const Problems& problems);
-
-enum class ShapeKind : std::uint8_t { rect, circle, ellipse, polygon, star, path, formula, graph };
-// A graph's numbers along an axis: from, to, a tick every step.
-struct GraphRange {
-    double from = -5, to = 5, step = 1;
-};
-// A function drawn on a graph: y of x (hanim.math's function_of reads it), and its colour.
-struct GraphFunction {
-    std::string y;
-    Rgba color{0.98f, 0.82f, 0.25f, 1};
-};
-struct GraphSpec {
-    GraphRange x{-5, 5, 1}, y{-3, 3, 1};
-    Vec2 size{400, 240};                   // the plane's box, from the object's origin (its top left)
-    std::vector<GraphFunction> functions;
-    bool grid = false;                     // a number plane's grid under the axes
-};
-// A shape about its object's origin, in pixels: a rectangle (size, corner
-// radius), a circle (radius), an ellipse (radii), a polygon (points), a star
-// (points, outer and inner radius), a path (SVG path data, its own coordinates);
-// a formula (LaTeX, set by mlibs.text's math in Latin Modern Math, its origin the
-// start of its baseline: a part a term, `shape.<address>`); a graph (axes or a
-// number plane and functions of x, hanim.math's: parts `shape.axes…`, `shape.function.<k>`).
-struct ShapeSpec {
-    ShapeKind kind = ShapeKind::rect;
-    Vec2 size{};                // rect: width, height; ellipse: the two radii
-    double radius = 0;          // rect: corner; circle and star: outer
-    double inner = 0;           // star: inner radius
-    int count = 5;              // star: its points
-    std::vector<Vec2> points;   // polygon
-    std::string data;           // path: SVG path data (one contour or several); formula: its LaTeX
-    double font_size = 48;      // formula: pixels an em
-    GraphSpec graph;            // graph
-};
-struct ObjectSpec {
-    std::string id;
-    ShapeSpec shape;
-    std::optional<Rgba> fill;
-    std::optional<PartStroke> stroke;
-    Vec2 at{};                  // where its origin stands
-    double rotation = 0;        // radians
-    Vec2 scale{1, 1};
-    bool hidden = false;        // drawn only while animated (a morph's target)
-};
-
-enum class StepKind : std::uint8_t {
-    sequence, parallel, stagger, wait, loop, marker,
-    move_to, move_by, rotate_to, rotate_by, scale_to, scale_by, fill_to, fade_to,
-    morph, drop, pulse, shake, wobble,
-    // hanim's recipe library (anim::): entrances, exits, cues, idle loops, moves
-    fade_in, rise_in, sink_in, slide_in, settle_in, pop_in, zoom_in, spin_in, unfold_in, write_in, drop_in,
-    fade_out, rise_out, sink_out, slide_out, settle_out, pop_out, zoom_out, spin_out, fold_out, unwrite,
-    bounce, flash, heartbeat, rubber_band, swing, tada, nudge,
-    bob, breathe, spin, sway, orbit, blink,
-    arc_to, swap, reorder,
-    // the world's nodes (3D): placed, turned (to a rotation, or through keys by squad), scaled, coloured; the camera
-    place_to, turn_to, turn_through, scale3_to, color3_to, camera_orbit, camera_dolly, camera_look
-};
-[[nodiscard]] std::string_view step_name(StepKind kind) noexcept;
-struct StepSpec {
-    StepKind kind = StepKind::sequence;
-    std::string where;                 // its JSON pointer, for what is said about it
-    std::string object, into, name;    // the object; morph's target; a marker's name
-    Vec2 vector{};                     // to / by (a point, a scale, an amplitude)
-    double number = 0;                 // radians, opacity, a pulse's factor
-    std::optional<Rgba> color;
-    std::optional<seconds> duration;   // its own, when it says
-    std::optional<Ease> ease;
-    std::optional<SpringParams> spring;
-    std::vector<StepSpec> items;       // sequence, parallel, stagger; loop's one
-    double count = std::numeric_limits<double>::infinity();  // loop
-    bool alternate = false;            // loop
-    seconds step{0.1};                 // stagger, reorder
-    anim::DropOptions drop;
-    seconds period{1};                 // an idle loop's course
-    std::string with;                  // swap's other object
-    std::vector<std::string> objects;  // reorder's
-    std::vector<Vec2> offsets;         // reorder's, one an object
-    // The world's steps: the node; a place, a factor or a subject; a rotation; turn_through's keys; the camera's
-    // numbers (an orbit's radius, its start and turn in radians, its height; a dolly's distance).
-    std::string node;
-    Vec3 point{};
-    Rotation turn{};
-    std::vector<Rotation> turns;
-    double radius = 3, from = 0, around = 6.283185307179586, height = 0, distance = 1;
-    bool keep_framing = false;
-};
-// The world (a 3D stage behind the plane's objects): its nodes' meshes made by code or read from a glTF file beside
-// the document, each placed (a rotation as a quaternion [x, y, z, w]), coloured and lit; a camera and a sun.
-enum class MeshKind : std::uint8_t { box, sphere, cylinder, surface, axes, gltf };
-struct MeshSpec {
-    MeshKind kind = MeshKind::box;
-    Vec3 size{1, 1, 1};           // box: its sides
-    double radius = 0.5;          // sphere, cylinder
-    double height = 1;            // cylinder
-    double length = 1.5;          // axes: each rod from −length to +length
-    std::string data;             // surface: y of x and z (`0.3*sin(2x)*cos(2y)`, y reads as z); gltf: the file, beside the document
-    GraphRange x{-1, 1, 0}, z{-1, 1, 0};  // surface's ranges
-    int cells = 32;               // surface's quads along each side
-};
-struct NodeSpec {
-    std::string id;
-    MeshSpec mesh;
-    Rgba color{0.8f, 0.8f, 0.8f, 1};
-    double roughness = 0.6, metallic = 0;
-    Vec3 at{};
-    Rotation rotation{};
-    Vec3 scale{1, 1, 1};
-};
-struct WorldSpec {
-    Vec3 camera{0, 1.6, 4}, look{0, 0, 0};
-    double field_of_view = 0.7853981633974483;  // vertical, radians (the document says degrees)
-    Vec3 light{-0.4, -1, -0.3};                 // the sun's direction
-    std::vector<NodeSpec> nodes;
-};
-struct Document {
-    int version = 1;
-    double width = 480, height = 320;  // the stage, in pixels
-    Rgba background{0.06f, 0.07f, 0.1f, 1};
-    std::optional<WorldSpec> world;
-    std::filesystem::path directory;   // where files it names are (a glTF), set by whoever read it from a file
-    std::vector<ObjectSpec> objects;
-    StepSpec program;
-};
-
-// The document in `text`, checked whole: every problem, each where it is.
-[[nodiscard]] std::expected<Document, Problems> read(std::string_view text);
-
-// A variant of a document (Part 2 H: alternatives a person picks from by
-// looking): the document with one value changed, read again whole.
-struct Variant {
-    std::string value;  // the value set, as JSON (empty: the document as written)
-    std::string text;   // the variant's document
-    std::expected<Document, Problems> document;
-};
-// `text` as written, then once with each of `values` (JSON text) at `where` —
-// a JSON pointer to a value, or to a key its object does not have yet. A
-// variant the reader refuses carries its problems; a pointer to nowhere or a
-// value that is not JSON refuses them all.
-[[nodiscard]] std::expected<std::vector<Variant>, Problems> vary(std::string_view text, std::string_view where,
-                                                                 std::span<const std::string> values);
+// What the studio gives a document beside its world (which `Studio::open` makes): formulas, set by mlibs.text's math
+// in Latin Modern Math through HarfBuzz and matched for morphs by hanim.math; graphs and surfaces, read by hanim.math.
+[[nodiscard]] const Extensions& extensions();
 
 // One moment of an object, as drawn: where its origin is, its scale,
 // rotation and fill, and the box its geometry covers on the stage.
 struct ObjectState {
     std::string id;
     bool drawn = false;
+    bool outline = false;  // on the stage and not drawn itself: a combination is made of it
     Vec2 position{}, scale{1, 1};
     double rotation = 0;
     double opacity = 1;  // its group opacity (a recipe's fade), apart from its fill's alpha
     std::optional<Rgba> fill;
-    Vec2 low{}, high{};  // the bounds (empty when not drawn)
+    Vec2 low{}, high{};  // the bounds (empty when neither drawn nor part of a combination)
 };
 // A step of the document that governs a moment (Studio::at): its JSON
 // pointer, when it runs, and the objects it moves — what to change to change
@@ -213,12 +74,26 @@ struct Operation {
 // any moment, in any order, the same each time.
 class Studio {
 public:
+    // Every step that moves what another still moves is told, each with the other's pointer and when it ends.
     [[nodiscard]] static std::expected<Studio, Problems> open(const Document& document);
+    // What is at an address, as `hanim::document::read` takes it: a document's JSON as it is, or an animation made in code
+    // (`src/rise.ts`, `src/film.ts#fall`: what that module exports, `animation({…})` of "hanim") evaluated — no clock, no
+    // random, no files but its project's modules. `directory`: where the files it names are found.
+    struct Written {
+        std::string text;
+        std::filesystem::path directory;
+    };
+    [[nodiscard]] static std::expected<Written, std::string> written(std::string_view address);
+    // A document's text read and opened, the files it names (a glTF) found in `directory`.
+    [[nodiscard]] static std::expected<Studio, Problems> open(std::string_view text, const std::filesystem::path& directory);
     Studio(Studio&&) noexcept;
     Studio& operator=(Studio&&) noexcept;
     ~Studio();
 
     [[nodiscard]] const Document& document() const noexcept;
+    // Whether a frame is developed from light (a look, a cloud in the world): a picture `render` makes, which no display
+    // list says whole.
+    [[nodiscard]] bool developed() const noexcept;
     // The program's length (infinite for a loop without a count).
     [[nodiscard]] seconds duration() const noexcept;
     [[nodiscard]] const PreparedProgram& plan() const noexcept;
@@ -232,6 +107,9 @@ public:
     [[nodiscard]] std::vector<Governing> at(seconds time, std::string_view object = {}) const;
     // Every object at `time` (clamped to the program), in the document's order.
     [[nodiscard]] std::expected<std::vector<ObjectState>, Problems> state(seconds time);
+    // The parts the stage draws at a moment, as hanim.lottie bakes them: each object's parts (`<object>/<part>`),
+    // parented as they are, with their places, paint, outlines and the object's fade (on every part of it).
+    [[nodiscard]] std::expected<std::vector<lottie::BakedPart>, Problems> baked(seconds time);
     // The stage at `time` as the display list `render` draws (the studio's own,
     // valid until the next call): for other renderers, or SVG.
     [[nodiscard]] std::expected<const mrender::DisplayList*, Problems> display(seconds time);
@@ -241,9 +119,26 @@ public:
     struct Drawing {
         float scale = 1;
         bool objects = false;
+        // Only which object drew each pixel is wanted (with `objects`): a world is drawn with nothing of its light worked
+        // out that no pixel's owner depends on; its colours are nobody's.
+        bool unlit = false;
+        // A picture made while something is being changed: one look at the moment, at the middle of what the shutter
+        // sees, in place of its many — no motion blur. Colours, light and places are the whole picture's.
+        bool sharp = false;
+        // What a developed picture (`developed`) is drawn on; none: the CPU, the same bytes on every machine. The studio keeps
+        // what it made there: the device outlives it.
+        mlibs::rhi::Device* device = nullptr;
+        // Asked to stop, a developed picture is given up between two instants of its shutter: an error.
+        std::stop_token let_go = {};
     };
     // The stage at `time` drawn into `surface` (the document's size times the scale), as `drawing` says.
     [[nodiscard]] std::expected<void, Problems> render(seconds time, mrender::raster::Surface& surface, const Drawing& drawing);
+    // What a window shows of the document at `time`, drawn on its device onto a texture of `width` × `height` (rgba8, a colour
+    // target), nothing read back: of one seen through its look, all of it, `sharp` as `Drawing`'s; of any other its world,
+    // which its plane's list goes over (`display`). The same film as `render`'s.
+    [[nodiscard]] std::expected<void, Problems> draw(seconds time, mlibs::rhi::Device& device, mlibs::rhi::Texture onto, std::uint32_t width, std::uint32_t height, bool sharp = false);
+    // The device it drew on goes: what it made there is destroyed now, and made again on the next.
+    void device_leaves();
     // After a render that kept them: the object (its index in the document) that drew the pixel, if one did.
     [[nodiscard]] std::optional<std::size_t> object_at(int x, int y, int width) const;
     // After a render that kept them: the world's node that drew the pixel, and the channels that placed and coloured
@@ -253,6 +148,24 @@ public:
         std::vector<std::string> channels;
     };
     [[nodiscard]] std::optional<WorldHit> world_at(int x, int y) const;
+    // Where each of them is drawn at `time` in a picture of `width` × `height`: the outermost pixels of every object (none:
+    // nothing of it drawn), and of every node of the world that draws one, a cloud's points among them. The last answer is
+    // kept: a document that stays as it is is asked once for a moment.
+    struct Extent {
+        int left = 0, top = 0, right = 0, bottom = 0;  // each inside
+    };
+    struct Drawn {
+        std::vector<std::optional<Extent>>                        objects;
+        std::map<std::string, std::optional<Extent>, std::less<>> nodes;
+    };
+    [[nodiscard]] std::expected<Drawn, Problems> drawn(seconds time, int width, int height);
+    // The world's clouds at `time` as the camera sees them in a picture of `width` × `height`: each one's node and the
+    // box of the points it draws there (one that draws none is left out).
+    struct CloudBox {
+        std::string node;
+        float left = 0, top = 0, right = 0, bottom = 0;
+    };
+    [[nodiscard]] std::expected<std::vector<CloudBox>, Problems> cloud_boxes(seconds time, int width, int height);
     // The camera's pose at `time` (the world's camera, then its camera steps).
     [[nodiscard]] CameraPose camera(seconds time) const;
     // The world's nodes at `time`: each one's place in the world (a glTF file's instances apart), in the document's order.
@@ -261,17 +174,44 @@ public:
         Placement world{};
     };
     [[nodiscard]] std::expected<std::vector<NodePlace>, Problems> world_nodes(seconds time);
-    // The world at `time` drawn on a device: the mesh pass's GPU path (mrender.mesh.gpu, the contract the CPU
-    // reference that `render` uses draws by) into `colour` (rgba8_unorm, a colour target that can be sampled) and
-    // `depth` (d32_float, a depth target), both `width` × `height`, cleared to the document's background — what a
-    // window shows under the plane's objects (`display`), nothing read back. The pass is made on the device at the
-    // first call, its meshes and pictures loaded, and kept. Error: the document has no world, or the device refused.
-    [[nodiscard]] std::expected<void, Problems> draw_world(seconds time, mlibs::rhi::Device& device, mlibs::rhi::Texture colour, mlibs::rhi::Texture depth,
-                                                           std::uint32_t width, std::uint32_t height);
+    // The form of a node of the world as it is at `time` — a character's as it is posed —, in the node's own axes and
+    // units, before its scale. Error: it has none of its own (a cloud of points, a node that is not there).
+    [[nodiscard]] std::expected<mlibs::geom::ClusteredMesh, std::string> form_of(std::string_view node, seconds time);
+    // The world's characters at `time`: each joint's place in the world and how it is turned beyond what plays, the
+    // file's clips, and how far each look (radians) and reach (metres) ended from what was asked.
+    struct CharacterState {
+        struct Joint {
+            std::string name, parent;  // parent empty: a root
+            Placement world{};
+            Rotation turned{};
+        };
+        struct Clip {
+            std::string name;
+            double duration = 0;
+        };
+        struct Held {
+            std::string name;
+            double off = 0;
+        };
+        std::string node;
+        std::vector<Joint> joints;  // parents first
+        std::vector<Clip> clips;
+        std::vector<Held> looks, reaches;
+        double speed = 0;                   // metres a second it goes at (0: it stands)
+        std::vector<std::string> unfitted;  // joints of its other files' clips that its skeleton has not
+    };
+    [[nodiscard]] std::expected<std::vector<CharacterState>, Problems> characters(seconds time);
 
 private:
+    // A developed document's picture made on `drawing`'s device or the CPU, there to be copied or shown; `onto`: a texture
+    // of the device to make it on.
+    [[nodiscard]] std::expected<void, Problems> develop(seconds time, int width, int height, const Drawing& drawing, mlibs::rhi::Texture onto);
     struct Data;
     explicit Studio(std::unique_ptr<Data> data) noexcept;
+    // How far, in the picture's pixels, what moves the most goes between two moments.
+    [[nodiscard]] std::expected<double, Problems> farthest(seconds from, seconds to, int width, int height);
+    // Opened, or why not; `meets` the step refused, when it is that it moves what another still does.
+    [[nodiscard]] static std::expected<Studio, Problems> open_once(const Document& document, std::optional<std::string>& meets);
     std::unique_ptr<Data> data_;
 };
 
@@ -289,7 +229,10 @@ private:
 class Documents final : public meng::agent::DesignSubject {
 public:
     Documents();
-    explicit Documents(std::filesystem::path directory);
+    // `modules`: what a project's code may import by name beside "hanim", carried by the program — outside a workspace
+    // that offers them there is no other. `projects`: the program's projects, where another domain reads and writes the
+    // same code (none: its own).
+    explicit Documents(std::filesystem::path directory, std::vector<mlibs::ts::NamedModule> modules = {}, meng::agent::documents::code::Projects* projects = nullptr);
     ~Documents() override;
     Documents(const Documents&) = delete;
     Documents& operator=(const Documents&) = delete;
@@ -307,46 +250,112 @@ public:
     [[nodiscard]] meng::agent::Design* design() noexcept override;
     [[nodiscard]] meng::agent::Facets facets() const noexcept override;
     [[nodiscard]] meng::agent::Sources* sources() noexcept override;
+    // A node's place: in its document's file, or in the module that writes it.
+    [[nodiscard]] std::expected<meng::agent::SourcePlace, std::string> source_of(std::string_view address) override;
     [[nodiscard]] std::expected<std::vector<meng::agent::DesignNode>, std::string> children(std::string_view address) override;
     [[nodiscard]] std::vector<meng::agent::NodeKind> kinds() const override;
     [[nodiscard]] std::expected<std::vector<meng::agent::DesignProperty>, std::string> properties(std::string_view address) override;
     [[nodiscard]] std::expected<meng::agent::DesignTime, std::string> time(std::string_view at) override;
     [[nodiscard]] std::vector<std::string> formats() const override;
     [[nodiscard]] std::expected<meng::agent::Picture, std::string> preview(const meng::agent::PreviewAsk& ask) override;
+    [[nodiscard]] std::optional<Extent> extent(std::string_view of) override;
     // A moment of a document (`of`) as the vectors it is drawn from, for a window that draws them on its own device
     // (Meng Studio's preview): its display list at the document's own size — valid until the next call —, its size and
     // the colour behind it. The same list `preview` rasterises on the CPU.
     struct Drawn {
-        const mrender::DisplayList* list = nullptr;  // the plane's objects (over the world, where there is one)
+        const mrender::DisplayList* list = nullptr;  // the plane's objects (over the world, where there is one); none: they are in it
         float width = 0, height = 0;
         mrender::Color background;
-        // A document with a world: its 3D stage drawn on a device under the plane (Studio::draw_world, at the same
-        // moment) into a colour and a depth target of the size given. None: no world.
-        std::function<std::expected<void, std::string>(mlibs::rhi::Device& device, mlibs::rhi::Texture colour, mlibs::rhi::Texture depth, std::uint32_t width,
-                                                       std::uint32_t height)>
-            world;
+        bool sharp = false;  // without a shutter's blur, while the document is changed or its moment moves: the whole is owed
+        // Its world, or all of one seen through its look, drawn on a device onto a target of the size given (`Studio::draw`).
+        // None: the list is all there is.
+        std::function<std::expected<void, std::string>(mlibs::rhi::Device& device, mlibs::rhi::Texture onto, std::uint32_t width, std::uint32_t height)> world;
     };
     [[nodiscard]] std::expected<Drawn, std::string> drawn(std::string_view of, double time);
+    // The device worlds were drawn on goes (`Studio::device_leaves`), of every document opened.
+    void device_leaves();
     [[nodiscard]] std::expected<std::vector<std::string>, std::string> at(std::string_view of, double x, double y, double time) override;
+    // Each object the document draws at the moment: the box of the pixels it drew, moved by its `at`.
+    [[nodiscard]] std::expected<std::vector<meng::agent::DesignBox>, std::string> boxes(std::string_view of, double time) override;
+    // A document's world at a moment: each node's place, turn and size (its mesh's size times its scale), as a 3D editor
+    // draws and moves it — `at`, `rotation` and `scale` written.
+    [[nodiscard]] std::expected<std::vector<meng::agent::DesignPlacement>, std::string> placements(std::string_view of, double time) override;
+    [[nodiscard]] std::expected<meng::agent::DesignForm, std::string> form(std::string_view at, double time) override;
     // The place a document.* request writes: its `node` and `property` (a file and a pointer: none).
     [[nodiscard]] std::optional<Place> place_of(const meng::agent::Request& request) const override;
+    // `assets`: the files its documents name beside them (a world node's glTF), each by its name, its content's hash
+    // and the nodes that name it.
+    [[nodiscard]] std::expected<std::vector<meng::agent::DesignAsset>, std::string> assets() override;
+    // `diff`: the documents as other texts make them (by file name; one not given as it is now), read only.
+    [[nodiscard]] std::expected<std::unique_ptr<meng::agent::Design>, std::string> version(const std::map<std::string, std::string>& texts) override;
     // Its documents written off the caller's thread (a window's: an edit's frame does not wait for the disk), each
     // read as its latest edit left it; off: written at once (the command line, tests). Kept until it goes, then every
     // write waited for. A directory's alone.
     void write_behind(bool on);
+    // The clock a change's age is read on, in seconds (none: the steady clock): a picture asked within 0.3 s of a
+    // change is the sharp one (Studio::Drawing).
+    void clock(std::function<double()> now);
+    // What the pictures `preview` gives of documents seen through their look are drawn on, asked for when the first one is
+    // (it gives none: the CPU); it outlives the documents.
+    void draw_on(std::function<mlibs::rhi::Device*()> device);
+    // What `document.render` draws such a document on, by the word its `device` gives; none: `draw_on`'s, or the CPU.
+    void render_on(mlibs::rhi::Drawers drawers);
+    // How many edited files are not on disk yet, and why a write failed.
+    [[nodiscard]] meng::agent::documents::Writes::Waiting waiting() const;
     // Until every edit is on disk.
     void flush();
 
     struct Held;
 
 private:
+    // A node's properties as its document writes them.
+    [[nodiscard]] std::expected<std::vector<meng::agent::DesignProperty>, std::string> written_properties(std::string_view address);
     // Where a request's `file` is: given a directory, one of its documents by name; otherwise as written.
     [[nodiscard]] std::expected<std::filesystem::path, std::string> file_of(std::string_view file) const;
+    // What draws what `asked` names: "auto", "gpu" or "cpu" (render_on's, else draw_on's).
+    [[nodiscard]] std::expected<mlibs::rhi::Drawer, std::string> drawer(std::string_view asked) const;
+    // The directory designed (empty: none, a request's files are paths as written).
+    [[nodiscard]] const std::filesystem::path& directory() const noexcept;
     // `document.set`, `insert`, `remove`, `move`.
+    // `document.character`: a character at a moment; `document.key`: a joint of it keyed there, one change.
+    void character(const meng::agent::Request& request, meng::agent::Answer& answer);
+    void key(const meng::agent::Request& request, meng::agent::Answer& answer);
     void change(std::string_view operation, const meng::agent::Request& request, meng::agent::Answer& answer);
     // A document file's text as its latest edit left it (written yet or not). Error: why it does not read.
     [[nodiscard]] std::expected<std::string, std::string> read_file(const std::filesystem::path& file) const;
     std::unique_ptr<Held> held_;
+};
+
+// A document's frames drawn several at once — each is a function of its time alone — and given in order: as many stages of
+// the document as there are cores, each taking the next frame that is left; on a device, as many as keep it busy.
+class Frames {
+public:
+    struct Asked {
+        std::vector<double>       times;             // a frame each, seconds
+        float                     scale = 1;         // pixels a unit of the document
+        mlibs::rhi::SharedDevice* device = nullptr;  // `Studio::Drawing::device`, the stages' together; it outlives this
+        // Done with a frame where it was drawn, on that thread: its picture written, its objects read.
+        std::function<std::expected<void, Problems>(Studio& stage, std::size_t index, const mrender::raster::Surface& picture)> then = {};
+    };
+    // `stage`: the document opened; the others are opened as they begin.
+    Frames(Studio stage, Asked asked);
+    ~Frames();
+    Frames(const Frames&) = delete;
+    Frames& operator=(const Frames&) = delete;
+
+    // The first frame asked for will be `index`, soon: it and those after it are drawn from now on.
+    void begin(std::size_t index);
+    // Frame `index`: any one first, then the one after the last asked for. Waited for, while some after it are drawn; good
+    // until the next is asked for.
+    [[nodiscard]] std::expected<const mrender::raster::Surface*, Problems> frame(std::size_t index);
+    // Every frame that is left drawn, and done with.
+    [[nodiscard]] std::expected<void, Problems> all();
+    // The stage given, when nothing is being drawn on it: after the last frame.
+    [[nodiscard]] Studio& stage() noexcept;
+
+private:
+    struct Data;
+    std::unique_ptr<Data> data_;
 };
 
 }  // namespace hanim::studio

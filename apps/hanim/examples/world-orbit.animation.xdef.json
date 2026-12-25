@@ -10,7 +10,7 @@
       { "id": "axes", "mesh": { "axes": 1.3 }, "color": "#ffffff", "at": [0, -0.5, 0] },
       { "id": "crate", "mesh": { "box": [0.8, 0.8, 0.8] }, "color": "#ff6a3d", "roughness": 0.5, "at": [-0.9, -0.1, 0] },
       { "id": "ball", "mesh": { "sphere": 0.35 }, "color": "#3db8ff", "roughness": 0.3, "at": [0.9, -0.15, 0.2] },
-      { "id": "wave", "mesh": { "surface": { "y": "0.15*sin(3x)*cos(3y)", "x": [-1, 1], "z": [-1, 1], "cells": 24 } },
+      { "id": "wave", "mesh": { "surface": { "y": "0.15*sin(3x)*cos(3z)", "x": [-1, 1], "z": [-1, 1], "cells": 24 } },
         "color": "#ffd23d", "at": [0, -0.35, -1.3], "scale": 0.8 }
     ]
   },

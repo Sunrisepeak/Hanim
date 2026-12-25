@@ -17,8 +17,8 @@ export namespace hanim {
 // into "二", a hole from (into) its own centre. strict pairs them in order
 // and refuses differing counts.
 enum class ContourPairing : std::uint8_t { align, strict };
-// Match modifiers (plan §6.8 ⑤): how align weighs a pair — centroid distance
-// over the part's size, the log of the area ratio — and pairs pinned before
+// Match modifiers (plan §6.8 ⑤): how align weighs a pair — centroid distance over the part's size, how much wider and
+// taller one is than the other (the logs of the ratios) — and pairs pinned before
 // any is weighed: part `part`'s source contour `from` with target contour
 // `to` (ordinals; both outlines or both holes).
 struct PartContourPin {
@@ -36,6 +36,11 @@ struct MorphOptions {
     ShapeMorphOptions shape;
     PointPath translation_path; // each part's local tx/ty, not its geometry or parent
     std::size_t max_route_segments = 4096;
+    // First what goes, then what moves, then what comes (0: all of it through the whole course). Parts there at one end
+    // alone (their fill's alpha 0 at the other) go within the first `apart` of the course and come within the last; what
+    // moves and changes shape does so from half of `apart` after the start to half of it before the end. At most 0.5;
+    // where nothing goes or comes, what moves has the whole course.
+    double apart = 0;
 };
 // A typed partial target for one part. Empty part selects the object's unique
 // root, never a magic id. Positions are in the parent's coordinate system;
@@ -163,6 +168,12 @@ namespace deform {
     return scale(select, ch::squash, contact);
 }
 }  // namespace deform
+
+// The points of `cubics` moved as a deformer of `kind` about `anchor` moves them by its channel's `amount` (a rotation's
+// in its first), each by its weight (four a cubic, in order; none: in full). What a frame's deformers do, for an outline
+// a host gives a frame itself (FrameView::reshaped).
+void deform_points(DeformKind kind, Vec2 anchor, std::array<double, 2> amount, std::span<ShapeCubic> cubics,
+                   std::span<const double> weights = {}) noexcept;
 
 class TranslationRoute {
 public:
@@ -311,6 +322,7 @@ struct FramePart {
     Transform2D local;
     std::optional<Rgba> fill;
     std::optional<PartStroke> stroke;
+    mlibs::geom::FillRule fill_rule = mlibs::geom::FillRule::nonzero;
 };
 struct FrameBuffer {
     std::span<FramePart> parts;
@@ -319,6 +331,12 @@ struct FrameBuffer {
 };
 // parts/cubics borrow the caller buffer; contours and ids borrow a retained,
 // unmoved plan (or its O(1) copy). A FrameView itself is not a lifetime lease.
+// A contour's two ends as they were given, before the plan cut them to pair (none of one: it grew from a point, or
+// closed into one).
+struct ContourEnds {
+    struct End { Vec2 start{}; std::vector<ShapeSegment> segments; };
+    End from, to;
+};
 struct FrameView {
     std::span<const FramePart> parts;
     std::span<const MorphContourInfo> contours;
@@ -330,6 +348,12 @@ struct FrameView {
     // Value channels: their lanes, laid out as value_slots says.
     std::span<const double> values = {};
     std::span<const ValueSlot> value_slots = {};
+    // Beside `contours`, the ends of each: what goes on from an end of a morph begins at the contour itself, not at the
+    // pieces it was cut into (borrowed from the preparation, as the parts' names are).
+    std::span<const ContourEnds> ends = {};
+    // Its outline is its host's, not its preparation's (a combination of other outlines, say): `contours` and `cubics`
+    // may be others, each part's `info` saying where its own lie. The rest is the preparation's.
+    bool reshaped = false;
     // The value of `channel` on part `part` (its lanes), when it has one.
     [[nodiscard]] std::optional<std::span<const double>> value(std::size_t part, ch::Id channel) const noexcept {
         for (const auto& slot : value_slots)

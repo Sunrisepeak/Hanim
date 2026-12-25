@@ -67,7 +67,7 @@ Contours pair by `MorphOptions::contours`. `align` (the default) measures each
 contour exactly (`mlibs.geom::measure`: signed area and centroid), classes it as
 an outline or a hole by its winding against the part's largest contour, and
 pairs outlines with outlines and holes with holes, cheapest first (centroid
-distance over the part's size plus half the log of the area ratio; ties by
+distance over the part's size plus half the logs of the widths' and heights' ratios; ties by
 ordinal). A contour left over grows from a point (`PreparedShapeMorph::grow`)
 or closes into one (`shrink`): an outline at the nearest outline of the other
 end, a hole at its own centre; a grown contour runs the way the part's paired

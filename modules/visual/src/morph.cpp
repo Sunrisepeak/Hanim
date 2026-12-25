@@ -149,7 +149,9 @@ std::expected<std::vector<hanim::PreparedShapeMorph>, ShapeInputFailure> prepare
 // Caller-owned arena storage, never a shared Morph scratch or per-frame Path
 // vector. Material alternatives can reuse this exact immutable path recording.
 std::optional<RecordedPath> sampled_path(DisplayList& out, std::span<const hanim::PreparedShapeMorph> plans,
-                                        const PathView& a, const PathView& b, double u, hanim::PointPath point_path) {
+                                        const PathView& a, const PathView& b, double u, hanim::PointPath point_path,
+                                        const std::optional<hanim::Turn>& turn = std::nullopt) {
+    const auto frame = turn ? std::optional{turn->frame(u)} : std::nullopt;
     std::size_t verbs = plans.empty() ? b.verbs.size() : 0, points = plans.empty() ? b.points.size() : 0;
     for (const auto& plan : plans) verbs += plan.segment_count() + 2, points += plan.segment_count() * 3 + 1;
     bool sampled = true;
@@ -160,7 +162,7 @@ std::optional<RecordedPath> sampled_path(DisplayList& out, std::span<const hanim
             for (const auto& plan : plans) {
                 buffer.verbs[verb++] = PathVerb::move;
                 for (std::size_t i = 0; i < plan.segment_count(); ++i) {
-                    const auto c = plan.sample_segment(u, i);
+                    const auto c = frame ? plan.sample_segment(*frame, i) : plan.sample_segment(u, i);
                     if (!c) { sampled = false; return; }
                     if (i == 0) buffer.points[at++] = point(c->start);
                     buffer.verbs[verb++] = PathVerb::cubic;
@@ -173,7 +175,10 @@ std::optional<RecordedPath> sampled_path(DisplayList& out, std::span<const hanim
         } else {
             std::ranges::copy(b.verbs, buffer.verbs.begin());
             for (std::size_t i = 0; i < b.points.size(); ++i) {
-                if (point_path.linear()) buffer.points[i] = mixp(a.points[i], b.points[i], u);
+                if (frame) {
+                    const auto p = frame->interpolate({a.points[i].x, a.points[i].y}, {b.points[i].x, b.points[i].y}, point_path);
+                    buffer.points[i] = {static_cast<float>(p.x), static_cast<float>(p.y)};
+                } else if (point_path.linear()) buffer.points[i] = mixp(a.points[i], b.points[i], u);
                 else {
                     const auto p = point_path.interpolate({a.points[i].x, a.points[i].y}, {b.points[i].x, b.points[i].y}, u);
                     buffer.points[i] = {static_cast<float>(p.x), static_cast<float>(p.y)};
@@ -1097,6 +1102,29 @@ double Curve::length() const noexcept {
 
 // ── transforms ──────────────────────────────────────────────────────────
 
+Affine turned(const Affine& a, const Affine& b, double u) noexcept {
+    if (u <= 0) return a;
+    if (u == 1) return b;
+    namespace math = mlibs::math;
+    const auto from = math::polar(a.a, a.b, a.c, a.d), to = math::polar(b.a, b.b, b.c, b.d);
+    const auto linear = math::compose(math::interpolate(from, to, u));
+    // The turn the linear parts make — their rotation the shorter way, the ratio of their sizes — about the point it
+    // leaves fixed, carrying the origin's image from one placement to the other.
+    hanim::Turn turn{.pivot = {a.e, a.f}, .shift = {static_cast<double>(b.e) - a.e, static_cast<double>(b.f) - a.f}};
+    const double size_from = std::abs(static_cast<double>(a.a) * a.d - static_cast<double>(a.b) * a.c);
+    const double size_to = std::abs(static_cast<double>(b.a) * b.d - static_cast<double>(b.b) * b.c);
+    if (from.reflected == to.reflected && size_from > 1e-18 && size_to > 1e-18) {
+        double delta = det::fmod(to.angle - from.angle, det::two_pi);
+        if (delta > det::pi) delta -= det::two_pi;
+        if (delta <= -det::pi) delta += det::two_pi;
+        turn.angle = delta;
+        turn.log_scale = (det::log(size_to) - det::log(size_from)) / 2;  // the size: the square root of the determinants' ratio
+    }
+    const auto origin = turn.at(u)(turn.pivot);
+    return {static_cast<float>(linear[0]), static_cast<float>(linear[1]), static_cast<float>(linear[2]), static_cast<float>(linear[3]),
+            static_cast<float>(origin.x), static_cast<float>(origin.y)};
+}
+
 Affine mix(const Affine& a, const Affine& b, double u) noexcept {
     if (u <= 0) return a;
     if (u == 1) return b;
@@ -1229,6 +1257,19 @@ Morph::Morph(Matter from, Matter to, Options options, double start)
                     p.paths = std::move(*prepared); status.mode = PathMorphMode::prepared; ++stats_.paths_prepared;
                 } else { status.issue = prepared.error().issue; status.geometry_error = prepared.error().geometry; }
                 if (status.mode == PathMorphMode::unsupported) ++stats_.paths_unsupported;
+            }
+            if (options_.turn && (p.path_compatible || !p.paths.empty())) {
+                std::vector<hanim::Vec2> ends_from, ends_to;
+                if (p.path_compatible) {
+                    for (const auto point : a_path.points) ends_from.push_back({point.x, point.y});
+                    for (const auto point : b_path.points) ends_to.push_back({point.x, point.y});
+                } else {
+                    for (const auto& plan : p.paths) {
+                        for (const auto& cubic : plan.from_cubics()) ends_from.insert(ends_from.end(), {cubic.start, cubic.control1, cubic.control2});
+                        for (const auto& cubic : plan.to_cubics()) ends_to.insert(ends_to.end(), {cubic.start, cubic.control1, cubic.control2});
+                    }
+                }
+                p.turn = hanim::Turn::fit(ends_from, ends_to);
             }
             path_status_.push_back(status);
         }
@@ -1779,7 +1820,8 @@ void Morph::draw(double t, DisplayList& out, const NestedDraw& nested, bool snap
             const Frame& source = af[static_cast<std::size_t>(pair.a)];
             rect = mixr(source.rect, target.rect, u);
             if (pair.stretch) rect = stretched(rect, source.rect, target.rect, u, options_.stretch);
-            transform = travelled(mix(source.transform, target.transform, u), source.transform, target.transform, k);
+            transform = travelled(options_.turn ? turned(source.transform, target.transform, u) : mix(source.transform, target.transform, u),
+                                  source.transform, target.transform, k);
             opacity = mixf(source.opacity, target.opacity, k);
             placement_origin = {mixf(source.sampled_placement_origin.x, target.sampled_placement_origin.x, u),
                                 mixf(source.sampled_placement_origin.y, target.sampled_placement_origin.y, u)};
@@ -1891,7 +1933,7 @@ void Morph::draw(double t, DisplayList& out, const NestedDraw& nested, bool snap
             e.end();
             continue;
         }
-        const Affine tf = travelled(mix(pa.transform, pb.transform, u), pa.transform, pb.transform, k);
+        const Affine tf = travelled(options_.turn ? turned(pa.transform, pb.transform, u) : mix(pa.transform, pb.transform, u), pa.transform, pb.transform, k);
         const float  op = mixf(pa.opacity, pb.opacity, k);
         const Command& ca = from_.list().commands()[pa.command];
         const Command& cb = to_.list().commands()[pb.command];
@@ -1980,7 +2022,7 @@ void Morph::draw(double t, DisplayList& out, const NestedDraw& nested, bool snap
                 const auto& fa = std::get<FillPath>(ca);
                 const auto& fb = std::get<FillPath>(cb);
                 if (p.paths.empty() && !p.path_compatible) { drawn = false; break; }
-                const auto path = sampled_path(out, p.paths, fa.path, fb.path, u, options_.vertex_path);
+                const auto path = sampled_path(out, p.paths, fa.path, fb.path, u, options_.vertex_path, p.turn);
                 if (!path) { drawn = false; break; }
                 if (p.paint) {
                     if (auto paint = p.paint->record(k, out, std::clamp(op, 0.0f, 1.0f))) (void)out.fill_path(*path, fb.rule, *paint);
@@ -2001,7 +2043,7 @@ void Morph::draw(double t, DisplayList& out, const NestedDraw& nested, bool snap
                 const auto& fa = std::get<StrokePath>(ca);
                 const auto& fb = std::get<StrokePath>(cb);
                 if (p.paths.empty() && !p.path_compatible) { drawn = false; break; }
-                const auto path = sampled_path(out, p.paths, fa.path, fb.path, u, options_.vertex_path);
+                const auto path = sampled_path(out, p.paths, fa.path, fb.path, u, options_.vertex_path, p.turn);
                 if (!path) { drawn = false; break; }
                 StrokeStyle style = fb.style;
                 style.width = std::max(0.0f, mixf(fa.style.width, fb.style.width, u));

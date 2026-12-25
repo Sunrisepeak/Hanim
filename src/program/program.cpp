@@ -95,116 +95,146 @@ struct Collect {
         }
         return *snapshot;
     }
+    // Where a program stands among those that hold it: its node, the depth, its path as written, the branches that lead
+    // to it, the scope it is in.
+    struct Place {
+        std::size_t node, depth;
+        const std::string& path;
+        std::vector<Branch>& branches;
+        std::size_t scope;
+    };
+    // A program's end, its nodes, leaves, scopes and markers collected. The recursion passes here at every level: what a
+    // kind needs is in its own function, so a level holds one kind's and not them all (D-405).
     std::expected<double,ProgramFailure> visit(const Program& value,double start,std::size_t depth,
                                               std::string path,std::vector<Branch>& branches,
                                               std::size_t parent=invalid_program_index,std::size_t scope=invalid_program_index) {
         const auto node=nodes++;
-        if(node>=limits.max_nodes)return std::unexpected(failure(ProgramError::node_budget,node));
-        if(depth>limits.max_depth)return std::unexpected(failure(ProgramError::depth_budget,node));
-        if(!value)return std::unexpected(failure(ProgramError::empty_program,node));
+        if(auto entered=enter(value,start,depth,node,parent,scope))return std::unexpected(std::move(*entered));
+        const Place at{node,depth,path,branches,hierarchy[node].scope};
+        switch(value.kind()) {
+            case ProgramKind::marker: markers.push_back({std::string(value.marker_name()),seconds(start),node});return start;
+            case ProgramKind::timed: return node!=0?repeated(value,start,at):mapped(value,start,at);
+            case ProgramKind::wait: return waited(value,start,at);
+            case ProgramKind::binding: return bound(value,start,at);
+            default: return held(value,start,at);
+        }
+    }
+    // The node's place in the hierarchy (a composite's: a scope of its own); what refuses it, else nothing.
+    std::optional<ProgramFailure> enter(const Program& value,double start,std::size_t depth,std::size_t node,std::size_t parent,std::size_t scope) {
+        if(node>=limits.max_nodes)return failure(ProgramError::node_budget,node);
+        if(depth>limits.max_depth)return failure(ProgramError::depth_budget,node);
+        if(!value)return failure(ProgramError::empty_program,node);
         if(const auto* authored=value.failure()) {
             auto contextual=*authored;contextual.where.node=node;
-            return std::unexpected(std::move(contextual));
+            return contextual;
         }
         hierarchy.push_back({.kind=value.kind(),.parent=parent,.subtree_end=node+1,.start=seconds(start),.scope=scope,.label=std::string(value.label())});
-        if(value.kind()==ProgramKind::composite) {
-            const auto* spec=value.scope();
-            if(scopes.size()>=limits.max_scopes) {
-                auto error=failure(ProgramError::scope_budget,node);error.where.scope=scopes.size();return std::unexpected(error);
+        if(value.kind()!=ProgramKind::composite)return {};
+        const auto* spec=value.scope();
+        if(scopes.size()>=limits.max_scopes) {
+            auto error=failure(ProgramError::scope_budget,node);error.where.scope=scopes.size();return error;
+        }
+        if(const auto invalid=invalid_options({seconds(0),spec->options.effect_easing}))
+            return failure(*invalid,node);
+        const auto next=scopes.size();
+        scopes.push_back({spec,{.node=node,.parent=scope,.depth=scope==invalid_program_index?1:scopes[scope].prepared.depth+1,
+            .start=seconds(start),.effect_easing=spec->options.effect_easing}});
+        hierarchy[node].scope=next;
+        return {};
+    }
+    // A time map inside a program.
+    std::expected<double,ProgramFailure> repeated(const Program& value,double start,const Place& at) {
+        const auto node=at.node;
+        const auto& m=*value.time_map();
+        // Whole courses, forwards or backwards, unrolled into replicas of the first. Rate, trim, a length, a
+        // fractional or endless repeat and other fills map a whole program only.
+        if(m.rate!=1 || m.trim.count()!=0 || m.length || m.fill!=Fill::forwards || !std::isfinite(m.repeat) ||
+           m.repeat<1 || m.repeat!=std::floor(m.repeat))
+            return std::unexpected(failure(ProgramError::nested_time_map,node));
+        const auto first=leaves.size();
+        at.branches.push_back({node,0,ProgramKind::sequence});
+        auto child_end=visit(value.children()[0],start,at.depth+1,at.path+"/0",at.branches,node,at.scope);
+        at.branches.pop_back();if(!child_end)return std::unexpected(child_end.error());
+        const double length=*child_end-start;
+        const auto count=static_cast<std::size_t>(m.repeat),last=leaves.size();
+        if(count>1 && (last-first)*(count-1)>limits.max_segments-std::min(limits.max_segments,leaves.size()))
+            return std::unexpected(failure(ProgramError::segment_budget,node));
+        for(std::size_t k=1;k<count;++k) {
+            const bool backwards=m.reverse!=(m.alternate && k%2==1);
+            for(std::size_t i=first;i<last;++i) {
+                Leaf replica=leaves[i];
+                const double from=leaves[i].start.count()-start,span=leaves[i].binding->options.duration.count();
+                replica.start=seconds(start+static_cast<double>(k)*length+(backwards?length-from-span:from));
+                replica.reversed=leaves[i].reversed!=backwards;
+                replica.replica_of=leaves[i].replica_of!=invalid_program_index?leaves[i].replica_of:leaves[i].uid;
+                replica.uid=next_uid++;
+                leaves.push_back(std::move(replica));
             }
-            if(const auto invalid=invalid_options({seconds(0),spec->options.effect_easing}))
-                return std::unexpected(failure(*invalid,node));
-            const auto next=scopes.size();
-            scopes.push_back({spec,{.node=node,.parent=scope,.depth=scope==invalid_program_index?1:scopes[scope].prepared.depth+1,
-                .start=seconds(start),.effect_easing=spec->options.effect_easing}});
-            scope=next;hierarchy[node].scope=scope;
         }
-        if(value.kind()==ProgramKind::marker) {
-            markers.push_back({std::string(value.marker_name()),seconds(start),node});
-            return start;
+        if(m.reverse)for(std::size_t i=first;i<last;++i) {
+            const double from=leaves[i].start.count()-start,span=leaves[i].binding->options.duration.count();
+            leaves[i].start=seconds(start+length-from-span);leaves[i].reversed=!leaves[i].reversed;
         }
-        if(value.kind()==ProgramKind::timed) {
-            const auto& m=*value.time_map();
-            if(node!=0) {
-                // Inside a program: whole courses, forwards or backwards, unrolled
-                // into replicas of the first. Rate, trim, a length, a fractional
-                // or endless repeat and other fills map a whole program only.
-                if(m.rate!=1 || m.trim.count()!=0 || m.length || m.fill!=Fill::forwards || !std::isfinite(m.repeat) ||
-                   m.repeat<1 || m.repeat!=std::floor(m.repeat))
-                    return std::unexpected(failure(ProgramError::nested_time_map,node));
-                const auto first=leaves.size();
-                branches.push_back({node,0,ProgramKind::sequence});
-                auto child_end=visit(value.children()[0],start,depth+1,path+"/0",branches,node,scope);
-                branches.pop_back();if(!child_end)return std::unexpected(child_end.error());
-                const double length=*child_end-start;
-                const auto count=static_cast<std::size_t>(m.repeat),last=leaves.size();
-                if(count>1 && (last-first)*(count-1)>limits.max_segments-std::min(limits.max_segments,leaves.size()))
-                    return std::unexpected(failure(ProgramError::segment_budget,node));
-                for(std::size_t k=1;k<count;++k) {
-                    const bool backwards=m.reverse!=(m.alternate && k%2==1);
-                    for(std::size_t i=first;i<last;++i) {
-                        Leaf replica=leaves[i];
-                        const double at=leaves[i].start.count()-start,span=leaves[i].binding->options.duration.count();
-                        replica.start=seconds(start+static_cast<double>(k)*length+(backwards?length-at-span:at));
-                        replica.reversed=leaves[i].reversed!=backwards;
-                        replica.replica_of=leaves[i].replica_of!=invalid_program_index?leaves[i].replica_of:leaves[i].uid;
-                        replica.uid=next_uid++;
-                        leaves.push_back(std::move(replica));
-                    }
-                }
-                if(m.reverse)for(std::size_t i=first;i<last;++i) {
-                    const double at=leaves[i].start.count()-start,span=leaves[i].binding->options.duration.count();
-                    leaves[i].start=seconds(start+length-at-span);leaves[i].reversed=!leaves[i].reversed;
-                }
-                const auto end=start+static_cast<double>(count)*length;
-                hierarchy[node].duration=seconds(end-start);hierarchy[node].subtree_end=nodes;
-                return end;
-            }
-            if(!std::isfinite(m.rate) || m.rate<=0 || !std::isfinite(m.trim.count()) || m.trim.count()<0 || std::isnan(m.repeat) || m.repeat<=0 ||
-               (m.length && (!std::isfinite(m.length->count()) || m.length->count()<=0)) || m.fill>Fill::both)
-                return std::unexpected(failure(ProgramError::invalid_time,node));
-            branches.push_back({node,0,value.kind()});
-            auto child_end=visit(value.children()[0],start,depth+1,path+"/0",branches,node,scope);
-            branches.pop_back();if(!child_end)return std::unexpected(child_end.error());
-            natural=seconds(*child_end-start);map=m;
-            const auto mapped=mapped_length(m,natural);
-            if(std::isnan(mapped.count()))return std::unexpected(failure(ProgramError::invalid_time,node));
-            hierarchy[node].duration=mapped;hierarchy[node].subtree_end=nodes;
-            return start+mapped.count();
+        const auto end=start+static_cast<double>(count)*length;
+        hierarchy[node].duration=seconds(end-start);hierarchy[node].subtree_end=nodes;
+        return end;
+    }
+    // A whole program's time map.
+    std::expected<double,ProgramFailure> mapped(const Program& value,double start,const Place& at) {
+        const auto node=at.node;
+        const auto& m=*value.time_map();
+        if(!std::isfinite(m.rate) || m.rate<=0 || !std::isfinite(m.trim.count()) || m.trim.count()<0 || std::isnan(m.repeat) || m.repeat<=0 ||
+           (m.length && (!std::isfinite(m.length->count()) || m.length->count()<=0)) || m.fill>Fill::both)
+            return std::unexpected(failure(ProgramError::invalid_time,node));
+        at.branches.push_back({node,0,value.kind()});
+        auto child_end=visit(value.children()[0],start,at.depth+1,at.path+"/0",at.branches,node,at.scope);
+        at.branches.pop_back();if(!child_end)return std::unexpected(child_end.error());
+        natural=seconds(*child_end-start);map=m;
+        const auto mapped=mapped_length(m,natural);
+        if(std::isnan(mapped.count()))return std::unexpected(failure(ProgramError::invalid_time,node));
+        hierarchy[node].duration=mapped;hierarchy[node].subtree_end=nodes;
+        return start+mapped.count();
+    }
+    // A pause.
+    std::expected<double,ProgramFailure> waited(const Program& value,double start,const Place& at) {
+        const auto node=at.node;
+        const auto length=value.wait_duration();
+        if(const auto invalid=invalid_options({length,ease::linear}))
+            return std::unexpected(failure(*invalid,node));
+        const auto end=sum(start,length.count(),node);
+        if(!end)return std::unexpected(end.error());
+        if(length.count()>0 && *end==start)return std::unexpected(failure(ProgramError::invalid_time,node));
+        hierarchy[node].duration=length;
+        return *end;
+    }
+    // A binding: a leaf.
+    std::expected<double,ProgramFailure> bound(const Program& value,double start,const Place& at) {
+        const auto node=at.node;
+        const auto* binding=value.binding();
+        if(!binding)return std::unexpected(failure(ProgramError::invalid_snapshot,node));
+        if(binding->source>ProgramSource::snapshot)return std::unexpected(failure(ProgramError::invalid_source,node));
+        if(!binding->properties && !binding->additional_properties.empty())
+            return std::unexpected(failure(ProgramError::invalid_snapshot,node));
+        if(const auto invalid=invalid_options(binding->options))return std::unexpected(failure(*invalid,node));
+        const auto end=sum(start,binding->options.duration.count(),node);
+        if(!end)return std::unexpected(end.error());
+        if(binding->options.duration.count()>0 && *end==start)
+            return std::unexpected(failure(ProgramError::invalid_time,node));
+        if(leaves.size()>=limits.max_segments)return std::unexpected(failure(ProgramError::segment_budget,node));
+        Snapshot from=binding->from,to=binding->to;
+        if(const auto* inputs=value.inputs()) {
+            auto first=capture(inputs->from,node);if(!first)return std::unexpected(first.error());
+            auto last=binding->properties ? first : capture(inputs->to,node);if(!last)return std::unexpected(last.error());
+            from=std::move(*first);to=std::move(*last);
         }
-        if(value.kind()==ProgramKind::wait) {
-            const auto length=value.wait_duration();
-            if(const auto invalid=invalid_options({length,ease::linear}))
-                return std::unexpected(failure(*invalid,node));
-            const auto end=sum(start,length.count(),node);
-            if(!end)return std::unexpected(end.error());
-            if(length.count()>0 && *end==start)return std::unexpected(failure(ProgramError::invalid_time,node));
-            hierarchy[node].duration=length;
-            return *end;
-        }
-        if(value.kind()==ProgramKind::binding) {
-            const auto* binding=value.binding();
-            if(!binding)return std::unexpected(failure(ProgramError::invalid_snapshot,node));
-            if(binding->source>ProgramSource::snapshot)return std::unexpected(failure(ProgramError::invalid_source,node));
-            if(!binding->properties && !binding->additional_properties.empty())
-                return std::unexpected(failure(ProgramError::invalid_snapshot,node));
-            if(const auto invalid=invalid_options(binding->options))return std::unexpected(failure(*invalid,node));
-            const auto end=sum(start,binding->options.duration.count(),node);
-            if(!end)return std::unexpected(end.error());
-            if(binding->options.duration.count()>0 && *end==start)
-                return std::unexpected(failure(ProgramError::invalid_time,node));
-            if(leaves.size()>=limits.max_segments)return std::unexpected(failure(ProgramError::segment_budget,node));
-            Snapshot from=binding->from,to=binding->to;
-            if(const auto* inputs=value.inputs()) {
-                auto first=capture(inputs->from,node);if(!first)return std::unexpected(first.error());
-                auto last=binding->properties ? first : capture(inputs->to,node);if(!last)return std::unexpected(last.error());
-                from=std::move(*first);to=std::move(*last);
-            }
-            if(!from || !to)return std::unexpected(failure(ProgramError::invalid_snapshot,node));
-            leaves.push_back({binding,std::move(from),std::move(to),node,0,std::move(path),seconds(start),branches,scope,next_uid++});
-            hierarchy[node].duration=binding->options.duration;
-            return *end;
-        }
+        if(!from || !to)return std::unexpected(failure(ProgramError::invalid_snapshot,node));
+        leaves.push_back({binding,std::move(from),std::move(to),node,0,at.path,seconds(start),at.branches,at.scope,next_uid++});
+        hierarchy[node].duration=binding->options.duration;
+        return *end;
+    }
+    // A sequence, a parallel, a stagger, a repeat, a composite: its children one after another or together.
+    std::expected<double,ProgramFailure> held(const Program& value,double start,const Place& at) {
+        const auto node=at.node;
         const auto children=value.children();
         if(children.empty())return std::unexpected(failure(ProgramError::empty_program,node));
         const bool repeating=value.kind()==ProgramKind::repeat;
@@ -221,10 +251,10 @@ struct Collect {
         for(std::size_t i=0;i<count;++i) {
             const auto child_start=serial?std::expected<double,ProgramFailure>{cursor}:sum(start,offset,node);
             if(!child_start)return std::unexpected(child_start.error());
-            branches.push_back({node,i,value.kind()});
+            at.branches.push_back({node,i,value.kind()});
             const auto child_node=nodes;
-            auto child_end=visit(children[repeating?0:i],*child_start,depth+1,path+"/"+std::to_string(i),branches,node,scope);
-            branches.pop_back();if(!child_end)return std::unexpected(child_end.error());
+            auto child_end=visit(children[repeating?0:i],*child_start,at.depth+1,at.path+"/"+std::to_string(i),at.branches,node,at.scope);
+            at.branches.pop_back();if(!child_end)return std::unexpected(child_end.error());
             if(repeating)hierarchy[child_node].iteration=i;
             end=std::max(end,*child_end);
             if(serial)cursor=*child_end;
@@ -233,7 +263,7 @@ struct Collect {
             }
         }
         hierarchy[node].duration=seconds(end-start);hierarchy[node].subtree_end=nodes;
-        if(value.kind()==ProgramKind::composite)scopes[scope].prepared.duration=seconds(end-start);
+        if(value.kind()==ProgramKind::composite)scopes[at.scope].prepared.duration=seconds(end-start);
         return end;
     }
 };
@@ -354,7 +384,15 @@ std::string_view part_name(const Leaf& leaf,const PropertyTargets& target) {
 std::expected<PreparedSegment,ProgramFailure> compile_property_group(std::span<const Leaf> leaves,
     const PreparedSegment* previous,std::size_t index,std::size_t channel_budget,EffectLimits effect_limits) {
     const auto& first=leaves.front();
-    auto conflict=[&](std::size_t i){return failure(ProgramError::binding_conflict,leaves[i].node,first.track,index);};
+    // Leaf `j` writes what `i` still writes: both told, and by how much.
+    auto conflict=[&](std::size_t j,std::size_t i){
+        auto error=failure(ProgramError::binding_conflict,leaves[j].node,first.track,index);
+        if(i!=j) {
+            error.where.rival=leaves[i].node;error.where.begins=leaves[j].start;
+            error.where.until=leaves[i].start+leaves[i].binding->options.duration;
+        }
+        return error;
+    };
     // Full geometry writes and explicit whole-object source resets retain the
     // old exclusive domain. Only actual property writers may share an output.
     const auto full=std::ranges::find_if(leaves,[](const Leaf& leaf){
@@ -364,10 +402,11 @@ std::expected<PreparedSegment,ProgramFailure> compile_property_group(std::span<c
         const auto at=static_cast<std::size_t>(full-leaves.begin());
         for(std::size_t k=0;k<leaves.size();++k)if(k!=at) {
             const auto i=std::min(at,k),j=std::max(at,k);
-            if(overlaps_time(leaves[i],leaves[j]))
-                return std::unexpected(failure(ProgramError::binding_conflict,leaves[j].node,first.track,index+j));
+            if(overlaps_time(leaves[i],leaves[j])) {
+                auto error=conflict(j,i);error.where.segment=index+j;return std::unexpected(error);
+            }
         }
-        return std::unexpected(conflict(at));
+        return std::unexpected(conflict(at,at));
     }
     std::vector<PropertyClip> clips;clips.reserve(leaves.size());
     std::vector<ProgramContribution> contributions;contributions.reserve(leaves.size());
@@ -378,7 +417,7 @@ std::expected<PreparedSegment,ProgramFailure> compile_property_group(std::span<c
     Effects merged;std::size_t effect_parameters=0;
     for(std::size_t i=0;i<leaves.size();++i) {
         const auto& leaf=leaves[i];const auto& binding=*leaf.binding;
-        if(!binding.properties || binding.source==ProgramSource::snapshot)return std::unexpected(conflict(i));
+        if(!binding.properties || binding.source==ProgramSource::snapshot)return std::unexpected(conflict(i,i));
         if(leaf.scope!=first.scope) {
             auto error=failure(ProgramError::scope_conflict,leaf.node,leaf.track,index);error.where.scope=leaf.scope;
             return std::unexpected(error);
@@ -418,7 +457,7 @@ std::expected<PreparedSegment,ProgramFailure> compile_property_group(std::span<c
         if(a.part!=b.part || a.channel!=b.channel || a.leaf==b.leaf)continue;
         const auto& before=leaves[a.leaf];const auto& after=leaves[b.leaf];
         if(!absolute_conflict && overlaps_time(before,after)) {
-            auto error=conflict(b.leaf);
+            auto error=conflict(b.leaf,a.leaf);
             error.because(MorphFailure{.code=MorphError::property_conflict,.where={.clip=b.leaf,
                 .channel=static_cast<PropertyChannel>(b.channel)}});
             absolute_conflict=error;
@@ -439,7 +478,13 @@ std::expected<PreparedSegment,ProgramFailure> compile_property_group(std::span<c
     if(!result) {
         const auto& cause=result.error();const auto c=cause.where.clip<leaves.size()?cause.where.clip:0;
         auto error=animation_failure(cause,leaves[c].node,first.track,index);
-        if(cause.code==MorphError::property_conflict)error.code=ProgramError::binding_conflict;
+        if(cause.code==MorphError::property_conflict) {
+            error.code=ProgramError::binding_conflict;
+            if(absolute_conflict) {
+                const auto& told=absolute_conflict->where;
+                error.where.node=told.node;error.where.rival=told.rival;error.where.begins=told.begins;error.where.until=told.until;
+            }
+        }
         if(cause.code==MorphError::channel_budget)error.code=ProgramError::channel_budget;
         return std::unexpected(error);
     }
@@ -555,8 +600,12 @@ Program parallel(std::initializer_list<Program> children) {return parallel(std::
 Program stagger(seconds step,std::initializer_list<Program> children) {return stagger(step,std::span<const Program>(children.begin(),children.size()));}
 std::string describe_where(const ProgramWhere& where) {
     std::string out;
+    if(!where.label.empty())out=std::format("step {}",where.label);
     const auto add=[&](std::string_view what,std::size_t at){if(at!=invalid_program_index)out+=std::format("{}{} {}",out.empty()?"":", ",what,at);};
     add("node",where.node);add("track",where.track);add("segment",where.segment);add("scope",where.scope);
+    if(where.rival!=invalid_program_index)
+        out+=std::format("{}from {:.6g} s, while {}{} goes on until {:.6g} s",out.empty()?"":", ",where.begins.count(),
+            where.rival_label.empty()?"node ":"step ",where.rival_label.empty()?std::to_string(where.rival):where.rival_label,where.until.count());
     return out;
 }
 std::expected<PreparedProgram,ProgramFailure> PreparedProgram::prepare(const Program& program,ProgramLimits limits) {
@@ -564,7 +613,15 @@ std::expected<PreparedProgram,ProgramFailure> PreparedProgram::prepare(const Pro
 }
 std::expected<PreparedProgram,ProgramFailure> PreparedProgram::prepare_with(const Program& program,const ObjectRegistry* registry,ProgramLimits limits) {
     mlibs::trace::Span span("prepare","hanim.program");
-    auto refuse=[](ProgramFailure error)->std::expected<PreparedProgram,ProgramFailure>{
+    auto data=std::make_shared<detail::ProgramData>();
+    auto refuse=[&data](ProgramFailure error)->std::expected<PreparedProgram,ProgramFailure>{
+        // Said by the author's own name for the step, where one is.
+        const auto named=[&](std::size_t node) {
+            for(;node<data->nodes.size();node=data->nodes[node].parent)if(!data->nodes[node].label.empty())return data->nodes[node].label;
+            return std::string();
+        };
+        if(error.where.label.empty())error.where.label=named(error.where.node);
+        if(error.where.rival_label.empty())error.where.rival_label=named(error.where.rival);
         diagnostic.warn("prepare refused: {}",error.text());
         mlibs::trace::mark("refused","hanim.program");return std::unexpected(error);
     };
@@ -573,7 +630,7 @@ std::expected<PreparedProgram,ProgramFailure> PreparedProgram::prepare_with(cons
     if(!empty_effects)return refuse(effect_failure(empty_effects.error(),invalid_program_index,invalid_program_index,invalid_program_index));
     Collect collect{limits,registry};std::vector<Branch> branches;
     const auto duration=collect.visit(program,0,1,"0",branches);if(!duration)return refuse(duration.error());
-    auto data=std::make_shared<detail::ProgramData>();data->duration=seconds(*duration);
+    data->duration=seconds(*duration);
     data->map=collect.map;data->natural=collect.map?collect.natural:data->duration;data->markers=std::move(collect.markers);
     data->nodes=std::move(collect.hierarchy);
     for(auto& input:collect.scopes) {
@@ -602,6 +659,13 @@ std::expected<PreparedProgram,ProgramFailure> PreparedProgram::prepare_with(cons
         if(a.start!=b.start)return a.start<b.start;
         return a.node<b.node;
     });
+    // One after another in a sequence: a loop's courses add up to its end within rounding, not to the bit. The next begins
+    // where the one before ends, not a trillionth of a second inside it.
+    for(std::size_t i=1;i<collect.leaves.size();++i) {
+        const auto& before=collect.leaves[i-1];auto& leaf=collect.leaves[i];
+        const auto end=before.start+before.binding->options.duration;
+        if(before.track==leaf.track && leaf.start<end && end-leaf.start<seconds(1e-9) && serial_before(before,leaf))leaf.start=end;
+    }
     auto schedule=schedule_groups(std::move(collect.leaves));
     std::size_t parts=0,cubics=0,parameters=data->scope_parameters;
     const Leaf* previous_leaf=nullptr;

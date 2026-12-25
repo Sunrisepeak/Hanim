@@ -5,13 +5,19 @@ export module hanim.control:catalog;
 import std;
 import meng.agent.control;
 
+// The catalog's prose, after its mark (mlibs.apart): what an agent asks for, not read as the program starts.
+namespace hanim::control::carried {
+inline constexpr char words_block[] = "\0" "omui.apart\0" "data\0" "1895\0" "" R"words(the composition to preparea composition or a prepared planfrom its start0 to 1 (not for a program looping forever)nonzero; negative plays backwardsback to its first poseRead the catalog listing first: `read` operations change nothing, `reversible` ones say their undo, `irreversible` ones (`animation.cancel`, `animation.release`) cannot be taken back. A host admits each call through `meng.agent.control`: development sessions are pre-authorized, release profiles ask the person, and a refusal is an answer, not an error to retry around. Everything after names a playback by the handle `animation.list` or `animation.play` gives.Steer with `animation.pause`, `resume`, `reverse` and `rate`; each says its undo.Prepare first (`animation.prepare`, a read): the plan's tracks, segments, channels and duration come back before anything moves, so the duration and the channels meant can be checked. `animation.play` gives a playback: note its handle, as everything after names it. The plan read back (`animation.plan`) is the plan that was prepared: its tracks, channels and duration. Keep a record of what was done: the operations, their arguments and receipts, the frames' hashes.A motion is judged by its intermediate frames, not its ends: `animation.seek` (or `animation.seek-progress`) to the start, several middles and the end, reading `animation.inspect` and drawing each with the shared renderer (hanim.render.vector into mrender's CPU raster). Seeking is exact and repeatable: the same time gives the same frame, frames sampled at the same time twice are bit-identical, and out-of-order seeks give the same frames. At the end the objects are where the program says: `animation.inspect`, and a drawn frame, show it.Finish with `animation.cancel` (with `restore` to put the objects back to their first pose) or `animation.release` when the playback is no longer needed. Both are irreversible.)words";
+inline constexpr const char* words = words_block + 22;
+}  // namespace hanim::control::carried
+
 export namespace hanim::control {
 
 inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_prepare{{
-    {"program", "program", "the composition to prepare", false},
+    {"program", "program", std::string_view{carried::words + 0, 26}, false},
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_play{{
-    {"program", "program", "a composition or a prepared plan", false},
+    {"program", "program", std::string_view{carried::words + 26, 32}, false},
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_inspect{{
     {"playback", "playback", "", false},
@@ -21,11 +27,11 @@ inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_anima
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_animation_seek{{
     {"playback", "playback", "", false},
-    {"position", "seconds", "from its start", false},
+    {"position", "seconds", std::string_view{carried::words + 58, 14}, false},
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_animation_seek_progress{{
     {"playback", "playback", "", false},
-    {"progress", "number", "0 to 1 (not for a program looping forever)", false},
+    {"progress", "number", std::string_view{carried::words + 72, 42}, false},
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_pause{{
     {"playback", "playback", "", false},
@@ -38,11 +44,11 @@ inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_anima
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_animation_rate{{
     {"playback", "playback", "", false},
-    {"rate", "number", "nonzero; negative plays backwards", false},
+    {"rate", "number", std::string_view{carried::words + 114, 33}, false},
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_animation_cancel{{
     {"playback", "playback", "", false},
-    {"restore", "bool", "back to its first pose", true},
+    {"restore", "bool", std::string_view{carried::words + 147, 22}, true},
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_animation_release{{
     {"playback", "playback", "", false},
@@ -140,13 +146,13 @@ inline constexpr std::array<std::string_view, 2> steps_finish_a_playback{{
     "{\"op\":\"animation.cancel\",\"playback\":{\"$last\":\"/playbacks/0/playback\"},\"restore\":true}",
 }};
 inline constexpr std::array<meng::agent::control::Task, 7> guide_tasks{{
-    {"see-what-is-playing", "List the playbacks here: each one's handle (what every other operation takes as `playback`), its program and where its transport is", steps_see_what_is_playing, "Read the catalog listing first: `read` operations change nothing, `reversible` ones say their undo, `irreversible` ones (`animation.cancel`, `animation.release`) cannot be taken back. A host admits each call through `meng.agent.control`: development sessions are pre-authorized, release profiles ask the person, and a refusal is an answer, not an error to retry around. Everything after names a playback by the handle `animation.list` or `animation.play` gives."},
+    {"see-what-is-playing", "List the playbacks here: each one's handle (what every other operation takes as `playback`), its program and where its transport is", steps_see_what_is_playing, std::string_view{carried::words + 169, 461}},
     {"inspect-a-playback", "List the playbacks and read the first one whole: its transport, tracks and segments (`$last` takes its handle from the list's answer)", steps_inspect_a_playback},
     {"scrub-to-the-middle", "Put the first playback at half its length and see where its transport is", steps_scrub_to_the_middle},
-    {"pause-a-playback", "Pause the first playback and see its state", steps_pause_a_playback, "Steer with `animation.pause`, `resume`, `reverse` and `rate`; each says its undo."},
-    {"prepare-and-play", "Prepare a program to see its plan before anything moves, then play it and read the plan back", steps_prepare_and_play, "Prepare first (`animation.prepare`, a read): the plan's tracks, segments, channels and duration come back before anything moves, so the duration and the channels meant can be checked. `animation.play` gives a playback: note its handle, as everything after names it. The plan read back (`animation.plan`) is the plan that was prepared: its tracks, channels and duration. Keep a record of what was done: the operations, their arguments and receipts, the frames' hashes."},
-    {"look-at-the-whole-course", "Seek to the start, a middle and the end of a playback and read it at each", steps_look_at_the_whole_course, "A motion is judged by its intermediate frames, not its ends: `animation.seek` (or `animation.seek-progress`) to the start, several middles and the end, reading `animation.inspect` and drawing each with the shared renderer (hanim.render.vector into mrender's CPU raster). Seeking is exact and repeatable: the same time gives the same frame, frames sampled at the same time twice are bit-identical, and out-of-order seeks give the same frames. At the end the objects are where the program says: `animation.inspect`, and a drawn frame, show it."},
-    {"finish-a-playback", "Cancel a playback that is no longer needed and put its objects back", steps_finish_a_playback, "Finish with `animation.cancel` (with `restore` to put the objects back to their first pose) or `animation.release` when the playback is no longer needed. Both are irreversible."},
+    {"pause-a-playback", "Pause the first playback and see its state", steps_pause_a_playback, std::string_view{carried::words + 630, 81}},
+    {"prepare-and-play", "Prepare a program to see its plan before anything moves, then play it and read the plan back", steps_prepare_and_play, std::string_view{carried::words + 711, 467}},
+    {"look-at-the-whole-course", "Seek to the start, a middle and the end of a playback and read it at each", steps_look_at_the_whole_course, std::string_view{carried::words + 1178, 541}},
+    {"finish-a-playback", "Cancel a playback that is no longer needed and put its objects back", steps_finish_a_playback, std::string_view{carried::words + 1719, 176}},
 }};
 inline constexpr meng::agent::control::Guide guide{"Prepare, play, inspect and steer animations on a host's one Engine. Authoring in code (writing a Program) is hanim's C++ and script API; documents, which cover shapes and the common steps, are hanim.studio's catalog. Rendering is mrender's; permission is the person's (meng.agent.control and openas).", guide_tasks};
 }  // namespace hanim::control

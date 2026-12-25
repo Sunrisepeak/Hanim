@@ -1,3 +1,60 @@
+== hanim.lottie
+export import hanim.core;
+export import mlibs.lottie;
+export import mrender.vector;
+export import mlibs.geom;
+export import hanim.object;
+namespace hanim::lottie {
+  struct Refusal {
+    std::string at;
+    std::string what;
+    std::string instead;
+    bool left_out = true;
+    [[nodiscard]] std::string text() const;
+  };
+  namespace detail {
+    struct SceneData;
+  }
+  using SetText = std::function<std::expected<std::vector<mlibs::geom::PathData>, std::string>(const mlibs::lottie::Animation& animation, const mlibs::lottie::TextDocument& document)>;
+  struct Options {
+    SetText set_text;
+  };
+  class Scene {
+    int width = 0, height = 0;
+    double frame_rate = 60;
+    double in_point = 0, out_point = 0;
+    std::vector<Refusal> refused;
+    [[nodiscard]] seconds duration() const noexcept;
+    void draw(seconds time, mrender::DisplayList& list) const;
+    void draw_frame(double frame, mrender::DisplayList& list) const;
+  };
+  [[nodiscard]] Scene import(const mlibs::lottie::Animation& animation, const Options& options = {…});
+  struct BakedPart {
+    std::string id;
+    std::optional<std::size_t> parent;
+    Transform2D local;
+    double opacity = 1;
+    std::optional<Rgba> fill;
+    std::optional<PartStroke> stroke;
+    mlibs::geom::FillRule fill_rule = mlibs::geom::FillRule::nonzero;
+    std::vector<PathContour> contours;
+    bool drawn = true;
+  };
+  using Sampler = std::function<std::expected<std::vector<BakedPart>, std::string>(seconds time)>;
+  struct BakeOptions {
+    int width = 512, height = 512;
+    double frame_rate = 60;
+    seconds duration{…};
+    std::string name;
+    std::optional<Rgba> background;
+  };
+  struct Baked {
+    mlibs::lottie::Animation animation;
+    std::size_t keyframes = 0;
+    std::size_t bytes = 0;
+  };
+  [[nodiscard]] std::expected<Baked, std::string> bake(const Sampler& sample, const BakeOptions& options);
+}
 == hanim.render.vector
 export import hanim.library;
 export import hanim.effect;
@@ -29,6 +86,7 @@ namespace hanim::vector_render {
   struct MaterialBinding {
     std::string part;
     mrender::Paint from, to;
+    bool stroke = false;
   };
   struct VectorRequirements {
     std::size_t world_transforms = 0, backend_parameters = 0, effect_layers = 0;
@@ -64,9 +122,55 @@ namespace hanim::vector_render {
     [[nodiscard]] std::expected<void, VectorFailure> record( ProgramFrameView frame, mrender::DisplayList& destination, ProgramVectorScratch scratch) const;
   };
 }
+== hanim.svg
+export import hanim.object;
+export import mlibs.svg;
+export import mrender.vector;
+namespace hanim::svg {
+  using SetText = std::function<std::expected<std::vector<mlibs::geom::PathData>, std::string>(const mlibs::svg::Document&, std::size_t element)>;
+  struct Options {
+    SetText set_text;
+  };
+  struct Refusal {
+    std::size_t element = mlibs::svg::none;
+    mlibs::svg::Where where;
+    std::string what;
+    std::string instead;
+    bool left_out = false;
+    [[nodiscard]] std::string text(std::string_view file) const;
+  };
+  struct PartGradient {
+    std::string part;
+    mrender::Gradient gradient;
+    std::vector<mrender::GradientStop> stops;
+    bool stroke = false;
+    [[nodiscard]] mrender::Paint paint() const;
+  };
+  struct Imported {
+    ObjectDescription object;
+    double width = 0, height = 0;
+    std::vector<PartGradient> gradients;
+    std::vector<Refusal> refused;
+    std::vector<std::string> parts;
+  };
+  [[nodiscard]] Imported to_object(const mlibs::svg::Document& document, const Options& options = {…});
+  [[nodiscard]] std::expected<void, std::string> draw(const Imported& imported, mrender::DisplayList& list);
+}
 == hanim.visual
 export import :matter;
 export import :morph;
+export import :ink;
+== hanim.visual:ink
+namespace hanim::visual {
+  [[nodiscard]] mrender::Path path_of(std::span<const ShapeContour> contours);
+  [[nodiscard]] mrender::Path path_of(std::span<const PathContour> contours);
+  void stroke_trimmed(mrender::DisplayList& list, std::span<const ShapeContour> contours, const Trim& trim, const mrender::StrokeStyle& style, const mrender::Paint& paint);
+  [[nodiscard]] mlibs::geom::Affine copy_matrix(const RepeatedCopy& copy) noexcept;
+  template <class Draw> void repeated(mrender::DisplayList& list, const Repeater& repeater, Draw&& draw);
+  template <class Matte, class Content> void masked(mrender::DisplayList& list, mrender::MatteMode mode, Matte&& matte, Content&& content);
+  void style_glyph_range(mrender::DisplayList& list, std::size_t command, const RangeSelector& selector, std::span<const std::uint64_t> keys, const mrender::GlyphStyle& rest, const mrender::GlyphStyle& target);
+  [[nodiscard]] mrender::GlyphStyle mixed(const mrender::GlyphStyle& from, const mrender::GlyphStyle& to, double weight) noexcept;
+}
 == hanim.visual:matter
 namespace hanim::visual {
   using mlibs::geom::Affine;
@@ -214,6 +318,7 @@ namespace hanim::visual {
     std::optional<Travel> travel;
     hanim::PointPath vertex_path;
     hanim::PointPath translation_path;
+    bool turn = false;
     hanim::Ease drop_curve = hanim::Ease::fall(0.45, 2);
     float squash = 0.2f;
     GlyphOutline glyph_outline;
@@ -270,4 +375,5 @@ namespace hanim::visual {
     [[nodiscard]] double travel(double t) const noexcept;
   };
   [[nodiscard]] Affine mix(const Affine& a, const Affine& b, double u) noexcept;
+  [[nodiscard]] Affine turned(const Affine& a, const Affine& b, double u) noexcept;
 }

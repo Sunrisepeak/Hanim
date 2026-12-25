@@ -64,6 +64,7 @@ Every recipe of the library (`hanim::anim::recipes()`) and the studio's moves, e
 | `arc_to` | `to` [96, 45] | ![arc_to](../media/recipes/arc_to.png) |
 | `swap` | `with` a second card, `by` [36, 0] | ![swap](../media/recipes/swap.png) |
 | `reorder` | three cards, `by` an offset each | ![reorder](../media/recipes/reorder.png) |
+| `turn` | `degrees` (90°) | ![turn](../media/recipes/turn.png) |
 
 ## Cameras
 

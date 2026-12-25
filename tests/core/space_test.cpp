@@ -35,7 +35,7 @@ bool unit(const hanim::Rotation& rotation) { return close_to(linear::dot(rotatio
 
 }  // namespace
 
-UTest cases{"hanim.space", [] {
+static UTest cases{"hanim.space", [] {
 
     "a rotation tweens along the shorter arc at an even angular speed; both ends exact; its velocity the arc over the time"_test = [] {
         const hanim::Rotation from = linear::Quat::about({0, 1, 0}, 0.3f);

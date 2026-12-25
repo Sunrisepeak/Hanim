@@ -75,7 +75,7 @@ Vec2 home(std::string_view id) {
 double moved(const std::pair<Vec2, double>& pose, std::string_view id) { return std::hypot(pose.first.x - home(id).x, pose.first.y - home(id).y); }
 }  // namespace
 
-UTest cases{"hanim.pixels", [] {
+static UTest cases{"hanim.pixels", [] {
 
     "one picture three ways: a part a pixel; an outline an ink, its holes and corners its own; smoothed with the same segments"_test = [] {
         const auto cells = take(pixel_cells(face));

@@ -5,6 +5,9 @@ compile_commands.json
 *.swp
 .DS_Store
 .xlings/
+# written from .xlings.json by xlings; that file is the declaration here
+/xlings.toml
+/xlings.lock
 .template-check/
 __pycache__/
 *.pyc
@@ -20,3 +23,6 @@ mcpp.lock
 
 # Claude Code personal settings
 .claude/settings.local.json
+
+# a project's workbench state and what is made of it (D-422)
+.mstudio/

@@ -24,7 +24,7 @@ struct Fixture {
     }
 };
 }
-UTest cases{"hanim.engine", [] {
+static UTest cases{"hanim.engine", [] {
     "scopes share atomic frame publication and all playback controls"_test = [] {
         Fixture f;const auto plan=f.engine.prepare(composite(anim::morph(f.a,f.b).with_effect(fx::blur(0,2))).with_effect(fx::blur(0,8)));
         expect(plan.has_value());const auto ref=*f.engine.play(*plan);

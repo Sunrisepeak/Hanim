@@ -1,6 +1,6 @@
 # The core in depth
 
-The renderer-independent deterministic core of the hanim animation product, in C++23 modules. It depends on the standard library and `mlibs.math` only (its deterministic functions, D-87) and knows nothing of UI, so a game, a video composition or another framework can consume it directly. The public [hanim umbrella](../.) re-exports these same entities and adds optional object/player modules; pixel-domain animation remains separate work.
+The renderer-independent deterministic core of hanim, in C++23 modules. It depends on the standard library and `mlibs.math` only (its deterministic functions) and knows nothing of UI, so a game, a video composition or another framework can consume it directly. The package [hanim](../.) re-exports these entities and adds the engine by feature ([engine.md](engine.md)).
 
 **Every animation is a pure function of time.** The value at time *t* is computed from *t* and the parameters alone, so a frame can be rendered in any order, a game can rewind, and a test is reproducible bit for bit. Results are **the same bits on every platform**: the elementary functions are fdlibm transcriptions (`hanim::dm`), the package is compiled with `-ffp-contract=off`, and the tests pin hashes of sampled curves that GCC and Clang on Linux, macOS and Windows must all reproduce.
 
@@ -13,6 +13,15 @@ The renderer-independent deterministic core of the hanim animation product, in C
 | `:motion` | `Tween`, `Track` (keyframes, holds, cuts), analytic `Spring` / `Oscillator`, `Decay` / `Glide`, interruptible and seekable `Motion`, `interpolate`; on a curved value each runs in a chart (a spring about its target) and a velocity is a rate (a rotation's angular velocity), carried across a takeover |
 | `:path` | `MotionPath`: position and heading by arc length (mlibs.geom's `ArcTable`); `MotionPath3D`: position, direction and an orientation carried by parallel transport (double reflection), `PathCourse` along it; `PointPath`: reusable chord-relative point interpolation |
 | `:shape` | `PreparedShapeMorph`: renderer-independent, prepared single-contour Bezier correspondence; allocation-free sampling |
+| `:trim` | `trim_contours(contours, Trim{start, end, offset})`: a path drawn on — the part between two fractions of its length as exact curves (Gauss–Legendre arc lengths, de Casteljau cuts, so the ends are where the length says rather than where a chord table does; `ArcTable` is for moving along a path); a closed contour's window carries across its beginning, an open one's is two; several contours each by its own length or chained as one; the three numbers are lanes of a `Motion` (`Trim::from_lanes`) |
+| `:repeater` | `repeat(Repeater{copies, offset, shift, turn, growth, anchor, first/last opacity})`: copies each a step further (shift and turn by multiples, growth by powers), a fractional count fading its last copy in |
+| `:range` | `select(RangeSelector{start, end, offset, shape, softness, order, seed, amount}, keys)`: each element's weight under a window (square, ramps, triangle, round, smooth) over the *stagger order* (`stagger_slots`): a text's letters under a sweeping range; an effect applies by `lerp(rest, effect, weight)` |
+| `:choreography` | The order in which many elements start (rank, centre, edges, seeded) and a course repeated |
+| `:presence`, `:cue`, `:recipe` | How a thing comes in, goes out or draws the eye, defined once; `Recipe::named("write_in")` gives a pose at a moment to what draws itself |
+| `:travel` | `Travel`: the way of least jerk, bowed, its duration by Fitts's law; taken over on its way it keeps place and speed; `trail` is what stays to be seen |
+| `:camera` | Camera courses (`orbit`, `dolly`, `follow`, `look_at`): a pure function of time ([recipes.md](recipes.md)) |
+| `:shutter` | The instants and weights of a frame's exposure, for motion blur |
+| `:emitter` | Particles that are only seen: those alive at a moment, found from that moment alone |
 | `:timeline` | `Timeline`: clips with time maps (rate, trim, repeat, alternate, reverse, fill), series, stagger, nesting, markers |
 | `:set` | `Set`: the scalar channels of a running UI, evaluated in one pass without allocating |
 
@@ -46,27 +55,16 @@ pair; it is neither tied to contours nor to UI. Finite bounded controls are
 validated during preparation. Zero controls keep the original direct sampling
 loop. Endpoints, correspondence and exact contour connectivity are preserved;
 seek order never changes results. It does not guarantee simple topology or
-constant-speed travel. See [typed effect semantics](../src/effect/README.md).
+constant-speed travel. See [effects](motion.md#effects).
 
-The graphics consumer in [hanim.visual's tests](../modules/visual/tests/visual/shape_morph_test.cpp)
-uses this public plan without a UI Runtime or site dependency. It renders a
-single changing contour, varies a real material's lighting parameters, and
-composes the existing tone and blur effects. The original and subdivided
-endpoint paths are compared at 1× and 2×; independently flattening the same
-curve can change coverage at the boundary, so that test declares its bounded
-edge tolerance and requires exact interior/exterior pixels.
+[shape_morph_test](../modules/visual/tests/visual/shape_morph_test.cpp) uses this plan without a UI runtime: one changing contour, a material's lighting, and the tone and blur effects.
 
 ![A single triangle contour becoming a circle with a changing material](../media/triangle-circle-material.webp)
 
-This is a first geometry checkpoint. It does not yet provide the proposed
-pixel correspondence, arbitrary topology changes,
-simulation, or a complete reusable animation catalog. Only the prepared
-plan's sampling is allocation-free; the graphics test also builds display
-lists and encodes review artifacts.
-
+## Contour morphs
 
 `PreparedShapeMorph` prepares a real geometry transition independently of UI,
-DisplayList, shaders or the website. For example, this triangle can become a
+DisplayList and shaders. For example, this triangle can become a
 four-cubic circle; the consumer receives one current closed contour, with no
 crossfade fallback:
 
@@ -104,11 +102,22 @@ and cyclic start can be aligned; `target_reversed()` and
 not the shape's coordinates. Disable either alignment when traversal is an
 explicit artistic input.
 
-The first checkpoint accepts **one simple, closed, nonzero-area 2D contour per
-endpoint**. The caller is responsible for simplicity: this API does not certify
-curve self-intersections. Holes, multiple contours, topology splitting/merging,
-optimal transport and guarantees of simple intermediate shapes remain outside
-this checkpoint. A shape can be concave. Nonzero-area closed cubics are allowed
+Unlike contours are paired by their features (`pair_features`, the default):
+each segment's start and even parts of long segments, in order, by the least
+work — how far points go, how much the outline turns, how unevenly it is
+stretched, and what sharp corners cost to lose. Corners go to corners, so an H
+that turns into an h keeps an outline that does not cross itself
+(`shape_pair_test`). Two shapes that are nearly one another, or contours of more
+than 96 features, keep even shares of their lengths. About 0.2 ms a pair of
+polygons, optimised.
+
+A plan takes two closed contours or two open ones (strokes, their ends aligned
+end to end). The caller is responsible for simplicity: curve self-intersections
+are not certified, and simple intermediates are not guaranteed. `pair_contours`
+pairs sets of contours (outlines with outlines, holes with holes); one left over
+grows from a point or closes into one (`grow`, `shrink`).
+
+A shape can be concave. Nonzero-area closed cubics are allowed
 even when their start and end are equal. Individual constant segments are
 removed; a wholly constant or numerically near-zero-area contour is rejected.
 Area magnitudes at or below `1e-12 * control_bounds_extent²` are treated as
@@ -119,7 +128,7 @@ length / area underflow for uniformly tiny inputs. A positive-length edge
 whose normalized arc interval is unrepresentable returns `numerical_range`
 instead of silently disappearing. It is not a screen-coordinate restriction.
 
-`prepare` returns `std::expected` errors for open/empty/degenerate inputs,
+`prepare` returns `std::expected` errors for empty, degenerate or mismatched inputs,
 invalid verbs, nonfinite/out-of-range coordinates, invalid options and segment
 budgets. `max_input_segments` includes implicit closure; `max_output_segments`
 includes all corresponding subdivisions. Preparation uses bounded heap scratch
@@ -132,26 +141,15 @@ only `segment_count()` cubics into caller storage. Finite progress clamps to
 plan return an error before touching output. Sampling uses no heap allocation
 or mutable caches, supports arbitrary seek/reverse order and concurrent reads
 with separate output buffers, and has O(prepared segment count) work. A caller
-can prepare a new plan from sampled cubics for positional continuity;
-velocity-preserving retargeting belongs to the future object/player layer.
+can prepare a new plan from sampled cubics for positional continuity.
 `sample_segment(progress, index)` returns one cubic by value with the same
 clamping/error policy and no allocation. It supports direct streaming into a
 consumer-owned arena; `invalid_segment` reports an out-of-range index.
-This is the reusable contour preparation primitive, not the complete HObject,
-Engine, material transition, pixel correspondence or Manim feature set.
 
-The independent `shape_test` consumer checks different curve types,
-triangle→circle and concave-star→circle endpoints/intermediates, winding/phase,
-seek and re-preparation, invalid inputs/budgets, atomic output failures, and
-10,000 samples with scalar/array allocation instrumentation. These are geometry
-CTS checks; renderer pixel comparisons and UI adapter integration are separate
-acceptance work.
+[shape_test](../tests/core/shape_test.cpp) checks curve types, concave endpoints and intermediates, seek order, budgets, atomic
+failures and allocation-free sampling.
 
-The separate manifest is intentional: UI motion, the rasterizer and the media
-timeline all directly share this std-plus-math library. Keeping it below the
-product excludes object registries, player, renderer and observability
-dependencies from those consumers; the product re-exports these same entities.
-
+## Paths
 
 `MotionPath` exposes `segment_count()`, `valid()` (finite coordinates and monotone
 finite distance tables) and `continuous()` (no inter-segment position jumps).

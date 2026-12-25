@@ -3,6 +3,7 @@
 // by weight, by joint and by difference, root motion carrying a walker forward, the machine's fades (interrupted
 // without a jump), and the skin's matrices at rest. The crowd's bits are pinned: the same on every platform CI runs.
 import std;
+import mlibs.stats;
 import mlibs.cts;
 import mlibs.math;
 import hanim.skeleton;
@@ -53,7 +54,14 @@ UTest cases{"hanim.skeleton", [] {
         }
         std::println("crowd of 16, 240 steps: {:016x}", hashes[0]);
         expect(hashes[0] == hashes[1] && hashes[1] == hashes[2]) << "0, 1 and 4 workers";
-        expect(eq(hashes[0], 0x995eb6bd571fddd9ull)) << std::format("pinned: {:016x}", hashes[0]);
+        // Pinned again with CV1.3: the disturbance leaves a chain of transitions that does not settle; its layers now
+        // follow the run (the head is the state the run is in), where they kept the first 256 transitions' entries.
+        // Again with HA8.1 (was 93a22a980cd77ea2): a clip that stays where it is counts in how far a mix moves, so a
+        // walk faded in from standing no longer slides at its full speed from its first step; with that rule put back
+        // the crowd gave the earlier number, blend spaces and all.
+        // And with HA8.2 (was bb08c3497bbf373e, given with inertial transitions in and the machine as it was): a state
+        // passed through in no time leaves no entry in a fade, and the disturbance's chain goes through several.
+        expect(eq(hashes[0], 0x1b9667e2b03ae04bull)) << std::format("pinned: {:016x}", hashes[0]);
     };
 
     "a clip is a pure function of time: its keys where they are, the same pose for the same time"_test = [] {
@@ -131,11 +139,24 @@ UTest cases{"hanim.skeleton", [] {
         for (int step = 0; step < 120; ++step) crowd.step();
         const auto at = crowd.characters()[0].player.placed().moved;
         expect(std::abs(at.z - 2.8f) < 0.05f && std::abs(at.x) < 0.05f) << std::format("two seconds of walking: at ({:.3f}, {:.3f})", at.x, at.z);
+        // Faded in from standing, it moves by the walk's share of the pose: from nothing, faster each step.
+        skeleton::Crowd starting(rig, skeleton::cts::machine(*rig));
+        starting.add();
+        (void)starting.characters()[0].stage.set("speed", 1.4f);
+        std::vector<float> steps;
+        for (int step = 0; step < 15; ++step) {
+            const float before = starting.characters()[0].player.placed().moved.z;
+            starting.step();
+            steps.push_back(starting.characters()[0].player.placed().moved.z - before);
+        }
+        expect(steps.front() < 0.1f * steps.back() && std::ranges::is_sorted(steps) && std::abs(steps.back() - 1.4f / 60) < 1e-3f)
+            << std::format("the first step {:.5f} m, the last of the fade {:.5f}", steps.front(), steps.back());
     };
 
     "the machine: walk, then run by speed; a fade with no jump, interrupted with none either; a halt taken once"_test = [] {
         const auto rig = skeleton::cts::rig(23, true);
         skeleton::Crowd crowd(rig, skeleton::cts::machine(*rig));
+        expect(!crowd.refused().has_value()) << (crowd.refused() ? crowd.refused()->text : std::string());
         crowd.add();
         skeleton::Character& hero = crowd.characters()[0];
         const std::uint32_t hand = *rig->skeleton.find("hand_r");
@@ -144,7 +165,7 @@ UTest cases{"hanim.skeleton", [] {
         skeleton::Mat4 before = hero.player.model()[hand];
         std::vector<std::string> states;
         for (int step = 0; step < 90; ++step) {
-            if (step == 20) (void)hero.stage.set("speed", 1.0f);  // back to walk while it is still fading toward run
+            if (step == 8) (void)hero.stage.set("speed", 1.0f);  // back to walk while it is still fading toward run (0.25 s: 15 steps)
             crowd.step();
             float total = 0;
             for (std::uint32_t item = 0; item < hero.player.chosen().count; ++item) total += hero.player.chosen().playing[item].weight;
@@ -154,8 +175,12 @@ UTest cases{"hanim.skeleton", [] {
             const std::string state = hero.stage.machine().states[hero.stage.current()].name;
             if (states.empty() || states.back() != state) states.push_back(state);
         }
-        expect(states == std::vector<std::string>{"walk", "run", "walk"}) << "idle → walk at once (speed 3 > 0.5), → run, → walk";
+        // A write that enables a transition takes it at once, and the ones it then enables in the same instant: idle → walk → run at the first write, run → walk at the second.
+        expect(states == std::vector<std::string>{"run", "walk"}) << "idle → walk → run at once (speed 3), → walk";
         expect(largest < 0.08f) << std::format("the hand moves at most {:.4f} m in a step, through fades and an interruption", largest);
+        // At a speed neither above 0.5 nor below it, nothing takes the character from idle back: the halt is seen.
+        (void)hero.stage.set("speed", 0.5f);
+        expect(hero.stage.machine().states[hero.stage.current()].name == std::string("walk")) << "held where it is";
         (void)hero.stage.set("halt", 1);
         crowd.step();
         expect(hero.stage.machine().states[hero.stage.current()].name == std::string("idle") && hero.stage.parameters()[1] == 0.0f) << "the trigger taken";
@@ -212,8 +237,16 @@ UTest cases{"hanim.skeleton", [] {
             crowd.step();
         }
         expect(eq(allocations.load() - before, 0u)) << "a crowd's step, fades and layers included, allocates nothing";
-        const auto median = [](std::vector<double> values) { std::ranges::sort(values); return values[values.size() / 2]; };
-        const auto p99 = [](std::vector<double> values) { std::ranges::sort(values); return values[values.size() * 99 / 100]; };
+        // A game writes a character's speed every frame, for as long as the character lives.
+        const std::size_t living = allocations.load();
+        for (int step = 0; step < 2000; ++step) {
+            for (std::size_t index = 0; index < characters; index += 9)
+                (void)crowd.characters()[index].stage.set("speed", 2.0f + 2.0f * std::sin(static_cast<float>(step) * 0.02f + static_cast<float>(index)));
+            crowd.step();
+        }
+        expect(eq(allocations.load() - living, 0u)) << "nor in two thousand steps with a speed written at each";
+        const auto median = [](std::vector<double> values) { return mlibs::stats::quantile_of(std::move(values), 0.5); };
+        const auto p99 = [](std::vector<double> values) { return mlibs::stats::quantile_of(std::move(values), 0.99); };
         const double each = static_cast<double>(characters * joints);
         std::println("sampling {} × {} joints: ACL {:.1f} ns a joint, raw channels {:.1f} ns a joint ({:.2f}×); a crowd's step {:.1f} µs median, {:.1f} µs p99 ({:.2f} µs a character)",
                      characters, joints, median(packed) / each, median(raw) / each, median(packed) / median(raw), median(stepped), p99(stepped), median(stepped) / characters);

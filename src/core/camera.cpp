@@ -8,9 +8,6 @@ namespace {
 
 namespace linear = ::mlibs::math;
 
-Vec3 add(Vec3 a, Vec3 b) noexcept { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
-Vec3 sub(Vec3 a, Vec3 b) noexcept { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
-Vec3 times(Vec3 a, double k) noexcept { return {a.x * k, a.y * k, a.z * k}; }
 double length_of(Vec3 a) noexcept { return dm::sqrt(a.x * a.x + a.y * a.y + a.z * a.z); }
 linear::Vec3 narrow(Vec3 a) noexcept { return {static_cast<float>(a.x), static_cast<float>(a.y), static_cast<float>(a.z)}; }
 
@@ -39,7 +36,6 @@ Rotation facing(Vec3 eye, Vec3 target, Vec3 up) noexcept {
         const double size = length_of(a);
         return size > 0 ? times(a, 1.0 / size) : Vec3{};
     };
-    const auto cross = [](Vec3 a, Vec3 b) { return Vec3{a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; };
     const Vec3 ahead = unit(sub(target, eye)), right = unit(cross(ahead, up));
     if (ahead == Vec3{} || right == Vec3{}) return {};
     const Vec3 above = cross(right, ahead);

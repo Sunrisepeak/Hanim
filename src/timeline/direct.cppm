@@ -15,9 +15,29 @@
 //
 //     std::vector<hanim::timeline::Beat> beats = …;          // measured: a step's changed rectangles, its nodes
 //     auto show = hanim::timeline::direct(beats, 1280, 800);  // the rules' defaults, or read_direction(text, file)
+//
+// And a first cut of what was done while work was recorded (the participants' motion design's §7): the same camera,
+// captions, markers and sound, under them the track `work` instead of `states` —
+//
+//   work      video      the record's clips, in the record's order, one after another in the film: each `in` the
+//                        record's time it starts at, `length` its time in the film, `speed` record seconds a film
+//                        second; its name who acted ("idle": nobody did)
+//
+// Happenings on top of one another are one shot (overlapping in time, or the same place changed again, with no new
+// words, before the one before was seen). A shot's changes unfold at the record's pace; after them the film holds
+// long enough to see the last one and to read the shot's words — slower than the record where the work went faster
+// than that. Wherever nothing happens for longer than `idle`, the stretch takes `pause`. `record_time` and
+// `film_time` are the two ways through the track.
+//
+// A cut may go at a pace chosen in place of that (`Pace`, D-487): as the work was made, as the window showed it, or
+// every shot as long as the next. The record is not changed by any of them, and each draws its every frame from it.
+//
+// Whoever draws a cut — a design's film, a show, a film of recorded work — reads it one way: `moment_at` says what it
+// shows at a moment of the film, and `framed` the part of the frame the camera has then.
 export module hanim.timeline:direct;
 
 import std;
+import mlibs.json;
 import :model;
 import :file;
 
@@ -41,6 +61,25 @@ struct Beat {
     double              moving = 0;
 };
 
+// When a window showed something done: from the first of it to the last, in the record's seconds.
+struct Showing {
+    double began = 0, ended = 0;
+};
+
+// Something done while work was recorded, in no domain's words: when (seconds in the record, and how long it took;
+// 0: at once), what it says, who did it, and where in the frame it was (none: nothing of the frame shows it).
+struct Happening {
+    double              at = 0, lasts = 0;
+    std::string         words;
+    std::string         who;
+    std::vector<Region> regions;
+    double              seen = 0;  // seconds it takes to be seen, as whoever shows it says (0: the rules')
+    // How many changes are in it, one after another (a burst). More than one is no wait: a stretch of it longer than
+    // `idle` is pressed to `longest`, not to `pause`, and the words say how many.
+    std::size_t         times = 1;
+    std::optional<Showing> shown;  // none: not shown, or nobody measured it
+};
+
 // The director's rules, each a value with its default. The defaults are assumptions (the presentation design's
 // §4.2 table) until side-by-side measurement replaces them; a show's own rules are data (`direction@1`).
 struct Direction {
@@ -56,6 +95,9 @@ struct Direction {
     double      deepest = 3;          // pushed in at most this far
     double      stay = 0.15;          // a next place within this share of the shorter side keeps the camera where it is
     double      move = 0.6;           // seconds the camera takes to a new place (within its beat)
+    double      idle = 1;             // of a record: a stretch longer than this with nothing happening
+    double      pause = 0.3;          // takes this in the film
+    double      fade = 0.16;          // seconds a caption's words take to come, and to go
     std::string appear = "settle_in";  // the transition into a beat that added nodes,
     std::string vanish = "fade_out";   // that removed some,
     std::string retext = "morph";      // that changed words,
@@ -73,9 +115,60 @@ struct Direction {
 // The show of `beats` on a frame of `width` × `height` pixels, by `rules`. A pure function.
 [[nodiscard]] Timeline direct(std::span<const Beat> beats, std::int32_t width, std::int32_t height, const Direction& rules = {});
 
+// How fast a cut of work goes.
+enum class Pace : std::uint8_t {
+    directed,  // as the director paces it: long stretches pressed, the film held to see and to read
+    real,      // as made: a film's second is a second of the record, the thinking with it
+    shown,     // as the window showed it: a change comes when it was first shown (not shown: when it was made)
+    even,      // every shot as long as the next, nothing between them
+};
+// "real", "shown" or "even"; none for another word.
+[[nodiscard]] std::optional<Pace> parse_pace(std::string_view word);
+
+// The first cut of a record `length` seconds long, its happenings in time order, on a frame of `width` × `height`
+// pixels, by `rules` (of them `shortest` is the time to see a change, `still` the time of one nothing shows). A pure
+// function; no happenings, the record as it is with its long stretches pressed.
+[[nodiscard]] Timeline first_cut(std::span<const Happening> happenings, double length, std::int32_t width, std::int32_t height, const Direction& rules = {},
+                                 Pace pace = Pace::directed);
+
+// The camera over a cut already made, at what happened: as the film comes to each of the cut's beats (its markers; without
+// any, to each happening) it is pushed in on the places of what happens there, as `first_cut` frames its shots; the
+// track `camera` replaced, nothing else touched. For a cut made before the places were known, once they are (some of
+// them or all: a happening the cut leaves out, or with no place, moves nothing). A pure function.
+[[nodiscard]] Timeline framed_on(Timeline cut, std::span<const Happening> happenings, const Direction& rules = {});
+
+// Where in the record the film is at its moment `film`, by the `work` track: the clip's own `source_at`, never at or
+// past where its stretch of the record ends. None outside the film, or with no such track.
+[[nodiscard]] std::optional<Flicks> record_time(const Timeline& cut, Flicks film);
+
+// The first moment of the film at which the record has reached `record` in the clip that shows that stretch; none for
+// a moment cut out. Monotone inverses of each other as far as whole flicks allow: `film_time(record_time(f)) == f`
+// where the film is not slower than the record, `record_time(film_time(r)) == r` where it is not faster.
+[[nodiscard]] std::optional<Flicks> film_time(const Timeline& cut, Flicks record);
+
+// What a cut (or a show) shows at a moment of its film.
+struct Moment {
+    std::optional<Flicks>           record;            // of `work`; none where it shows no record
+    double                          speed = 1;         // … record seconds a film second there
+    double                          x = 0, y = 0;      // the camera: the frame's point at the picture's centre
+    double                          zoom = 1;          // … and how near (1: the whole frame)
+    std::string_view                words;             // the caption's ("": none)
+    double                          words_level = 0;   // how much they are there, 0 … 1
+    std::string_view                who;               // of `work`: who acted ("": nobody, or no such track)
+    std::optional<std::string_view> source;            // of `states`: what a design's show shows
+};
+
+// The moment at `film`, from the tracks `work`, `states`, `camera` and `captions`, each where it has a clip then; no
+// camera, the middle of the frame, whole. Pure, any moment in any order, nothing allocated; what it names is the cut's.
+[[nodiscard]] Moment moment_at(const Timeline& cut, Flicks film);
+
+// The part of a `width` × `height` frame the camera shows at a moment: that of the frame, `zoom` times smaller each
+// way, about (x, y), kept inside the frame.
+[[nodiscard]] Region framed(const Moment& moment, double width, double height);
+
 // The rules a show states, as data: `{ "$format": "direction@1", "direction": { … } }` with any of Direction's keys
 // (`rate` frames a second, the rest numbers of seconds, shares or recipe names); a key absent keeps its default.
 // Every problem at its JSON pointer, line and column, the nearest right word with it.
-[[nodiscard]] std::expected<Direction, std::vector<Problem>> read_direction(std::string_view text, std::string_view file);
+[[nodiscard]] std::expected<Direction, std::vector<mlibs::json::Problem>> read_direction(std::string_view text, std::string_view file);
 
 }  // namespace hanim::timeline

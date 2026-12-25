@@ -16,14 +16,14 @@ cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
 [dependencies]
 sunrisepeak.hanim = { path = {{engine_path}}, features = ["agent"] }
 "sunrisepeak.hanim.visual" = { path = {{visual_path}} }  # hanim.render.vector, the bridge to mrender
-mrender.raster = { path = {{raster_path}} }
+mrender = { path = {{mrender_path}} }
 mlibs.image = { path = {{image_path}} }
 mlibs.utils = { path = {{utils_path}} }
 meng.agent.control = { path = {{control_path}} }
 openlifa.openas = "0.2.1"
-mcpplibs.os = "0.4.14"
+mcpplibs.os = "0.4.19"
 nlohmann.json = "3.12.0"
 mcpplibs.cmdline = "0.7.0"
 
 [dev-dependencies]
-mcpplibs.mtest = "0.11.6"
+mcpplibs.mtest = "0.11.7"

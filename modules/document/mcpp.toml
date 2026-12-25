@@ -1,0 +1,52 @@
+# hanim.document — an animation as a document (`<name>.animation.xdef.json`): its model, its reader, what it makes in
+# an Engine and how a moment of it is recorded. What the studio (apps/hanim) writes and a page's player (HX5) plays is
+# this one reading: neither carries a copy. Formulas, graphs and a 3D world are a host's extensions, so a player
+# carries no text engine and no mesh pass.
+[package]
+namespace   = "sunrisepeak.hanim"
+name        = "document"
+version     = "0.1.0"
+description = "An animation as a document: read whole or refused with every problem, made in an engine, recorded at any moment"
+license     = "Apache-2.0"
+platforms   = ["linux", "macos", "windows", "emscripten"]
+repo        = "https://github.com/Sunrisepeak/hanim"
+
+[package.metadata.openmui]
+primary-module = "hanim.document"  # the package is sunrisepeak.hanim.document; its module keeps the name (D-292)
+maturity = "preview"  # release plan §2.1: stable, preview or experimental (lint maturity)
+separate = "dependency: a JSON reader and hanim's bridge to mrender, which the core never takes; the studio's text engine, mesh pass and encoders, which a page's player never takes"
+reexports = ["mrender", "sunrisepeak.hanim.visual"]  # what its interface re-exports (lint module-closure): hanim.render.vector's
+kind = "module"
+agent = { part = "sunrisepeak.hanim" }
+
+[package.metadata.openmui.xdef]
+kinds = { animation = 1 }  # a document as tools write it, and what an animation made in code gives
+
+# An animation made in code (D-421): `import { animation } from "hanim"`; its types beside it (hanim.d.ts).
+[package.metadata.typescript.contributes]
+module = { name = "hanim", file = "typescript/hanim.js" }
+
+[targets.hanim-document]
+kind = "lib"
+
+[build]
+sources  = ["src/*.cppm", "src/*.cpp"]
+# Motion is a pure function of time, the same bits everywhere (D-87).
+cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
+
+[dependencies]
+sunrisepeak.hanim = { path = "../../." }
+"sunrisepeak.hanim.visual" = { path = "../visual" }  # hanim.render.vector: a program's frames recorded
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "4d7c0be07042c55135a7a2af9b6f0a59587b205a" }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # a shape's path data; outlines combined
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # the display's curve
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # where a text that is not JSON breaks
+nlohmann.json            = "3.12.0"
+
+[build-dependencies]
+mlibs.build = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3", host-module = true }  # typescript/ carried
+
+[dev-dependencies]
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # mlibs.testing: a thread's stack
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "4d7c0be07042c55135a7a2af9b6f0a59587b205a", default-features = false }  # a combination's picture, its pixels
+mcpplibs.mtest = "0.11.7"

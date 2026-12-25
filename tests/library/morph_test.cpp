@@ -155,7 +155,7 @@ double distance_to(Vec2 point,std::span<const ShapeCubic> original) {
     return best;
 }
 }
-UTest cases{"hanim.library.morph", [] {
+static UTest cases{"hanim.library.morph", [] {
     "allocation instrumentation pairs ordinary array nothrow and aligned families"_test = [] {
         const auto before=allocations.load();
         ::operator delete(::operator new(1));::operator delete[](::operator new[](1));

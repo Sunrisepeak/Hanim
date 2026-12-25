@@ -1,6 +1,6 @@
 # hanim.rhi
 
-hanim's prepared shape morphs sampled in batches on a device (convergence plan §6.8 ⑧): the plans `hanim.core` prepares, their two ends uploaded once, every control point of every plan interpolated by one Slang compute dispatch per sample (SPIR-V natively, WGSL in browsers), through `mlibs.rhi` only.
+hanim's prepared shape morphs sampled in batches on a device: the plans `hanim.core` prepares, their two ends uploaded once, every control point of every plan interpolated by one Slang compute dispatch per sample (SPIR-V natively, WGSL in browsers), through `mlibs.rhi` only.
 
 ```cpp
 import hanim.rhi;

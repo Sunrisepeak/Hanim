@@ -27,7 +27,7 @@ inline constexpr auto offset = ch::define<Vec2>("ui.offset");
 inline constexpr auto offset_one = ch::define<double>("ui.offset");  // the same name, one lane
 }  // namespace
 
-UTest cases{"hanim.drive", [] {
+static UTest cases{"hanim.drive", [] {
 
     "a driven channel is the set's lanes on the engine's time, bit for bit"_test = [] {
         auto engine = *Engine::make();

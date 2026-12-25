@@ -110,7 +110,15 @@ export import :timeline;
 export import :set;
 export import :choreography;
 export import :presence;
+export import :cue;
+export import :recipe;
+export import :travel;
 export import :camera;
+export import :trim;
+export import :repeater;
+export import :range;
+export import :shutter;
+export import :emitter;
 namespace hanim {
   inline constexpr int version_major = 0;
   inline constexpr int version_minor = 1;
@@ -175,6 +183,38 @@ namespace hanim {
   [[nodiscard]] inline std::vector<std::size_t> stagger_slots(std::span<const std::uint64_t> keys, StaggerOrder order, std::uint64_t seed);
   template <class Course> [[nodiscard]] double repeated(double elapsed, double cycle, std::uint32_t repeat, bool alternate, Course&& course);
 }
+== hanim.core:cue
+namespace hanim {
+  struct CueLeg {
+    double share = 1;
+    PresencePose pose;
+    double opacity = 1;
+    Ease ease = ease::in_out_sine;
+  };
+  struct Cue {
+    static constexpr std::size_t most_legs = 8;
+    std::string name;
+    std::array<CueLeg, most_legs> legs{…};
+    std::size_t count = 0;
+    std::uint32_t rounds = 1;
+    seconds duration{…};
+    bool loops = false;
+    Vec2 anchor{…};
+    [[nodiscard]] PresencePose pose(double progress) const noexcept;
+    [[nodiscard]] double opacity(double progress) const noexcept;
+  };
+  struct CueOptions {
+    std::optional<Vec2> offset;
+    std::optional<double> distance;
+    std::optional<Vec2> scale;
+    std::optional<double> radians;
+    std::optional<std::uint32_t> times;
+    std::optional<seconds> duration;
+    std::optional<Ease> ease;
+  };
+  [[nodiscard]] std::expected<Cue, PresenceError> cue(std::string_view name, const CueOptions& options = {…});
+  [[nodiscard]] std::span<const std::string_view> cue_names() noexcept;
+}
 == hanim.core:ease
 namespace hanim {
   enum class EaseKind : std::uint8_t { linear, in_quad, out_quad, in_out_quad, in_cubic, out_cubic, in_out_cubic, in_quart, out_quart, in_out_quart, in_quint, out_quint, in_out_quint, in_sine, out_sine, in_out_sine, in_expo, out_expo, in_out_expo, in_circ, out_circ, in_out_circ, in_back, out_back, in_out_back, in_elastic, out_elastic, in_out_elastic, in_bounce, out_bounce, in_out_bounce, cubic_bezier, steps, spring, fall, smoothstep, };
@@ -238,6 +278,44 @@ namespace hanim {
   [[nodiscard]] std::optional<Ease> parse_ease(std::string_view text);
   [[nodiscard]] double window(double time, double from, double to, const Ease& ease = Ease{…}) noexcept;
 }
+== hanim.core:emitter
+namespace hanim {
+  struct Emitter {
+    std::uint64_t seed = 0;
+    Vec3 at{…};
+    Vec3 scatter{…};
+    Vec3 direction{…};
+    double cone = 0.5;
+    double speed = 2;
+    double speed_spread = 0;
+    double rate = 0;
+    std::uint32_t count = 32;
+    double start = 0;
+    double life = 1;
+    double life_spread = 0;
+    Vec3 gravity{…};
+    double drag = 0;
+    double size_from = 0.05, size_to = 0;
+    Rgba color_from{…}, color_to{…};
+  };
+  struct EmittedParticle {
+    std::uint32_t index = 0;
+    double age = 0;
+    Vec3 at, velocity;
+    double size = 0;
+    Rgba color;
+  };
+  struct Birth {
+    double time = 0;
+    Vec3 at, velocity;
+    double life = 0;
+  };
+  [[nodiscard]] Birth birth(const Emitter& emitter, std::uint64_t index) noexcept;
+  [[nodiscard]] std::pair<std::uint64_t, std::uint64_t> born_within(const Emitter& emitter, double from, double to) noexcept;
+  void sample(const Emitter& emitter, double time, std::vector<EmittedParticle>& out);
+  [[nodiscard]] std::vector<EmittedParticle> sample(const Emitter& emitter, double time);
+  [[nodiscard]] std::size_t most_alive(const Emitter& emitter) noexcept;
+}
 == hanim.core:math
 export import mlibs.math;
 namespace hanim {
@@ -278,6 +356,7 @@ namespace hanim {
     [[nodiscard]] std::span<const Rotation> keys() const noexcept;
     [[nodiscard]] std::array<Rotation, 2> controls(std::size_t segment) const noexcept;
   };
+  [[nodiscard]] double smooth_through(std::span<const double> times, std::span<const double> values, double time) noexcept;
   struct SpringParams {
     double stiffness = 170.0;
     double damping = 26.0;
@@ -394,6 +473,29 @@ namespace hanim {
     [[nodiscard]] constexpr PointPath added(PointPath other) const noexcept;
     [[nodiscard]] Vec2 interpolate(Vec2 from, Vec2 to, double progress) const noexcept;
   };
+  struct Similarity {
+    Vec2 a{…}, b{…};
+    [[nodiscard]] constexpr Vec2 operator()(Vec2 x) const noexcept;
+    [[nodiscard]] Similarity inverse() const noexcept;
+  };
+  struct Turn {
+    double angle = 0;
+    double log_scale = 0;
+    int turns = 0;
+    Vec2 pivot{…};
+    Vec2 shift{…};
+    [[nodiscard]] static Turn fit(std::span<const Vec2> from, std::span<const Vec2> to, int turns = 0) noexcept;
+    [[nodiscard]] constexpr bool shift_only() const noexcept;
+    [[nodiscard]] Similarity at(double t) const noexcept;
+    [[nodiscard]] std::optional<Vec2> centre() const noexcept;
+    struct Frame {
+      Similarity carry;
+      Similarity back;
+      double t = 0;
+      [[nodiscard]] Vec2 interpolate(Vec2 from, Vec2 to, const PointPath& path = {…}) const noexcept;
+    };
+    [[nodiscard]] Frame frame(double t) const noexcept;
+  };
   class MotionPath {
     MotionPath& move_to(Vec2 p);
     MotionPath& line_to(Vec2 p);
@@ -483,6 +585,65 @@ namespace hanim {
   [[nodiscard]] std::span<const std::string_view> presence_names() noexcept;
   [[nodiscard]] std::expected<Presence, PresenceError> together(const Presence& first, const Presence& second);
 }
+== hanim.core:range
+namespace hanim {
+  enum class RangeShape : std::uint8_t { square, ramp_up, ramp_down, triangle, round, smooth };
+  struct RangeSelector {
+    double start = 0;
+    double end = 1;
+    double offset = 0;
+    RangeShape shape = RangeShape::square;
+    double softness = 0;
+    StaggerOrder order = StaggerOrder::forward;
+    std::uint64_t seed = 0;
+    double amount = 1;
+  };
+  namespace detail {
+    [[nodiscard]] inline double smoothstep(double t) noexcept;
+    [[nodiscard]] inline double profile(RangeShape shape, double softness, double x) noexcept;
+  }
+  [[nodiscard]] inline std::vector<double> select(const RangeSelector& selector, std::span<const std::uint64_t> keys);
+}
+== hanim.core:recipe
+namespace hanim {
+  struct RecipePose {
+    PresencePose pose;
+    double opacity = 1;
+    double from = 0, to = 1;
+  };
+  class Recipe {
+    Recipe() = default;
+    [[nodiscard]] static std::expected<Recipe, PresenceError> named(std::string_view name, double amount = 0, seconds lasts = seconds{…});
+    [[nodiscard]] seconds duration() const noexcept;
+    [[nodiscard]] bool comes() const noexcept;
+    [[nodiscard]] bool goes() const noexcept;
+    [[nodiscard]] bool loops() const noexcept;
+    [[nodiscard]] RecipePose at(seconds elapsed) const noexcept;
+  };
+}
+== hanim.core:repeater
+namespace hanim {
+  inline constexpr double most_copies = 10'000;
+  struct Repeater {
+    double copies = 3;
+    double offset = 0;
+    Vec2 shift{…};
+    double turn = 0;
+    Vec2 growth{…};
+    Vec2 anchor{…};
+    double first_opacity = 1;
+    double last_opacity = 1;
+    bool later_above = true;
+  };
+  struct RepeatedCopy {
+    std::size_t index = 0;
+    double step = 0;
+    Transform2D transform;
+    Vec2 anchor{…};
+    double opacity = 1;
+  };
+  [[nodiscard]] inline std::vector<RepeatedCopy> repeat(const Repeater& repeater);
+}
 == hanim.core:set
 namespace hanim {
   struct Policy {
@@ -543,12 +704,14 @@ namespace hanim {
     unsigned alignment_samples = 32;
     bool align_direction = true;
     bool align_start = true;
+    bool pair_features = true;
     PointPath point_path;
   };
   struct ShapeMeasure {
     double area = 0;
     Vec2 centroid{…};
   };
+  [[nodiscard]] bool is_point(ShapeContour contour) noexcept;
   [[nodiscard]] std::expected<ShapeMeasure, ShapeMorphError> measure(ShapeContour contour, std::size_t max_segments = 4096);
   struct ContourPin {
     std::size_t from = 0, to = 0;
@@ -583,7 +746,27 @@ namespace hanim {
     [[nodiscard]] std::span<const ShapeCubic> to_cubics() const noexcept;
     [[nodiscard]] std::expected<std::size_t, ShapeMorphError> sample(double progress, std::span<ShapeCubic> output) const noexcept;
     [[nodiscard]] std::expected<ShapeCubic, ShapeMorphError> sample_segment(double progress, std::size_t segment) const noexcept;
+    [[nodiscard]] std::expected<std::size_t, ShapeMorphError> sample(const Turn::Frame& turn, std::span<ShapeCubic> output) const noexcept;
+    [[nodiscard]] std::expected<ShapeCubic, ShapeMorphError> sample_segment(const Turn::Frame& turn, std::size_t segment) const noexcept;
   };
+}
+== hanim.core:shutter
+namespace hanim {
+  struct Shutter {
+    double angle = 180;
+    double phase = 0;
+    double softness = 0;
+    std::uint32_t samples = 8;
+    static constexpr std::uint32_t most = 4096;
+  };
+  struct Exposure {
+    seconds at{…};
+    double weight = 1;
+  };
+  [[nodiscard]] bool valid(const Shutter& shutter) noexcept;
+  [[nodiscard]] std::size_t sample(const Shutter& shutter, seconds frame_start, seconds frame, std::span<Exposure> out) noexcept;
+  [[nodiscard]] std::vector<Exposure> exposures(const Shutter& shutter, seconds frame_start, seconds frame);
+  [[nodiscard]] std::uint32_t affordable(const Shutter& shutter, seconds budget, seconds per_sample) noexcept;
 }
 == hanim.core:time
 export import mlibs.time;
@@ -608,7 +791,6 @@ namespace hanim {
     void seek(std::int64_t frame) noexcept;
     [[nodiscard]] std::int64_t frame() const noexcept;
     [[nodiscard]] mlibs::time::Rate frame_rate() const noexcept;
-    [[nodiscard]] seconds subframe(int i, int n, double shutter = 0.5) const noexcept;
   };
 }
 == hanim.core:timeline
@@ -672,6 +854,59 @@ namespace hanim {
     template <class Sink> requires std::invocable<Sink&, std::string_view, const Value&> void sample(seconds t, Sink&& sink) const;
     [[nodiscard]] std::vector<std::pair<std::string, Value>> sample(seconds t) const;
   };
+}
+== hanim.core:travel
+namespace hanim {
+  struct TravelRules {
+    double bend = 0.08;
+    double bow = 48;
+    double size = 24;
+    seconds least{…}, most{…};
+    double pace = 1;
+  };
+  [[nodiscard]] seconds travel_time(double distance, const TravelRules& rules = {…}) noexcept;
+  class Travel {
+    Travel() = default;
+    [[nodiscard]] static Travel standing(Vec2 place) noexcept;
+    [[nodiscard]] Travel onward(seconds start, Vec2 to, const TravelRules& rules = {…}, Vec2 passing = {…}) const noexcept;
+    [[nodiscard]] Travel ending(Vec2 to) const noexcept;
+    [[nodiscard]] Vec2 at(seconds time) const noexcept;
+    [[nodiscard]] Vec2 at(seconds time, Vec2 to) const noexcept;
+    [[nodiscard]] Vec2 velocity(seconds time) const noexcept;
+    [[nodiscard]] seconds starts() const noexcept;
+    [[nodiscard]] seconds arrives() const noexcept;
+    [[nodiscard]] Vec2 from() const noexcept;
+    [[nodiscard]] Vec2 to() const noexcept;
+  };
+  struct Trail {
+    seconds lasts{…};
+  };
+  struct TrailPoint {
+    Vec2 at{…};
+    double left = 1;
+  };
+  template <class Where> requires std::invocable<Where&, seconds> std::size_t trail(Where&& where, seconds now, const Trail& rules, std::span<TrailPoint> out);
+}
+== hanim.core:trim
+namespace hanim {
+  struct PathContour {
+    Vec2 start{…};
+    std::vector<ShapeSegment> segments;
+    bool closed = false;
+    [[nodiscard]] ShapeContour view() const noexcept;
+  };
+  struct Trim {
+    double start = 0;
+    double end = 1;
+    double offset = 0;
+    enum class Contours : std::uint8_t { each, chained };
+    Contours contours = Contours::each;
+    [[nodiscard]] bool whole() const noexcept;
+    [[nodiscard]] static Trim from_lanes(const std::array<double, 3>& lanes, Contours how = Contours::each) noexcept;
+    [[nodiscard]] std::array<double, 3> lanes() const noexcept;
+  };
+  [[nodiscard]] double arc_length(const ShapeContour& contour) noexcept;
+  [[nodiscard]] std::vector<PathContour> trim_contours(std::span<const ShapeContour> contours, const Trim& trim);
 }
 == hanim.core:value
 namespace hanim {
@@ -739,8 +974,6 @@ namespace hanim {
   struct OkLab {
     double l = 0, a = 0, b = 0;
   };
-  [[nodiscard]] double srgb_to_linear(double c) noexcept;
-  [[nodiscard]] double linear_to_srgb(double c) noexcept;
   [[nodiscard]] OkLab to_oklab(const Rgba& c) noexcept;
   [[nodiscard]] Rgba from_oklab(const OkLab& lab, float alpha) noexcept;
   struct LinearRgb {
@@ -760,6 +993,7 @@ namespace hanim {
     double skew_x = 0;
     friend constexpr bool operator==(const Transform2D& a, const Transform2D& b) noexcept;
     [[nodiscard]] std::array<double, 6> matrix() const noexcept;
+    [[nodiscard]] static std::optional<Transform2D> from_matrix(const std::array<double, 6>& matrix) noexcept;
   };
   template <> struct lanes<Transform2D> {
     static constexpr int count = 6;
@@ -1024,6 +1258,7 @@ namespace hanim {
     ShapeMorphOptions shape;
     PointPath translation_path;
     std::size_t max_route_segments = 4096;
+    double apart = 0;
   };
   namespace ch {
     inline constexpr std::size_t max_lanes = 8;
@@ -1078,6 +1313,7 @@ namespace hanim {
     [[nodiscard]] inline PartDeformer rotate(Selector select, const ch::Channel<double>& radians, Vec2 anchor);
     [[nodiscard]] inline PartDeformer squash(Vec2 contact, Selector select = Selector::everything());
   }
+  void deform_points(DeformKind kind, Vec2 anchor, std::array<double, 2> amount, std::span<ShapeCubic> cubics, std::span<const double> weights = {…}) noexcept;
   class TranslationRoute {
     explicit TranslationRoute(MotionPath path) : path_(std::make_shared<const MotionPath>(std::move(path)));
     [[nodiscard]] const MotionPath* path() const & noexcept;
@@ -1160,11 +1396,19 @@ namespace hanim {
     Transform2D local;
     std::optional<Rgba> fill;
     std::optional<PartStroke> stroke;
+    mlibs::geom::FillRule fill_rule = mlibs::geom::FillRule::nonzero;
   };
   struct FrameBuffer {
     std::span<FramePart> parts;
     std::span<ShapeCubic> cubics;
     std::span<double> values = {…};
+  };
+  struct ContourEnds {
+    struct End {
+      Vec2 start{…};
+      std::vector<ShapeSegment> segments;
+    };
+    End from, to;
   };
   struct FrameView {
     std::span<const FramePart> parts;
@@ -1176,6 +1420,8 @@ namespace hanim {
     const void* preparation = nullptr;
     std::span<const double> values = {…};
     std::span<const ValueSlot> value_slots = {…};
+    std::span<const ContourEnds> ends = {…};
+    bool reshaped = false;
     [[nodiscard]] std::optional<std::span<const double>> value(std::size_t part, ch::Id channel) const noexcept;
     template <Animatable T> [[nodiscard]] std::optional<T> value(std::size_t part, const ch::Channel<T>& channel) const noexcept;
   };
@@ -1214,6 +1460,118 @@ namespace hanim {
     [[nodiscard]] std::expected<FrameView, MorphFailure> sample(double progress, FrameBuffer output) const noexcept;
     [[nodiscard]] std::expected<FrameView, MorphFailure> sample_source(FrameBuffer output) const noexcept;
   };
+}
+== hanim.machine
+export import mlibs.statechart;
+namespace hanim::machine {
+  namespace sc = mlibs::statechart;
+  struct Play {
+    std::uint32_t source = 0;
+    double speed = 1;
+    std::optional<seconds> length;
+    bool loop = true;
+  };
+  struct Blend {
+    seconds fade{…};
+    Ease ease = ease::smoothstep;
+    std::optional<sc::InputId> fade_input;
+  };
+  struct Map {
+    enum class Kind : std::uint8_t { identity, range, curve };
+    Kind kind = Kind::identity;
+    double from0 = 0, from1 = 1;
+    double to0 = 0, to1 = 1;
+    Ease ease{…};
+    bool clamp = true;
+    [[nodiscard]] double apply(double input) const noexcept;
+    [[nodiscard]] std::optional<double> invert(double property) const noexcept;
+  };
+  struct Binding {
+    std::string property;
+    sc::InputId input{…};
+    Map map{…};
+    bool both_ways = false;
+  };
+  struct Description {
+    sc::Chart chart;
+    std::vector<std::optional<Play>> plays;
+    std::vector<Blend> blends;
+    std::vector<sc::StateId> layers;
+    Blend blend;
+    std::vector<Binding> bindings;
+  };
+  enum class Errc : std::uint8_t { layer, table, blend, binding, format };
+  constexpr mlibs::error::Description describe(Errc code) noexcept;
+  using Error = mlibs::error::Error<Errc>;
+  [[nodiscard]] std::expected<void, Error> check(const Description& description);
+  struct Write {
+    enum class Kind : std::uint8_t { set, fire, send };
+    seconds at{…};
+    Kind kind = Kind::set;
+    std::uint16_t index = 0;
+    double value = 0;
+  };
+  struct File {
+    std::shared_ptr<const Description> description;
+    std::vector<std::string> sources;
+    std::vector<Write> trial;
+    seconds length{…};
+  };
+  [[nodiscard]] std::expected<File, Error> read(std::string_view text, std::string_view file = "machine.json");
+  struct Source {
+    std::uint16_t layer = 0;
+    sc::StateId state{…};
+    std::uint32_t source = 0;
+    seconds time{…};
+    double weight = 0;
+    seconds elapsed{…};
+    sc::Flicks entered = 0;
+  };
+  struct Head {
+    sc::StateId state{…};
+    sc::Flicks at = 0;
+    double progress = 1;
+    double eased = 1;
+  };
+  struct Fade {
+    sc::StateId state{…};
+    sc::Flicks at = 0, fade = 0;
+    Ease ease{…};
+  };
+  struct Image {
+    sc::Run::Image run;
+    std::vector<std::vector<Fade>> layers;
+    sc::Flicks now = 0;
+  };
+  class Machine {
+    static constexpr std::size_t most = 8;
+    [[nodiscard]] static std::expected<Machine, Error> start(std::shared_ptr<const Description> description, sc::Retention retention = {…}, bool seekable = true);
+    [[nodiscard]] static std::expected<Machine, Error> resume(std::shared_ptr<const Description> description, const Image& image, sc::Retention retention = {…}, bool seekable = true);
+    void reserve(std::size_t changes);
+    std::expected<void, sc::Error> set(sc::InputId input, double value);
+    std::expected<void, sc::Error> fire(sc::InputId trigger);
+    std::expected<void, sc::Error> send(sc::EventId event);
+    std::expected<void, sc::Error> apply(std::span<const sc::Write> writes, std::optional<sc::EventId> event = std::nullopt);
+    void advance(seconds by);
+    void advance_to(sc::Flicks to);
+    std::expected<void, sc::Error> seek(seconds at);
+    void bound(std::span<double> out) const noexcept;
+    std::expected<void, Error> property_changed(std::size_t binding, double value);
+    [[nodiscard]] seconds now() const noexcept;
+    [[nodiscard]] sc::Flicks instant() const noexcept;
+    [[nodiscard]] std::optional<Head> head(std::size_t layer = 0) const noexcept;
+    [[nodiscard]] Image image() const;
+    [[nodiscard]] std::span<const Source> sources() const noexcept;
+    [[nodiscard]] const sc::Run& run() const noexcept;
+    [[nodiscard]] const Description& description() const noexcept;
+    [[nodiscard]] std::uint64_t digest() const noexcept;
+  };
+  [[nodiscard]] std::expected<Machine, Error> tried(const File& file, seconds to);
+  struct Span {
+    sc::StateId state{…};
+    seconds from{…}, to{…};
+  };
+  [[nodiscard]] std::expected<std::vector<Span>, Error> spans(const File& file);
 }
 == hanim.object
 export import hanim.core;
@@ -1259,9 +1617,14 @@ namespace hanim {
     std::vector<ImportedContour> contours;
   };
   [[nodiscard]] std::expected<ImportedPath,PathImportFailure> import_path(mlibs::geom::PathView path,PathImportLimits limits = {…});
+  enum class StrokeCap : std::uint8_t { butt, round, square };
+  enum class StrokeJoin : std::uint8_t { miter, round, bevel };
   struct PartStroke {
     Rgba color;
     double width = 1;
+    StrokeCap cap = StrokeCap::butt;
+    StrokeJoin join = StrokeJoin::round;
+    double miter_limit = 4;
   };
   struct Selector {
     enum class Shape : std::uint8_t { all, near, within };
@@ -1291,6 +1654,7 @@ namespace hanim {
     std::optional<Rgba> fill;
     std::optional<PartStroke> stroke;
     std::vector<PartDeformer> deformers;
+    mlibs::geom::FillRule fill_rule = mlibs::geom::FillRule::nonzero;
   };
   struct ObjectDescription {
     std::vector<PartDescription> parts;
@@ -1302,6 +1666,7 @@ namespace hanim {
     mlibs::geom::PathView path;
     std::optional<Rgba> fill;
     std::optional<PartStroke> stroke;
+    mlibs::geom::FillRule fill_rule = mlibs::geom::FillRule::nonzero;
   };
   [[nodiscard]] std::expected<ObjectDescription, PathImportFailure> object_from_paths(std::string root, std::span<const PathPart> parts, PathImportLimits limits = {…});
   struct PixelInk {
@@ -1348,6 +1713,7 @@ namespace hanim {
     std::optional<Rgba> fill;
     std::optional<PartStroke> stroke;
     std::vector<PartDeformer> deformers;
+    mlibs::geom::FillRule fill_rule = mlibs::geom::FillRule::nonzero;
   };
   class ObjectRegistry;
   class Snapshot {
@@ -1423,6 +1789,10 @@ namespace hanim {
   struct ProgramWhere {
     std::size_t node = invalid_program_index, track = invalid_program_index, segment = invalid_program_index;
     std::size_t scope = invalid_program_index;
+    std::string label;
+    std::size_t rival = invalid_program_index;
+    std::string rival_label;
+    seconds begins{…}, until{…};
   };
   [[nodiscard]] std::string describe_where(const ProgramWhere& where);
   using ProgramFailure = mlibs::error::Error<ProgramError, ProgramWhere>;
@@ -1527,6 +1897,12 @@ namespace hanim {
     [[nodiscard]] Program pulse(ObjectInput object, Vec2 factor = {…}, RecipeOptions = {…});
     [[nodiscard]] Program shake(ObjectInput object, Vec2 amplitude = {…}, RecipeOptions = {…});
     [[nodiscard]] Program wobble(ObjectInput object, double radians = .12, RecipeOptions = {…});
+    struct BeatOptions {
+      Vec2 factor{…};
+      std::size_t first = 0, every = 1, count = 0;
+      RecipeOptions cue;
+    };
+    [[nodiscard]] Program on_beats(ObjectInput object, std::span<const double> beats, BeatOptions options = {…});
     struct MoveWaypoint {
       seconds at;
       Vec2 offset;
@@ -1591,6 +1967,7 @@ namespace hanim {
     [[nodiscard]] Program sway(ObjectInput object, double radians = .08, seconds period = seconds(2.4), double count = std::numeric_limits<double>::infinity(), RecipeOptions = {…});
     [[nodiscard]] Program orbit(ObjectInput object, double radius = 16, seconds period = seconds(2), double count = std::numeric_limits<double>::infinity(), RecipeOptions = {…});
     [[nodiscard]] Program blink(ObjectInput object, seconds period = seconds(1), double count = std::numeric_limits<double>::infinity(), RecipeOptions = {…});
+    [[nodiscard]] Program turn(ObjectInput object, double radians = std::numbers::pi / 2, RecipeOptions = {…});
     [[nodiscard]] Program arc_to(ObjectInput object, Vec2 to, double bend = .3, RecipeOptions = {…});
     [[nodiscard]] Program swap(ObjectInput a, ObjectInput b, Vec2 a_to_b, double bend = .4, RecipeOptions = {…});
     [[nodiscard]] Program reorder(std::span<const ObjectInput> objects, std::span<const Vec2> offsets, seconds step = seconds(.05), RecipeOptions = {…});
@@ -1603,7 +1980,7 @@ namespace hanim {
     };
     [[nodiscard]] Program scatter_out(ObjectInput object, const PixelGrid& grid, ScatterOptions = {…}, RecipeOptions = {…});
     [[nodiscard]] Program assemble_in(ObjectInput object, const PixelGrid& grid, ScatterOptions = {…}, RecipeOptions = {…});
-    enum class RecipeKind : std::uint8_t { entrance, exit, attention, loop };
+    enum class RecipeKind : std::uint8_t { entrance, exit, attention, loop, move };
     enum class RecipeParam : std::uint8_t { none, number, pair, angle, times };
     struct RecipeInfo {
       std::string_view name;
@@ -1728,9 +2105,16 @@ namespace hanim {
 }
 == hanim.timeline
 export import :model;
+export import :markers;
 export import :edit;
 export import :file;
 export import :direct;
+export import :define;
+== hanim.timeline:define
+namespace hanim::timeline {
+  inline constexpr std::array<std::string_view, 3> define_kinds{…};
+  [[nodiscard]] std::string_view define_types();
+}
 == hanim.timeline:direct
 namespace hanim::timeline {
   struct Region {
@@ -1743,6 +2127,18 @@ namespace hanim::timeline {
     std::vector<Region> regions;
     std::uint32_t appeared = 0, removed = 0, retexted = 0, moved = 0, restyled = 0;
     double moving = 0;
+  };
+  struct Showing {
+    double began = 0, ended = 0;
+  };
+  struct Happening {
+    double at = 0, lasts = 0;
+    std::string words;
+    std::string who;
+    std::vector<Region> regions;
+    double seen = 0;
+    std::size_t times = 1;
+    std::optional<Showing> shown;
   };
   struct Direction {
     Rate rate{…};
@@ -1757,6 +2153,9 @@ namespace hanim::timeline {
     double deepest = 3;
     double stay = 0.15;
     double move = 0.6;
+    double idle = 1;
+    double pause = 0.3;
+    double fade = 0.16;
     std::string appear = "settle_in";
     std::string vanish = "fade_out";
     std::string retext = "morph";
@@ -1767,7 +2166,25 @@ namespace hanim::timeline {
     [[nodiscard]] bool operator==(const Direction& other) const;
   };
   [[nodiscard]] Timeline direct(std::span<const Beat> beats, std::int32_t width, std::int32_t height, const Direction& rules = {…});
-  [[nodiscard]] std::expected<Direction, std::vector<Problem>> read_direction(std::string_view text, std::string_view file);
+  enum class Pace : std::uint8_t { directed, real, shown, even, };
+  [[nodiscard]] std::optional<Pace> parse_pace(std::string_view word);
+  [[nodiscard]] Timeline first_cut(std::span<const Happening> happenings, double length, std::int32_t width, std::int32_t height, const Direction& rules = {…}, Pace pace = Pace::directed);
+  [[nodiscard]] Timeline framed_on(Timeline cut, std::span<const Happening> happenings, const Direction& rules = {…});
+  [[nodiscard]] std::optional<Flicks> record_time(const Timeline& cut, Flicks film);
+  [[nodiscard]] std::optional<Flicks> film_time(const Timeline& cut, Flicks record);
+  struct Moment {
+    std::optional<Flicks> record;
+    double speed = 1;
+    double x = 0, y = 0;
+    double zoom = 1;
+    std::string_view words;
+    double words_level = 0;
+    std::string_view who;
+    std::optional<std::string_view> source;
+  };
+  [[nodiscard]] Moment moment_at(const Timeline& cut, Flicks film);
+  [[nodiscard]] Region framed(const Moment& moment, double width, double height);
+  [[nodiscard]] std::expected<Direction, std::vector<mlibs::json::Problem>> read_direction(std::string_view text, std::string_view file);
 }
 == hanim.timeline:edit
 namespace hanim::timeline {
@@ -1777,7 +2194,7 @@ namespace hanim::timeline {
     std::size_t track = 0, index = 0;
     Clip clip;
   };
-  enum class EditError : std::uint8_t { no_track, no_clip, no_place, no_length, before_start, no_speed, overlap, other_kind, outside, unknown_step };
+  enum class EditError : std::uint8_t { no_track, no_clip, no_place, no_length, before_start, before_source, no_speed, overlap, other_kind, outside, unknown_step };
   [[nodiscard]] constexpr mlibs::error::Description describe(EditError error) noexcept;
   using EditFailure = mlibs::error::Error<EditError>;
   struct Change {
@@ -1790,21 +2207,37 @@ namespace hanim::timeline {
   [[nodiscard]] std::expected<Change, EditFailure> ripple_remove(const Timeline& timeline, std::size_t track, std::size_t index);
   [[nodiscard]] std::expected<Change, EditFailure> move(const Timeline& timeline, std::size_t track, std::size_t index, std::size_t to_track, Flicks at);
   [[nodiscard]] std::expected<Change, EditFailure> trim(const Timeline& timeline, std::size_t track, std::size_t index, Flicks at, Flicks length);
+  [[nodiscard]] std::expected<Change, EditFailure> stretch(const Timeline& timeline, std::size_t track, std::size_t index, Flicks at, Flicks length);
+  [[nodiscard]] Clip stretched(Clip clip, Flicks at, Flicks length);
   [[nodiscard]] std::expected<Change, EditFailure> split(const Timeline& timeline, std::size_t track, std::size_t index, Flicks at);
+  [[nodiscard]] std::expected<Change, EditFailure> set_keys(const Timeline& timeline, std::size_t track, std::size_t index, std::string_view property, hanim::Track<double> keys);
 }
 == hanim.timeline:file
 namespace hanim::timeline {
-  struct Problem {
-    std::string file;
-    int line = 0, column = 0;
-    std::string message, hint;
-    std::string at;
-    [[nodiscard]] std::string text() const;
-  };
-  [[nodiscard]] std::expected<Timeline, std::vector<Problem>> read_timeline(std::string_view text, std::string_view file);
+  [[nodiscard]] std::expected<Timeline, std::vector<mlibs::json::Problem>> read_timeline(std::string_view text, std::string_view file);
   [[nodiscard]] std::string write_timeline(const Timeline& timeline);
   [[nodiscard]] std::optional<Flicks> parse_time(std::string_view text, Rate rate);
   [[nodiscard]] std::string time_text(Flicks t, Rate rate);
+}
+== hanim.timeline:markers
+namespace hanim::timeline {
+  [[nodiscard]] std::vector<Marker> track(const Timeline& timeline, std::optional<MarkerKind> kind = {…});
+  [[nodiscard]] std::optional<Marker> after(std::span<const Marker> markers, Flicks time, bool strictly = false);
+  [[nodiscard]] std::optional<Marker> before(std::span<const Marker> markers, Flicks time);
+  [[nodiscard]] std::optional<Marker> nearest(std::span<const Marker> markers, Flicks time);
+  [[nodiscard]] std::vector<Marker> between(std::span<const Marker> markers, Flicks from, Flicks to);
+  [[nodiscard]] std::vector<double> seconds_of(std::span<const Marker> markers);
+  struct Placed {
+    Flicks at = 0, length = 0;
+    friend constexpr bool operator==(const Placed& one, const Placed& other) noexcept;
+  };
+  enum class Alignment : std::uint8_t { snap, follow, hold };
+  struct AlignOptions {
+    Alignment how = Alignment::snap;
+    Flicks tolerance = 0;
+    std::size_t skip = 0;
+  };
+  [[nodiscard]] std::vector<Placed> align(std::span<const Placed> steps, std::span<const Marker> markers, const AlignOptions& options = {…});
 }
 == hanim.timeline:model
 export import mlibs.time;
@@ -1825,12 +2258,14 @@ namespace hanim::timeline {
     Flicks at = 0, length = 0;
     Flicks in = 0;
     double speed = 1;
+    hanim::Track<double> speed_keys;
     float level = 1;
     Fade fade;
     std::vector<Property> properties;
     [[nodiscard]] Flicks end() const noexcept;
     [[nodiscard]] bool covers(Flicks t) const noexcept;
     [[nodiscard]] Flicks source_at(Flicks t) const noexcept;
+    [[nodiscard]] double speed_at(Flicks t) const;
     [[nodiscard]] float level_at(Flicks t) const noexcept;
     [[nodiscard]] double value(std::string_view property, Flicks t, double otherwise = 0) const;
   };
@@ -1840,9 +2275,12 @@ namespace hanim::timeline {
     bool muted = false;
     std::vector<Clip> clips;
   };
+  enum class MarkerKind : std::uint8_t { cue, beat, onset, word, chapter };
   struct Marker {
     Flicks at = 0;
     std::string name;
+    MarkerKind kind = MarkerKind::cue;
+    float strength = 1;
     friend bool operator==(const Marker&, const Marker&) = default;
   };
   struct Timeline {

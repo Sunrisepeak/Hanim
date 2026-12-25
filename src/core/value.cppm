@@ -176,8 +176,6 @@ struct OkLab {
     double l = 0, a = 0, b = 0;
 };
 
-[[nodiscard]] double srgb_to_linear(double c) noexcept;
-[[nodiscard]] double linear_to_srgb(double c) noexcept;
 [[nodiscard]] OkLab to_oklab(const Rgba& c) noexcept;
 // Out-of-gamut results are clipped to [0, 1] per channel.
 [[nodiscard]] Rgba from_oklab(const OkLab& lab, float alpha) noexcept;
@@ -221,6 +219,10 @@ struct Transform2D {
 
     // The affine matrix [a c e; b d f] of x' = a·x + c·y + e, y' = b·x + d·y + f.
     [[nodiscard]] std::array<double, 6> matrix() const noexcept;
+    // The transform of an affine matrix (its inverse): the rotation of its first column, that
+    // column's length the x scale, the rest a skew and the y scale (negative for a mirror). A
+    // matrix that flattens the plane (a zero first column) has no such form: nothing.
+    [[nodiscard]] static std::optional<Transform2D> from_matrix(const std::array<double, 6>& matrix) noexcept;
 };
 
 template <>
@@ -291,5 +293,20 @@ struct geodesic<Placement> {
     [[nodiscard]] static std::array<double, 9> change(const std::array<double, 9>& coordinates,
                                                       const std::array<double, 9>& rate) noexcept;
 };
+
+}  // namespace hanim
+
+// The vector sums the core's courses and paths are made with (the module's own: not exported).
+namespace hanim {
+
+[[nodiscard]] constexpr Vec3 add(Vec3 a, Vec3 b) noexcept { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
+[[nodiscard]] constexpr Vec3 sub(Vec3 a, Vec3 b) noexcept { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
+[[nodiscard]] constexpr Vec3 times(Vec3 a, double k) noexcept { return {a.x * k, a.y * k, a.z * k}; }
+[[nodiscard]] constexpr double dot(Vec3 a, Vec3 b) noexcept {
+    return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+[[nodiscard]] constexpr Vec3 cross(Vec3 a, Vec3 b) noexcept {
+    return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x};
+}
 
 }  // namespace hanim

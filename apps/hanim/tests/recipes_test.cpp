@@ -72,7 +72,7 @@ UTest cases{"hanim.studio.recipes", [] {
         const auto recipes = all_recipes();
         std::size_t drawn = 0;
         for (const Recipe& recipe : recipes) {
-            const auto document = studio::read(document_of(recipe.step));
+            const auto document = hanim::document::read(document_of(recipe.step), studio::extensions());
             expect(document.has_value()) << recipe.name << ": " << (document ? "" : document.error().front().text);
             if (!document) continue;
             auto opened = studio::Studio::open(*document);

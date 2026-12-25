@@ -9,7 +9,7 @@ import mcpplibs.mtest;
 
 using namespace mcpplibs::mtest;
 
-UTest cases{"hanim.presence", [] {
+static UTest cases{"hanim.presence", [] {
 
     "the catalog: entrances then exits, each with the defaults its recipe has always had"_test = [] {
         using namespace hanim;

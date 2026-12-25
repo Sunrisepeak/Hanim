@@ -21,7 +21,7 @@ std::map<std::string, double> at(const hanim::Timeline& tl, double t) {
 
 }  // namespace
 
-UTest cases{"hanim.timeline", [] {
+static UTest cases{"hanim.timeline", [] {
 
     "transport metadata shares the exact repeat mapping including boundary direction"_test = [] {
         hanim::TimeMap map;map.repeat=std::numeric_limits<double>::infinity();map.alternate=true;map.fill=hanim::Fill::both;

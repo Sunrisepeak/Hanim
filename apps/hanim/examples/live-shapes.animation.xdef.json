@@ -1,0 +1,88 @@
+{
+  "version": 1,
+  "size": [640, 360],
+  "background": "#101820",
+  "objects": [
+    { "id": "unite", "shape": { "combine": { "how": "unite", "of": ["card-u", "lens-u"], "keep": true } }, "fill": "#3db8ff" },
+    { "id": "card-u", "shape": { "rect": { "size": [160, 96], "radius": 20 } }, "stroke": { "color": "#f2f2f766", "width": 1.5 }, "at": [170, 92] },
+    { "id": "lens-u", "shape": { "circle": 34 }, "stroke": { "color": "#f2f2f766", "width": 1.5 }, "at": [70, 92] },
+    { "id": "spark-u", "shape": { "star": { "points": 5, "outer": 44, "inner": 20 } }, "stroke": { "color": "#f2f2f766", "width": 1.5 }, "hidden": true, "at": [270, 92] },
+    { "id": "name-u", "shape": { "text": { "text": "unite", "size": 17, "weight": 600 } }, "fill": "#f2f2f7", "at": [170, 164] },
+    { "id": "subtract", "shape": { "combine": { "how": "subtract", "of": ["card-s", "lens-s"], "keep": true } }, "fill": "#ffd23d" },
+    { "id": "card-s", "shape": { "rect": { "size": [160, 96], "radius": 20 } }, "stroke": { "color": "#f2f2f766", "width": 1.5 }, "at": [470, 92] },
+    { "id": "lens-s", "shape": { "circle": 34 }, "stroke": { "color": "#f2f2f766", "width": 1.5 }, "at": [370, 92] },
+    { "id": "spark-s", "shape": { "star": { "points": 5, "outer": 44, "inner": 20 } }, "stroke": { "color": "#f2f2f766", "width": 1.5 }, "hidden": true, "at": [570, 92] },
+    { "id": "name-s", "shape": { "text": { "text": "subtract", "size": 17, "weight": 600 } }, "fill": "#f2f2f7", "at": [470, 164] },
+    { "id": "intersect", "shape": { "combine": { "how": "intersect", "of": ["card-i", "lens-i"], "keep": true } }, "fill": "#ff6b6b" },
+    { "id": "card-i", "shape": { "rect": { "size": [160, 96], "radius": 20 } }, "stroke": { "color": "#f2f2f766", "width": 1.5 }, "at": [170, 254] },
+    { "id": "lens-i", "shape": { "circle": 34 }, "stroke": { "color": "#f2f2f766", "width": 1.5 }, "at": [70, 254] },
+    { "id": "spark-i", "shape": { "star": { "points": 5, "outer": 44, "inner": 20 } }, "stroke": { "color": "#f2f2f766", "width": 1.5 }, "hidden": true, "at": [270, 254] },
+    { "id": "name-i", "shape": { "text": { "text": "intersect", "size": 17, "weight": 600 } }, "fill": "#f2f2f7", "at": [170, 326] },
+    { "id": "exclude", "shape": { "combine": { "how": "exclude", "of": ["card-e", "lens-e"], "keep": true } }, "fill": "#10b981" },
+    { "id": "card-e", "shape": { "rect": { "size": [160, 96], "radius": 20 } }, "stroke": { "color": "#f2f2f766", "width": 1.5 }, "at": [470, 254] },
+    { "id": "lens-e", "shape": { "circle": 34 }, "stroke": { "color": "#f2f2f766", "width": 1.5 }, "at": [370, 254] },
+    { "id": "spark-e", "shape": { "star": { "points": 5, "outer": 44, "inner": 20 } }, "stroke": { "color": "#f2f2f766", "width": 1.5 }, "hidden": true, "at": [570, 254] },
+    { "id": "name-e", "shape": { "text": { "text": "exclude", "size": 17, "weight": 600 } }, "fill": "#f2f2f7", "at": [470, 326] }
+  ],
+  "program": {
+    "do": "sequence",
+    "items": [
+      { "do": "parallel", "items": [
+        { "do": "fade_in", "object": "unite", "duration": 0.5 },
+        { "do": "fade_in", "object": "subtract", "duration": 0.5 },
+        { "do": "fade_in", "object": "intersect", "duration": 0.5 },
+        { "do": "fade_in", "object": "exclude", "duration": 0.5 }
+      ] },
+      { "do": "marker", "name": "shown" },
+      { "do": "parallel", "items": [
+        { "do": "move_to", "object": "lens-u", "to": [270, 92], "duration": 1.6, "ease": "in_out_sine" },
+        { "do": "rotate_to", "object": "card-u", "degrees": 8, "duration": 1.6, "ease": "in_out_sine" },
+        { "do": "move_to", "object": "lens-s", "to": [570, 92], "duration": 1.6, "ease": "in_out_sine" },
+        { "do": "rotate_to", "object": "card-s", "degrees": 8, "duration": 1.6, "ease": "in_out_sine" },
+        { "do": "move_to", "object": "lens-i", "to": [270, 254], "duration": 1.6, "ease": "in_out_sine" },
+        { "do": "rotate_to", "object": "card-i", "degrees": 8, "duration": 1.6, "ease": "in_out_sine" },
+        { "do": "move_to", "object": "lens-e", "to": [570, 254], "duration": 1.6, "ease": "in_out_sine" },
+        { "do": "rotate_to", "object": "card-e", "degrees": 8, "duration": 1.6, "ease": "in_out_sine" }
+      ] },
+      { "do": "parallel", "items": [
+        { "do": "morph", "object": "lens-u", "into": "spark-u", "duration": 0.7, "ease": "in_out_cubic" },
+        { "do": "morph", "object": "lens-s", "into": "spark-s", "duration": 0.7, "ease": "in_out_cubic" },
+        { "do": "morph", "object": "lens-i", "into": "spark-i", "duration": 0.7, "ease": "in_out_cubic" },
+        { "do": "morph", "object": "lens-e", "into": "spark-e", "duration": 0.7, "ease": "in_out_cubic" }
+      ] },
+      { "do": "parallel", "items": [
+        { "do": "move_to", "object": "lens-u", "to": [170, 92], "duration": 1.5, "ease": "in_out_cubic" },
+        { "do": "rotate_by", "object": "lens-u", "degrees": 216, "duration": 1.5, "ease": "in_out_cubic" },
+        { "do": "rotate_to", "object": "card-u", "degrees": -6, "duration": 1.5, "ease": "in_out_sine" },
+        { "do": "move_to", "object": "lens-s", "to": [470, 92], "duration": 1.5, "ease": "in_out_cubic" },
+        { "do": "rotate_by", "object": "lens-s", "degrees": 216, "duration": 1.5, "ease": "in_out_cubic" },
+        { "do": "rotate_to", "object": "card-s", "degrees": -6, "duration": 1.5, "ease": "in_out_sine" },
+        { "do": "move_to", "object": "lens-i", "to": [170, 254], "duration": 1.5, "ease": "in_out_cubic" },
+        { "do": "rotate_by", "object": "lens-i", "degrees": 216, "duration": 1.5, "ease": "in_out_cubic" },
+        { "do": "rotate_to", "object": "card-i", "degrees": -6, "duration": 1.5, "ease": "in_out_sine" },
+        { "do": "move_to", "object": "lens-e", "to": [470, 254], "duration": 1.5, "ease": "in_out_cubic" },
+        { "do": "rotate_by", "object": "lens-e", "degrees": 216, "duration": 1.5, "ease": "in_out_cubic" },
+        { "do": "rotate_to", "object": "card-e", "degrees": -6, "duration": 1.5, "ease": "in_out_sine" }
+      ] },
+      { "do": "parallel", "items": [
+        { "do": "scale_to", "object": "lens-u", "to": 1.5, "duration": 0.7, "ease": "out_back" },
+        { "do": "scale_to", "object": "lens-s", "to": 1.5, "duration": 0.7, "ease": "out_back" },
+        { "do": "scale_to", "object": "lens-i", "to": 1.5, "duration": 0.7, "ease": "out_back" },
+        { "do": "scale_to", "object": "lens-e", "to": 1.5, "duration": 0.7, "ease": "out_back" }
+      ] },
+      { "do": "marker", "name": "open" },
+      { "do": "wait", "duration": 0.3 },
+      { "do": "parallel", "items": [
+        { "do": "scale_to", "object": "lens-u", "to": 0.001, "duration": 0.6, "ease": "in_cubic" },
+        { "do": "rotate_to", "object": "card-u", "degrees": 0, "duration": 0.6, "ease": "in_out_sine" },
+        { "do": "scale_to", "object": "lens-s", "to": 0.001, "duration": 0.6, "ease": "in_cubic" },
+        { "do": "rotate_to", "object": "card-s", "degrees": 0, "duration": 0.6, "ease": "in_out_sine" },
+        { "do": "scale_to", "object": "lens-i", "to": 0.001, "duration": 0.6, "ease": "in_cubic" },
+        { "do": "rotate_to", "object": "card-i", "degrees": 0, "duration": 0.6, "ease": "in_out_sine" },
+        { "do": "scale_to", "object": "lens-e", "to": 0.001, "duration": 0.6, "ease": "in_cubic" },
+        { "do": "rotate_to", "object": "card-e", "degrees": 0, "duration": 0.6, "ease": "in_out_sine" }
+      ] },
+      { "do": "wait", "duration": 0.4 }
+    ]
+  }
+}

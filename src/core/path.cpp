@@ -57,6 +57,110 @@ Vec2 PointPath::interpolate(Vec2 from, Vec2 to, double progress) const noexcept 
     return {base.x + dx * along - dy * normal, base.y + dy * along + dx * normal};
 }
 
+// ── turns ─────────────────────────────────────────────────────────────
+
+namespace {
+
+namespace det = mlibs::math::det;
+
+// Complex products and quotients.
+Vec2 times(Vec2 one, Vec2 other) noexcept { return {one.x * other.x - one.y * other.y, one.x * other.y + one.y * other.x}; }
+Vec2 over(Vec2 one, Vec2 other) noexcept {
+    const double norm = other.x * other.x + other.y * other.y;
+    return {(one.x * other.x + one.y * other.y) / norm, (one.y * other.x - one.x * other.y) / norm};
+}
+// e^x − 1 without its cancellation near 0: Kahan's (u − 1)·x / log u.
+double exp_minus_one(double x) noexcept {
+    if (std::abs(x) < 1e-5) return x + x * x / 2 + x * x * x / 6;
+    if (std::abs(x) > 0.5) return det::exp(x) - 1;
+    const double u = det::exp(x);
+    return u == 1 ? x : (u - 1) * x / det::log(u);
+}
+// (e^z − 1) / z for a complex z, without cancellation near 0 (where it is 1 + z/2 + z²/6).
+Vec2 grown(Vec2 z) noexcept {
+    if (std::abs(z.x) + std::abs(z.y) < 1e-6) return {1 + z.x / 2 + (z.x * z.x - z.y * z.y) / 6, z.y / 2 + z.x * z.y / 3};
+    const double half = det::sin(z.y / 2);
+    return over({exp_minus_one(z.x) * det::cos(z.y) - 2 * half * half, det::exp(z.x) * det::sin(z.y)}, z);
+}
+
+}  // namespace
+
+Similarity Similarity::inverse() const noexcept {
+    const Vec2 factor = over({1, 0}, a);
+    const Vec2 moved = times(factor, b);
+    return {factor, {-moved.x, -moved.y}};
+}
+
+Turn Turn::fit(std::span<const Vec2> from, std::span<const Vec2> to, int turns) noexcept {
+    const std::size_t count = std::min(from.size(), to.size());
+    Turn out{.turns = turns};
+    if (count == 0) return out;
+    Vec2 start{}, end{};
+    for (std::size_t index = 0; index < count; ++index) {
+        start = {start.x + from[index].x, start.y + from[index].y};
+        end = {end.x + to[index].x, end.y + to[index].y};
+    }
+    start = {start.x / static_cast<double>(count), start.y / static_cast<double>(count)};
+    end = {end.x / static_cast<double>(count), end.y / static_cast<double>(count)};
+    out.pivot = start;
+    out.shift = {end.x - start.x, end.y - start.y};
+    double spread_from = 0, spread_to = 0, dot = 0, cross = 0;
+    for (std::size_t index = 0; index < count; ++index) {
+        const Vec2 one{from[index].x - start.x, from[index].y - start.y}, other{to[index].x - end.x, to[index].y - end.y};
+        spread_from += one.x * one.x + one.y * one.y;
+        spread_to += other.x * other.x + other.y * other.y;
+        dot += one.x * other.x + one.y * other.y;
+        cross += one.x * other.y - one.y * other.x;
+    }
+    // A spread within the coordinates' rounding is none.
+    const double extent = std::max({1.0, std::abs(start.x), std::abs(start.y), std::abs(end.x), std::abs(end.y)}) * 1e-12;
+    const double least = static_cast<double>(count) * extent * extent;
+    if (spread_from <= least || spread_to <= least) return out;
+    out.log_scale = (det::log(spread_to) - det::log(spread_from)) / 2;
+    if (det::sqrt(dot * dot + cross * cross) > 1e-9 * det::sqrt(spread_from * spread_to)) out.angle = det::atan2(cross, dot);
+    return out;
+}
+
+Similarity Turn::at(double t) const noexcept {
+    if (t == 0) return {};
+    Vec2 power, along;  // a^t, and (a^t − 1)/(a − 1)
+    if (t == 1) {
+        const double size = det::exp(log_scale);
+        power = {size * det::cos(angle), size * det::sin(angle)};
+        along = {1, 0};
+    } else {
+        const double size = det::exp(log_scale * t);
+        power = {size * det::cos(angle * t), size * det::sin(angle * t)};
+        const Vec2 whole = grown({log_scale, angle});
+        const Vec2 part = grown({log_scale * t, angle * t});
+        along = whole.x == 0 && whole.y == 0 ? Vec2{t, 0} : over(part, whole);
+        along = {along.x * t, along.y * t};
+        if (turns != 0) {
+            const double spin = det::two_pi * turns * t;
+            power = times(power, {det::cos(spin), det::sin(spin)});
+        }
+    }
+    const Vec2 moved = times(shift, along), turned = times(power, pivot);
+    return {power, {pivot.x + moved.x - turned.x, pivot.y + moved.y - turned.y}};
+}
+
+std::optional<Vec2> Turn::centre() const noexcept {
+    const double size = det::exp(log_scale);
+    const Vec2 rest{1 - size * det::cos(angle), -size * det::sin(angle)};
+    if (std::abs(rest.x) + std::abs(rest.y) < 1e-12) return std::nullopt;
+    const Vec2 away = over(shift, rest);
+    return Vec2{pivot.x + away.x, pivot.y + away.y};
+}
+
+Turn::Frame Turn::frame(double t) const noexcept { return {at(t), at(1).inverse(), t}; }
+
+Vec2 Turn::Frame::interpolate(Vec2 from, Vec2 to, const PointPath& path) const noexcept {
+    if (t <= 0) return from;
+    if (t >= 1) return to;
+    const Vec2 back_there = back(to);
+    return carry(path.linear() ? lerp(from, back_there, t) : path.interpolate(from, back_there, t));
+}
+
 MotionPath& MotionPath::move_to(Vec2 p) {
     cursor_ = p;
     subpath_start_ = p;
@@ -139,13 +243,8 @@ bool MotionPath::continuous() const noexcept {
 
 namespace {
 
-Vec3 add(Vec3 a, Vec3 b) noexcept { return {a.x + b.x, a.y + b.y, a.z + b.z}; }
-Vec3 sub(Vec3 a, Vec3 b) noexcept { return {a.x - b.x, a.y - b.y, a.z - b.z}; }
-Vec3 times(Vec3 a, double k) noexcept { return {a.x * k, a.y * k, a.z * k}; }
-double dot3(Vec3 a, Vec3 b) noexcept { return a.x * b.x + a.y * b.y + a.z * b.z; }
-Vec3 cross3(Vec3 a, Vec3 b) noexcept { return {a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x}; }
 Vec3 unit(Vec3 a) noexcept {
-    const double size = dm::sqrt(dot3(a, a));
+    const double size = dm::sqrt(dot(a, a));
     return size > 0 ? times(a, 1.0 / size) : Vec3{};
 }
 
@@ -170,7 +269,7 @@ Vec3 cubic_direction3(const Vec3& p0, const Vec3& c1, const Vec3& c2, const Vec3
 
 // A frame's rotation: local −Z along `tangent`, +Y along `up` (unit, at right angles), +X their cross.
 Rotation frame_rotation(Vec3 tangent, Vec3 up) noexcept {
-    const Vec3 side = cross3(tangent, up);
+    const Vec3 side = cross(tangent, up);
     mlibs::math::Mat4 axes;
     const auto put = [&](std::size_t column, Vec3 axis) {
         axes.at(column, 0) = static_cast<float>(axis.x), axes.at(column, 1) = static_cast<float>(axis.y),
@@ -185,7 +284,7 @@ Rotation frame_rotation(Vec3 tangent, Vec3 up) noexcept {
 // along the tangent, +Z, then +X.
 Vec3 upright(Vec3 tangent, Vec3 hint) noexcept {
     for (const Vec3 candidate : {hint, Vec3{0, 0, 1}, Vec3{1, 0, 0}}) {
-        const Vec3 across = unit(sub(candidate, times(tangent, dot3(candidate, tangent))));
+        const Vec3 across = unit(sub(candidate, times(tangent, dot(candidate, tangent))));
         if (across != Vec3{}) return across;
     }
     return {0, 1, 0};
@@ -194,12 +293,12 @@ Vec3 upright(Vec3 tangent, Vec3 hint) noexcept {
 // `vector` turned by the least rotation that takes the unit `from` to the unit `to` (Rodrigues' formula
 // about their cross); opposite directions leave it as it is.
 Vec3 turned_between(Vec3 vector, Vec3 from, Vec3 to) noexcept {
-    const Vec3 axis = cross3(from, to);
-    const double sine = dm::sqrt(dot3(axis, axis)), cosine = dot3(from, to);
+    const Vec3 axis = cross(from, to);
+    const double sine = dm::sqrt(dot(axis, axis)), cosine = dot(from, to);
     if (!(sine > 0)) return vector;
     const Vec3 unit_axis = times(axis, 1.0 / sine);
-    return add(add(times(vector, cosine), times(cross3(unit_axis, vector), sine)),
-               times(unit_axis, dot3(unit_axis, vector) * (1.0 - cosine)));
+    return add(add(times(vector, cosine), times(cross(unit_axis, vector), sine)),
+               times(unit_axis, dot(unit_axis, vector) * (1.0 - cosine)));
 }
 
 }  // namespace
@@ -247,14 +346,17 @@ void MotionPath3D::append(Vec3 c1, Vec3 c2, Vec3 p1) {
         const double t = static_cast<double>(i) / samples;
         const Vec3 next = cubic_point3(s.p0, s.c1, s.c2, s.p1, t), next_tangent = cubic_direction3(s.p0, s.c1, s.c2, s.p1, t);
         const Vec3 step = sub(next, position);
-        const double first = dot3(step, step);
+        const double first = dot(step, step);
         Vec3 next_up = turned_between(up, tangent, next_tangent);  // no step between them: a turn in place
         if (first > 0) {
-            const Vec3 reflected_up = sub(up, times(step, 2.0 * dot3(step, up) / first));
-            const Vec3 reflected_tangent = sub(tangent, times(step, 2.0 * dot3(step, tangent) / first));
+            const Vec3 reflected_up = sub(up, times(step, 2.0 * dot(step, up) / first));
+            const Vec3 reflected_tangent =
+                sub(tangent, times(step, 2.0 * dot(step, tangent) / first));
             const Vec3 turn = sub(next_tangent, reflected_tangent);
-            const double second = dot3(turn, turn);
-            next_up = second > 0 ? sub(reflected_up, times(turn, 2.0 * dot3(turn, reflected_up) / second)) : reflected_up;
+            const double second = dot(turn, turn);
+            next_up = second > 0
+                          ? sub(reflected_up, times(turn, 2.0 * dot(turn, reflected_up) / second))
+                          : reflected_up;
         }
         up = upright(next_tangent, next_up);
         tangent = next_tangent, position = next;

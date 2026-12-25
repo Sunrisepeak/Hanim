@@ -125,6 +125,13 @@ struct Options {
     // The same operator on a moving piece's translation (a selection
     // indicator travelling with a little noise, plan §6.8 ⑤).
     hanim::PointPath translation_path;
+    // Matched parts turn (D-360): a matched path's two ends are related by the similarity that best carries one onto
+    // the other (hanim::Turn: a turn and a uniform scale about a centre, or a shift), and the path moves along it —
+    // each point on an arc about the centre, its distance kept when the size is — the rest of the difference along
+    // lines; a moving piece's transform turns about the point its two placements' turn leaves fixed (its parts on
+    // arcs), its linear part through mlibs.math's polar form. A disclosure arrow turning, a dial's hand. Off: points
+    // and translations go straight.
+    bool turn = false;
     // With `appear` writing (write_in), strokes that appear are written along
     // their length (trim end 0 → 1) and strokes that go are unwritten, instead
     // of fading (plan §6.8 ②: a focus ring traced round, a check mark drawn).
@@ -243,6 +250,7 @@ private:
         std::vector<Reshape> reshapes;
         std::vector<char> glyph_kept;  // per glyph of a: whether some glyph of b comes from it
         std::vector<hanim::PreparedShapeMorph> paths;  // a prepared pair per contour pair (hanim.core's pairing)
+        std::optional<hanim::Turn> turn;               // its path's turn (Options::turn), over all its contours
         std::optional<mrender::PreparedPaintMix> paint;
         bool path_compatible = false; // direct verb/point interpolation, including legacy open paths
         bool replace_text = false;
@@ -281,5 +289,9 @@ private:
 // A transform between two, decomposed (translation, rotation the short way,
 // scale, shear) and eased by `u` — what a moving piece is drawn under.
 [[nodiscard]] Affine mix(const Affine& a, const Affine& b, double u) noexcept;
+// The same along a turn (Options::turn): the linear part through mlibs.math's polar form (the angle the shorter
+// way, the scales log-linearly, the shear linearly), the origin along the turn the two linear parts make, about the
+// point it leaves fixed — so what is turned about a point stays on a circle about it.
+[[nodiscard]] Affine turned(const Affine& a, const Affine& b, double u) noexcept;
 
 }  // namespace hanim::visual

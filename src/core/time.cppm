@@ -60,11 +60,6 @@ public:
     [[nodiscard]] std::int64_t frame() const noexcept { return frame_; }
     [[nodiscard]] mlibs::time::Rate frame_rate() const noexcept { return rate_of_frames_; }
 
-    // Render: the instant of sub-sample `i` of `n` within the current frame,
-    // for motion blur. `shutter` is the open fraction of the frame (0.5 is a
-    // 180° shutter); samples are centred in equal slices of the open interval.
-    [[nodiscard]] seconds subframe(int i, int n, double shutter = 0.5) const noexcept;
-
 private:
     ClockKind kind_ = ClockKind::virtual_time;
     seconds   now_{0};

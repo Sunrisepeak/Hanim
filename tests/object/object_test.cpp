@@ -20,7 +20,7 @@ ObjectDescription graph(Contour contour = line()) {
 }
 }
 
-UTest cases{"hanim.object", [] {
+static UTest cases{"hanim.object", [] {
     "capture owns geometry and graph after producer mutation update and destruction"_test = [] {
         Snapshot frozen;
         PartRef root;

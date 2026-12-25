@@ -12,7 +12,8 @@ namespace {
 std::optional<EditFailure> fits(const Track& track, std::size_t index, const Clip& c, bool replacing) {
     if (c.length <= 0) return EditFailure{EditError::no_length, std::format("clip `{}` has no length", c.name)};
     if (c.at < 0) return EditFailure{EditError::before_start, std::format("clip `{}` starts before the timeline", c.name)};
-    if (c.speed == 0) return EditFailure{EditError::no_speed, std::format("clip `{}` has a speed of 0", c.name)};
+    if (c.in < 0) return EditFailure{EditError::before_source, std::format("clip `{}`: its `in` is before its source's start", c.name)};
+    if (const auto fault = speed_fault(c)) return EditFailure{EditError::no_speed, std::format("clip `{}`: {}", c.name, *fault)};
     if (index > 0 && track.clips[index - 1].end() > c.at)
         return EditFailure{EditError::overlap, std::format("clip `{}` would overlap `{}`", c.name, track.clips[index - 1].name)};
     const std::size_t next = replacing ? index + 1 : index;
@@ -90,7 +91,28 @@ hanim::Track<double> shifted(const hanim::Track<double>& keys, Flicks by) {
 // `c` starting `by` later in its own time: its source and its keys follow.
 void advance(Clip& c, Flicks by) {
     c.in = c.source_at(c.at + by);
+    c.speed_keys = shifted(c.speed_keys, by);
     for (Property& p : c.properties) p.keys = shifted(p.keys, by);
+}
+
+// Keys over `factor` times the clip's own time, their values `of` times as large.
+hanim::Track<double> scaled(const hanim::Track<double>& keys, double factor, double of = 1) {
+    hanim::Track<double> out;
+    for (const auto& k : keys.keys()) {
+        if (k.hold) out.hold(k.time * factor, k.value * of);
+        else out.key(k.time * factor, k.value * of, k.ease);
+    }
+    return out;
+}
+
+// The first moment from `from` to `to` at which the source of `clip` has begun (its `in` at `to` is 0 or later).
+Flicks source_begins(const Clip& clip, Flicks from, Flicks to) {
+    while (from < to) {
+        const Flicks middle = from + (to - from) / 2;
+        if (clip.source_at(middle) < 0) from = middle + 1;
+        else to = middle;
+    }
+    return from;
 }
 
 std::string when(Flicks t) { return std::format("{}s", to_seconds(t)); }
@@ -163,12 +185,60 @@ std::expected<Change, EditFailure> trim(const Timeline& timeline, std::size_t tr
     auto c = clip_of(timeline, track, index);
     if (!c) return std::unexpected(c.error());
     Clip t = **c;
+    // Where the source begins, on the timeline: the start stops there (played backwards, it is the latest start).
+    if (!speed_fault(t) && t.source_at(at) < 0) {
+        const Flicks stop = !t.speed_keys.empty() ? source_begins(t, at, t.at)
+                            : t.at + (t.speed == 1 ? -t.in : static_cast<Flicks>(t.speed > 0 ? std::ceil(static_cast<double>(-t.in) / t.speed) : std::floor(static_cast<double>(-t.in) / t.speed)));
+        length -= stop - at;
+        if (length <= 0) return std::unexpected(EditFailure{EditError::before_source, std::format("`{}` trimmed to end at {}: all of that is before its source's start", t.name, when(at + length + stop - at))});
+        at = stop;
+    }
     advance(t, at - t.at);
     t.at = at;
     t.length = length;
     t.fade.in = std::min(t.fade.in, length);
     t.fade.out = std::min(t.fade.out, length - t.fade.in);
     return Change{std::format("trim `{}` to {}–{}", t.name, when(at), when(at + length)), {{Step::Kind::replace, track, index, std::move(t)}}};
+}
+
+std::expected<Change, EditFailure> stretch(const Timeline& timeline, std::size_t track, std::size_t index, Flicks at, Flicks length) {
+    auto c = clip_of(timeline, track, index);
+    if (!c) return std::unexpected(c.error());
+    if (length <= 0) return std::unexpected(EditFailure{EditError::no_length, std::format("clip `{}` has no length", (*c)->name)});
+    Clip s = stretched(**c, at, length);
+    return Change{std::format("stretch `{}` to {}–{}", s.name, when(at), when(at + length)), {{Step::Kind::replace, track, index, std::move(s)}}};
+}
+
+Clip stretched(Clip s, Flicks at, Flicks length) {
+    const double factor = static_cast<double>(length) / static_cast<double>(s.length);
+    const auto by = [factor](Flicks t) { return static_cast<Flicks>(std::llround(static_cast<double>(t) * factor)); };
+    if (s.speed_keys.empty()) s.speed /= factor;
+    else s.speed_keys = scaled(s.speed_keys, factor, 1 / factor);
+    s.at = at;
+    s.length = length;
+    s.fade.in = std::min(by(s.fade.in), length);
+    s.fade.out = std::min(by(s.fade.out), length - s.fade.in);
+    for (Property& p : s.properties) p.keys = scaled(p.keys, factor);
+    return s;
+}
+
+std::expected<Change, EditFailure> set_keys(const Timeline& timeline, std::size_t track, std::size_t index, std::string_view property, hanim::Track<double> keys) {
+    auto c = clip_of(timeline, track, index);
+    if (!c) return std::unexpected(c.error());
+    Clip keyed = **c;
+    const auto found = std::ranges::find(keyed.properties, property, &Property::name);
+    // `speed` is the clip's speed curve: without keys, 1 again.
+    if (property == "speed") {
+        keyed.speed_keys = std::move(keys), keyed.speed = 1;
+    } else if (keys.empty()) {
+        if (found != keyed.properties.end()) keyed.properties.erase(found);
+    } else if (found != keyed.properties.end()) {
+        found->keys = std::move(keys);
+    } else {
+        keyed.properties.push_back({std::string(property), std::move(keys)});
+    }
+    std::string what = std::format("key `{}` of `{}`", property, keyed.name);
+    return Change{std::move(what), {{Step::Kind::replace, track, index, std::move(keyed)}}};
 }
 
 std::expected<Change, EditFailure> split(const Timeline& timeline, std::size_t track, std::size_t index, Flicks at) {

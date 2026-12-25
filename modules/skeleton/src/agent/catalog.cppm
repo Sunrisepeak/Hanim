@@ -5,29 +5,45 @@ export module hanim.skeleton.agent:catalog;
 import std;
 import meng.agent.control;
 
+// The catalog's prose, after its mark (mlibs.apart): what an agent asks for, not read as the program starts.
+namespace hanim::skeleton::agent::carried {
+inline constexpr char words_block[] = "\0" "omui.apart\0" "data\0" "3314\0" "" R"words(the most bytes of answer; characters are left out from the last, and `more` says how manya state of the machine (skeleton.observe lists them)seconds (0.2 when none is given)the state at once, the pose gone over to it by its own inertia in those seconds, where a transition of the machine is inertial (false when none is given: the two mixed)[x, z], metres a second in the world; [0, 0] stands[x, z], a direction in the world (the way it goes when none is given)how many of the best, 1 … 100 (5 when none is given)0 … 3 (0 when none is given)a clip of the rig0 … 1the joint whose subtree it plays on (every joint when none is given)added rather than mixed (false when none is given)1 when none is givenseconds (clamped to the clip)every joint when none is givenevery joint: the most bytes of answer1 when none is giventhe frame to return tohow far ahead (1 when none is given)where a machine's character is sent first[x, z]: what a character that finds its next pose is asked first[x, z], with `velocity`Ask `subjects` first: the subject `skeleton` says what it can do (observation within a budget, control, time, preview) and what it cannot yet (causes as a record, the source of what it puts out, history). `skeleton.observe` gives the frame, the rig (its joints, its clips with length, raw and compressed bytes, the error compression left and whether the clip carries root motion, the machine's states and parameters) and each character: its state, how far the fade into it is, what plays with which weights, the last transition and the conditions it asked, its parameters, layers and where it stands. A place is metres, `[x, y, z]` with y up; a character is its index from 0. To see a clip without playing it, `skeleton.sample` any clip at any time: a joint's place in the model (or every joint's within a `budget`), the root motion from the clip's start, and the distance compression left there.Let the machine choose: `skeleton.set` a parameter (`speed`; a trigger such as `halt` is set to 1 and taken by the transition that reads it); its transitions are read from the next step. `skeleton.step` plays every character on, 1/60 s a step, and root motion carries them; `skeleton.joint` says where a joint is in the world and in the model. Through a fade the weights of what plays sum to 1, and a joint moves no further in a step than the clips move it. A refusal says why and what to ask instead (a character, clip, state, parameter or joint that is not there, steps out of range): do not repeat it.Before changing anything, `skeleton.branch` says what would be some steps ahead (a character sent to a state first if one is given), the characters themselves untouched. `skeleton.blend` then layers a clip over what the machine plays: mixed in on a joint's subtree (`mask`, e.g. `upper_chest` for a wave while walking) or `additive` (its difference from its own start, e.g. a lean). A `weight` of 0 takes the layer away.`skeleton.play` sends a character to a state with a `fade` in seconds; what was playing fades out keeping its shares, and a fade interrupted carries on from where it was.To try otherwise after the fact, `skeleton.seek` back to a frame within the history kept. The same requests give the same hash: run a sequence twice and compare; a branch's hash is the hash of the same steps played.)words";
+inline constexpr const char* words = words_block + 22;
+}  // namespace hanim::skeleton::agent::carried
+
 export namespace hanim::skeleton::agent {
 
 inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_skeleton_observe{{
-    {"budget", "integer", "the most bytes of answer; characters are left out from the last, and `more` says how many", true},
+    {"budget", "integer", std::string_view{carried::words + 0, 89}, true},
 }};
-inline constexpr std::array<meng::agent::control::Parameter, 3> parameters_skeleton_play{{
+inline constexpr std::array<meng::agent::control::Parameter, 4> parameters_skeleton_play{{
     {"character", "integer", "", false},
-    {"state", "string", "a state of the machine (skeleton.observe lists them)", false},
-    {"fade", "number", "seconds (0.2 when none is given)", true},
+    {"state", "string", std::string_view{carried::words + 89, 52}, false},
+    {"fade", "number", std::string_view{carried::words + 141, 32}, true},
+    {"inertial", "boolean", std::string_view{carried::words + 173, 168}, true},
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 3> parameters_skeleton_set{{
     {"character", "integer", "", false},
     {"parameter", "string", "", false},
     {"value", "number", "", false},
 }};
+inline constexpr std::array<meng::agent::control::Parameter, 3> parameters_skeleton_go{{
+    {"character", "integer", "", false},
+    {"velocity", "json", std::string_view{carried::words + 341, 51}, false},
+    {"facing", "json", std::string_view{carried::words + 392, 69}, true},
+}};
+inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_skeleton_considered{{
+    {"character", "integer", "", false},
+    {"count", "integer", std::string_view{carried::words + 461, 54}, true},
+}};
 inline constexpr std::array<meng::agent::control::Parameter, 7> parameters_skeleton_blend{{
     {"character", "integer", "", false},
-    {"layer", "integer", "0 … 3 (0 when none is given)", true},
-    {"clip", "string", "a clip of the rig", true},
-    {"weight", "number", "0 … 1", false},
-    {"mask", "string", "the joint whose subtree it plays on (every joint when none is given)", true},
-    {"additive", "boolean", "added rather than mixed (false when none is given)", true},
-    {"speed", "number", "1 when none is given", true},
+    {"layer", "integer", std::string_view{carried::words + 515, 30}, true},
+    {"clip", "string", std::string_view{carried::words + 545, 17}, true},
+    {"weight", "number", std::string_view{carried::words + 562, 7}, false},
+    {"mask", "string", std::string_view{carried::words + 569, 68}, true},
+    {"additive", "boolean", std::string_view{carried::words + 637, 50}, true},
+    {"speed", "number", std::string_view{carried::words + 687, 20}, true},
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_skeleton_joint{{
     {"character", "integer", "", false},
@@ -35,20 +51,22 @@ inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_skele
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 4> parameters_skeleton_sample{{
     {"clip", "string", "", false},
-    {"time", "number", "seconds (clamped to the clip)", false},
-    {"joint", "string", "every joint when none is given", true},
-    {"budget", "integer", "every joint: the most bytes of answer", true},
+    {"time", "number", std::string_view{carried::words + 707, 29}, false},
+    {"joint", "string", std::string_view{carried::words + 736, 30}, true},
+    {"budget", "integer", std::string_view{carried::words + 766, 37}, true},
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_skeleton_step{{
-    {"steps", "integer", "1 when none is given", true},
+    {"steps", "integer", std::string_view{carried::words + 803, 20}, true},
 }};
 inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_skeleton_seek{{
-    {"frame", "integer", "the frame to return to", false},
+    {"frame", "integer", std::string_view{carried::words + 823, 22}, false},
 }};
-inline constexpr std::array<meng::agent::control::Parameter, 3> parameters_skeleton_branch{{
-    {"steps", "integer", "how far ahead (1 when none is given)", true},
+inline constexpr std::array<meng::agent::control::Parameter, 5> parameters_skeleton_branch{{
+    {"steps", "integer", std::string_view{carried::words + 845, 36}, true},
     {"character", "integer", "", true},
-    {"state", "string", "", true},
+    {"state", "string", std::string_view{carried::words + 881, 41}, true},
+    {"velocity", "json", std::string_view{carried::words + 922, 64}, true},
+    {"facing", "json", std::string_view{carried::words + 986, 23}, true},
 }};
 inline constexpr std::array<std::string_view, 1> examples_skeleton_observe{{
     "{\"op\":\"skeleton.observe\"}",
@@ -58,6 +76,12 @@ inline constexpr std::array<std::string_view, 1> examples_skeleton_play{{
 }};
 inline constexpr std::array<std::string_view, 1> examples_skeleton_set{{
     "{\"op\":\"skeleton.set\",\"character\":0,\"parameter\":\"speed\",\"value\":3}",
+}};
+inline constexpr std::array<std::string_view, 1> examples_skeleton_go{{
+    "{\"op\":\"skeleton.go\",\"character\":0,\"velocity\":[0,1.4]}",
+}};
+inline constexpr std::array<std::string_view, 1> examples_skeleton_considered{{
+    "{\"op\":\"skeleton.considered\",\"character\":0,\"count\":3}",
 }};
 inline constexpr std::array<std::string_view, 1> examples_skeleton_blend{{
     "{\"op\":\"skeleton.blend\",\"character\":0,\"layer\":0,\"clip\":\"wave\",\"weight\":1,\"mask\":\"upper_chest\"}",
@@ -80,6 +104,9 @@ inline constexpr std::array<std::string_view, 1> examples_skeleton_branch{{
 inline constexpr std::array<meng::agent::control::Way, 1> next_skeleton_play{{
     {"see the fade begin", "{\"op\":\"skeleton.observe\"}"},
 }};
+inline constexpr std::array<meng::agent::control::Way, 1> next_skeleton_go{{
+    {"step, then see where it got to and what it plays", "{\"op\":\"skeleton.step\",\"steps\":60}"},
+}};
 inline constexpr std::array<meng::agent::control::Way, 1> next_skeleton_step{{
     {"see where the characters got to", "{\"op\":\"skeleton.observe\"}"},
 }};
@@ -87,11 +114,13 @@ inline constexpr std::array<meng::agent::control::Way, 1> next_skeleton_seek{{
     {"read the characters at the frame returned to", "{\"op\":\"skeleton.observe\"}"},
 }};
 
-// Play skeletal characters: read the rig and each character's state, send one to a state or set its parameters, layer a clip on part of it, ask where a joint is, sample any clip at any time, step, return to a frame, and ask what would be. A character does not see the world: what it stands on and walks into are its owner's (a character controller, a navigation crowd), which places it. Why a parameter changed, which agent or game set it, as a record comes with the kernels' record of causes; `skeleton.observe` gives the last transition and its conditions.
-inline constexpr std::array<meng::agent::control::CatalogEntry, 9> catalog{{
-    {{"skeleton.observe", openas::Effect::read, false}, "The frame, the state's hash, the rig (joints; clips with their length, raw and compressed bytes and compression error; the machine's states and parameters) and each character: its state, how far its fade is, the last transition and why, its parameters, layers and where it stands", parameters_skeleton_observe, "json", meng::agent::control::Cost::instant, "", false, false, false, examples_skeleton_observe},
+// Play skeletal characters: read the rig and each character's state, send one to a state or set its parameters, layer a clip on part of it, ask where a joint is, sample any clip at any time, step, return to a frame, and ask what would be. A character does not see the world: what it stands on and walks into are its owner's (a character controller, a navigation crowd), which places it and says where the ground is under its feet. Why a parameter changed, which agent or game set it, as a record comes with the kernels' record of causes; `skeleton.observe` gives the last transition and its conditions.
+inline constexpr std::array<meng::agent::control::CatalogEntry, 11> catalog{{
+    {{"skeleton.observe", openas::Effect::read, false}, "The frame, the state's hash, the rig (joints; clips with their length, raw and compressed bytes and compression error; the machine's states and parameters) and each character: its state, how far its fade is, whether its pose still settles after a cut, the last transition and why, its parameters, layers, where it stands and, where its feet stand on the ground, each foot: held or free, where, how far off the ground", parameters_skeleton_observe, "json", meng::agent::control::Cost::instant, "", false, false, false, examples_skeleton_observe},
     {{"skeleton.play", openas::Effect::reversible, false}, "Sends a character to a state of its machine now, fading over some seconds (no condition asked)", parameters_skeleton_play, "json", meng::agent::control::Cost::bounded, "skeleton.seek to the frame it was given at", false, false, false, examples_skeleton_play, "", next_skeleton_play},
     {{"skeleton.set", openas::Effect::reversible, false}, "Sets a parameter of a character's machine (a trigger: 1); its transitions read it from the next step", parameters_skeleton_set, "json", meng::agent::control::Cost::bounded, "skeleton.seek to the frame it was given at", false, false, false, examples_skeleton_set},
+    {{"skeleton.go", openas::Effect::reversible, false}, "Asks a character that finds its next pose to go so fast and that way, facing the way it goes or another; it comes to it over about a second", parameters_skeleton_go, "json", meng::agent::control::Cost::bounded, "skeleton.seek to the frame it was given at", false, false, false, examples_skeleton_go, "", next_skeleton_go},
+    {{"skeleton.considered", openas::Effect::read, false}, "Why a character that finds its next pose plays what it plays: what its last search was made among — the moment that played, then the best others — with what each costs and what each part of it costs (feet, their speed, the hips' speed, the way over the next second, the way it faces); another is taken when it costs less than the one that plays by the share `better`", parameters_skeleton_considered, "json", meng::agent::control::Cost::instant, "", false, false, false, examples_skeleton_considered},
     {{"skeleton.blend", openas::Effect::reversible, false}, "Layers a clip over what the machine plays: mixed in by a weight (on a joint's subtree when a mask is given) or added (its difference from its own start); a weight of 0 takes the layer away", parameters_skeleton_blend, "json", meng::agent::control::Cost::bounded, "skeleton.blend with weight 0, or skeleton.seek", false, false, false, examples_skeleton_blend},
     {{"skeleton.joint", openas::Effect::read, false}, "Where a joint is: in the world (the character's place, then the joint in the model's space), its turn and its place relative to the model", parameters_skeleton_joint, "json", meng::agent::control::Cost::instant, "", false, false, false, examples_skeleton_joint},
     {{"skeleton.sample", openas::Effect::read, false}, "Any clip at any time, as a pure function of it: a joint's place in the model (or every joint's, within a budget), the root motion from the clip's start, and the error compression left there", parameters_skeleton_sample, "json", meng::agent::control::Cost::instant, "", false, false, false, examples_skeleton_sample},
@@ -129,34 +158,41 @@ inline constexpr std::array<std::string_view, 5> steps_go_back_and_compare{{
     "{\"op\":\"skeleton.observe\"}",
 }};
 inline constexpr std::array<meng::agent::control::Task, 5> guide_tasks{{
-    {"read-the-rig", "Read the rig and the characters, then sample a clip where a foot lands", steps_read_the_rig, "Ask `subjects` first: the subject `skeleton` says what it can do (observation within a budget, control, time, preview) and what it cannot yet (causes as a record, the source of what it puts out, history). `skeleton.observe` gives the frame, the rig (its joints, its clips with length, raw and compressed bytes, the error compression left and whether the clip carries root motion, the machine's states and parameters) and each character: its state, how far the fade into it is, what plays with which weights, the last transition and the conditions it asked, its parameters, layers and where it stands. A place is metres, `[x, y, z]` with y up; a character is its index from 0. To see a clip without playing it, `skeleton.sample` any clip at any time: a joint's place in the model (or every joint's within a `budget`), the root motion from the clip's start, and the distance compression left there."},
-    {"make-one-run", "Set a character's speed, step through the fade, and check where its hand is and that it moved forward", steps_make_one_run, "Let the machine choose: `skeleton.set` a parameter (`speed`; a trigger such as `halt` is set to 1 and taken by the transition that reads it); its transitions are read from the next step. `skeleton.step` plays every character on, 1/60 s a step, and root motion carries them; `skeleton.joint` says where a joint is in the world and in the model. Through a fade the weights of what plays sum to 1, and a joint moves no further in a step than the clips move it. A refusal says why and what to ask instead (a character, clip, state, parameter or joint that is not there, steps out of range): do not repeat it."},
-    {"wave-while-walking", "Ask what a wave on the upper body would look like before giving it: a branch ahead, then the layer and a step", steps_wave_while_walking, "Before changing anything, `skeleton.branch` says what would be some steps ahead (a character sent to a state first if one is given), the characters themselves untouched. `skeleton.blend` then layers a clip over what the machine plays: mixed in on a joint's subtree (`mask`, e.g. `upper_chest` for a wave while walking) or `additive` (its difference from its own start, e.g. a lean). A `weight` of 0 takes the layer away."},
-    {"send-to-a-state", "Choose for the machine: send a character to a state with a fade, then read how it stands", steps_send_to_a_state, "`skeleton.play` sends a character to a state with a `fade` in seconds; what was playing fades out keeping its shares, and a fade interrupted carries on from where it was."},
-    {"go-back-and-compare", "Return to an earlier frame, play the same steps again and compare the hashes", steps_go_back_and_compare, "To try otherwise after the fact, `skeleton.seek` back to a frame within the history kept. The same requests give the same hash: run a sequence twice and compare; a branch's hash is the hash of the same steps played."},
+    {"read-the-rig", "Read the rig and the characters, then sample a clip where a foot lands", steps_read_the_rig, std::string_view{carried::words + 1009, 896}},
+    {"make-one-run", "Set a character's speed, step through the fade, and check where its hand is and that it moved forward", steps_make_one_run, std::string_view{carried::words + 1905, 604}},
+    {"wave-while-walking", "Ask what a wave on the upper body would look like before giving it: a branch ahead, then the layer and a step", steps_wave_while_walking, std::string_view{carried::words + 2509, 420}},
+    {"send-to-a-state", "Choose for the machine: send a character to a state with a fade, then read how it stands", steps_send_to_a_state, std::string_view{carried::words + 2929, 170}},
+    {"go-back-and-compare", "Return to an earlier frame, play the same steps again and compare the hashes", steps_go_back_and_compare, std::string_view{carried::words + 3099, 215}},
 }};
-inline constexpr meng::agent::control::Guide guide{"Play skeletal characters: read the rig and each character's state, send one to a state or set its parameters, layer a clip on part of it, ask where a joint is, sample any clip at any time, step, return to a frame, and ask what would be. A character does not see the world: what it stands on and walks into are its owner's (a character controller, a navigation crowd), which places it. Why a parameter changed, which agent or game set it, as a record comes with the kernels' record of causes; `skeleton.observe` gives the last transition and its conditions.", guide_tasks};
+inline constexpr meng::agent::control::Guide guide{"Play skeletal characters: read the rig and each character's state, send one to a state or set its parameters, layer a clip on part of it, ask where a joint is, sample any clip at any time, step, return to a frame, and ask what would be. A character does not see the world: what it stands on and walks into are its owner's (a character controller, a navigation crowd), which places it and says where the ground is under its feet. Why a parameter changed, which agent or game set it, as a record comes with the kernels' record of causes; `skeleton.observe` gives the last transition and its conditions.", guide_tasks};
 }  // namespace hanim::skeleton::agent
 
 // The listing (skeleton.ops.json), as written beside this file, after its mark (mlibs.apart: data a page
 // carries apart until it is first read — a reader asks for it through mlibs::apart::present).
 namespace hanim::skeleton::agent::carried {
-inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "11467\0" "" R"listing({
+inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "13851\0" "" R"listing({
   "kind": "omui.ops",
   "version": 2,
   "product": "skeleton",
-  "doc": "Play skeletal characters: read the rig and each character's state, send one to a state or set its parameters, layer a clip on part of it, ask where a joint is, sample any clip at any time, step, return to a frame, and ask what would be. A character does not see the world: what it stands on and walks into are its owner's (a character controller, a navigation crowd), which places it. Why a parameter changed, which agent or game set it, as a record comes with the kernels' record of causes; `skeleton.observe` gives the last transition and its conditions.",
+  "doc": "Play skeletal characters: read the rig and each character's state, send one to a state or set its parameters, layer a clip on part of it, ask where a joint is, sample any clip at any time, step, return to a frame, and ask what would be. A character does not see the world: what it stands on and walks into are its owner's (a character controller, a navigation crowd), which places it and says where the ground is under its feet. Why a parameter changed, which agent or game set it, as a record comes with the kernels' record of causes; `skeleton.observe` gives the last transition and its conditions.",
   "tools": [
-    {"name": "skeleton.observe", "description": "The frame, the state's hash, the rig (joints; clips with their length, raw and compressed bytes and compression error; the machine's states and parameters) and each character: its state, how far its fade is, the last transition and why, its parameters, layers and where it stands", "effect": "read", "person": false, "delegated": false, "cost": "instant", "undo": "", "undoable": false, "cancellable": false, "result": "json",
+    {"name": "skeleton.observe", "description": "The frame, the state's hash, the rig (joints; clips with their length, raw and compressed bytes and compression error; the machine's states and parameters) and each character: its state, how far its fade is, whether its pose still settles after a cut, the last transition and why, its parameters, layers, where it stands and, where its feet stand on the ground, each foot: held or free, where, how far off the ground", "effect": "read", "person": false, "delegated": false, "cost": "instant", "undo": "", "undoable": false, "cancellable": false, "result": "json",
      "examples": [{"op":"skeleton.observe"}],
      "inputSchema": {"type": "object", "properties": {"budget": {"type": "integer", "description": "the most bytes of answer; characters are left out from the last, and `more` says how many"}}, "required": []}},
     {"name": "skeleton.play", "description": "Sends a character to a state of its machine now, fading over some seconds (no condition asked)", "effect": "reversible", "person": false, "delegated": false, "cost": "bounded", "undo": "skeleton.seek to the frame it was given at", "undoable": false, "cancellable": false, "result": "json",
      "next": [{"why": "see the fade begin", "request": {"op":"skeleton.observe"}}],
      "examples": [{"op":"skeleton.play","character":0,"state":"run","fade":0.3}],
-     "inputSchema": {"type": "object", "properties": {"character": {"type": "integer"}, "state": {"type": "string", "description": "a state of the machine (skeleton.observe lists them)"}, "fade": {"type": "number", "description": "seconds (0.2 when none is given)"}}, "required": ["character", "state"]}},
+     "inputSchema": {"type": "object", "properties": {"character": {"type": "integer"}, "state": {"type": "string", "description": "a state of the machine (skeleton.observe lists them)"}, "fade": {"type": "number", "description": "seconds (0.2 when none is given)"}, "inertial": {"type": "string", "description": "a boolean (its id): the state at once, the pose gone over to it by its own inertia in those seconds, where a transition of the machine is inertial (false when none is given: the two mixed)"}}, "required": ["character", "state"]}},
     {"name": "skeleton.set", "description": "Sets a parameter of a character's machine (a trigger: 1); its transitions read it from the next step", "effect": "reversible", "person": false, "delegated": false, "cost": "bounded", "undo": "skeleton.seek to the frame it was given at", "undoable": false, "cancellable": false, "result": "json",
      "examples": [{"op":"skeleton.set","character":0,"parameter":"speed","value":3}],
      "inputSchema": {"type": "object", "properties": {"character": {"type": "integer"}, "parameter": {"type": "string"}, "value": {"type": "number"}}, "required": ["character", "parameter", "value"]}},
+    {"name": "skeleton.go", "description": "Asks a character that finds its next pose to go so fast and that way, facing the way it goes or another; it comes to it over about a second", "effect": "reversible", "person": false, "delegated": false, "cost": "bounded", "undo": "skeleton.seek to the frame it was given at", "undoable": false, "cancellable": false, "result": "json",
+     "next": [{"why": "step, then see where it got to and what it plays", "request": {"op":"skeleton.step","steps":60}}],
+     "examples": [{"op":"skeleton.go","character":0,"velocity":[0,1.4]}],
+     "inputSchema": {"type": "object", "properties": {"character": {"type": "integer"}, "velocity": {"description": "[x, z], metres a second in the world; [0, 0] stands"}, "facing": {"description": "[x, z], a direction in the world (the way it goes when none is given)"}}, "required": ["character", "velocity"]}},
+    {"name": "skeleton.considered", "description": "Why a character that finds its next pose plays what it plays: what its last search was made among — the moment that played, then the best others — with what each costs and what each part of it costs (feet, their speed, the hips' speed, the way over the next second, the way it faces); another is taken when it costs less than the one that plays by the share `better`", "effect": "read", "person": false, "delegated": false, "cost": "instant", "undo": "", "undoable": false, "cancellable": false, "result": "json",
+     "examples": [{"op":"skeleton.considered","character":0,"count":3}],
+     "inputSchema": {"type": "object", "properties": {"character": {"type": "integer"}, "count": {"type": "integer", "description": "how many of the best, 1 … 100 (5 when none is given)"}}, "required": ["character"]}},
     {"name": "skeleton.blend", "description": "Layers a clip over what the machine plays: mixed in by a weight (on a joint's subtree when a mask is given) or added (its difference from its own start); a weight of 0 takes the layer away", "effect": "reversible", "person": false, "delegated": false, "cost": "bounded", "undo": "skeleton.blend with weight 0, or skeleton.seek", "undoable": false, "cancellable": false, "result": "json",
      "examples": [{"op":"skeleton.blend","character":0,"layer":0,"clip":"wave","weight":1,"mask":"upper_chest"}],
      "inputSchema": {"type": "object", "properties": {"character": {"type": "integer"}, "layer": {"type": "integer", "description": "0 … 3 (0 when none is given)"}, "clip": {"type": "string", "description": "a clip of the rig"}, "weight": {"type": "number", "description": "0 … 1"}, "mask": {"type": "string", "description": "the joint whose subtree it plays on (every joint when none is given)"}, "additive": {"type": "string", "description": "a boolean (its id): added rather than mixed (false when none is given)"}, "speed": {"type": "number", "description": "1 when none is given"}}, "required": ["character", "weight"]}},
@@ -176,7 +212,7 @@ inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "11467\0" "" R"li
      "inputSchema": {"type": "object", "properties": {"frame": {"type": "integer", "description": "the frame to return to"}}, "required": ["frame"]}},
     {"name": "skeleton.branch", "description": "What would be: the characters some steps ahead, one sent to a state first if one is given, observed as skeleton.observe does; the characters themselves untouched", "effect": "read", "person": false, "delegated": false, "cost": "bounded", "undo": "", "undoable": false, "cancellable": false, "result": "json",
      "examples": [{"op":"skeleton.branch","steps":60,"character":0,"state":"run"}],
-     "inputSchema": {"type": "object", "properties": {"steps": {"type": "integer", "description": "how far ahead (1 when none is given)"}, "character": {"type": "integer"}, "state": {"type": "string"}}, "required": []}}
+     "inputSchema": {"type": "object", "properties": {"steps": {"type": "integer", "description": "how far ahead (1 when none is given)"}, "character": {"type": "integer"}, "state": {"type": "string", "description": "where a machine's character is sent first"}, "velocity": {"description": "[x, z]: what a character that finds its next pose is asked first"}, "facing": {"description": "[x, z], with `velocity`"}}, "required": []}}
   ],
   "tiers": [],
   "tasks": [
@@ -214,5 +250,5 @@ inline constexpr char listing[] = "\0" "omui.apart\0" "data\0" "11467\0" "" R"li
 }  // namespace hanim::skeleton::agent::carried
 
 export namespace hanim::skeleton::agent {
-inline constexpr std::string_view listing{carried::listing + 23, 11467};
+inline constexpr std::string_view listing{carried::listing + 23, 13851};
 }  // namespace hanim::skeleton::agent

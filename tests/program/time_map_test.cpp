@@ -34,7 +34,7 @@ double x_at(const PreparedProgram& p, double t) {
 }
 }  // namespace
 
-UTest cases{"hanim.time-map", [] {
+static UTest cases{"hanim.time-map", [] {
 
     "a loop replays its one course; a repeat goes on from where it ended"_test = [] {
         Fixture f;

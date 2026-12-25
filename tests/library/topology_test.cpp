@@ -85,7 +85,7 @@ void check_continuous(Course& course, double largest_step) {
 }
 }  // namespace
 
-UTest cases{"hanim.library.topology", [] {
+static UTest cases{"hanim.library.topology", [] {
 
     "\"一\" splits into \"二\": the second bar grows out of the first"_test = [] {
         // 一: one bar across the middle; 二: a short bar above, a long one below.

@@ -57,7 +57,7 @@ void operator delete[](void* pointer, std::size_t, std::align_val_t) noexcept { 
 void operator delete(void* pointer, std::align_val_t, const std::nothrow_t&) noexcept { free_aligned(pointer); }
 void operator delete[](void* pointer, std::align_val_t, const std::nothrow_t&) noexcept { free_aligned(pointer); }
 
-UTest cases{"hanim.object.query_allocations", [] {
+static UTest cases{"hanim.object.query_allocations", [] {
     "warm capture named/ref/resource queries allocate no scalar or array storage even while tracing"_test = [] {
         mlibs::trace::start();
         const std::array edges{ShapeSegment::line({1, 0})};

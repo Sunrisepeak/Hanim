@@ -94,7 +94,7 @@ struct Plays {
 };
 }  // namespace
 
-UTest cases{"hanim.cts.prepare", [] {
+static UTest cases{"hanim.cts.prepare", [] {
 
     "a program prepares the same way twice; refusals by kind leave the engine as it was"_test = [] {
         Programs p{*Engine::make()};

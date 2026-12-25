@@ -130,7 +130,8 @@ std::expected<PreparedObject, ObjectError> prepare(ObjectRef object, std::uint64
         if (!finite(part.local)) return std::unexpected(ObjectError::invalid_transform);
         if (part.fill && !valid_color(*part.fill)) return std::unexpected(ObjectError::invalid_color);
         any_fill |= part.fill.has_value();
-        if (part.stroke && (!valid_color(part.stroke->color) || !std::isfinite(part.stroke->width) || part.stroke->width < 0))
+        if (part.stroke && (!valid_color(part.stroke->color) || !std::isfinite(part.stroke->width) || part.stroke->width < 0 ||
+                            !std::isfinite(part.stroke->miter_limit) || part.stroke->miter_limit < 1))
             return std::unexpected(ObjectError::invalid_color);
         any_stroke |= part.stroke.has_value();
         for (const auto& deformer : part.deformers)
@@ -190,7 +191,7 @@ std::expected<PreparedObject, ObjectError> prepare(ObjectRef object, std::uint64
         }
         data->parts.push_back({.ref = {object, key.index, key.generation}, .id = source.id, .local = source.local,
             .contours = source.contours, .fill = source.fill, .stroke = source.stroke,
-            .deformers = source.deformers});
+            .deformers = source.deformers, .fill_rule = source.fill_rule});
         data->by_name.push_back(static_cast<std::uint32_t>(i));
     }
     data->by_slot.assign(result.identities.slot_count(), invalid_object_slot);

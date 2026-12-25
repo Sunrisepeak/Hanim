@@ -1,6 +1,7 @@
 module hanim.core;
 
 import std;
+import mlibs.ascii;
 
 namespace hanim {
 
@@ -287,14 +288,8 @@ constexpr std::array<std::pair<EaseKind, std::string_view>, 32> names{{
 
 constexpr std::array<std::string_view, 4> step_names{"jump-start", "jump-end", "jump-none", "jump-both"};
 
-std::string_view trim(std::string_view s) {
-    while (!s.empty() && (s.front() == ' ' || s.front() == '\t')) s.remove_prefix(1);
-    while (!s.empty() && (s.back() == ' ' || s.back() == '\t')) s.remove_suffix(1);
-    return s;
-}
-
 std::optional<double> number(std::string_view s) {
-    s = trim(s);
+    s = mlibs::ascii::trimmed(s, " \t");
     double v = 0;
     auto [end, ec] = std::from_chars(s.data(), s.data() + s.size(), v);
     if (ec != std::errc{} || end != s.data() + s.size()) return std::nullopt;
@@ -305,13 +300,13 @@ std::optional<double> number(std::string_view s) {
 std::optional<std::vector<std::string_view>> arguments(std::string_view text, std::string_view name) {
     if (!text.starts_with(name)) return std::nullopt;
     text.remove_prefix(name.size());
-    text = trim(text);
+    text = mlibs::ascii::trimmed(text, " \t");
     if (text.size() < 2 || text.front() != '(' || text.back() != ')') return std::nullopt;
     text = text.substr(1, text.size() - 2);
     std::vector<std::string_view> out;
     while (true) {
         auto comma = text.find(',');
-        out.push_back(trim(text.substr(0, comma)));
+        out.push_back(mlibs::ascii::trimmed(text.substr(0, comma), " \t"));
         if (comma == std::string_view::npos) break;
         text.remove_prefix(comma + 1);
     }
@@ -333,7 +328,7 @@ std::string to_string(const Ease& e) {
 }
 
 std::optional<Ease> parse_ease(std::string_view text) {
-    text = trim(text);
+    text = mlibs::ascii::trimmed(text, " \t");
     for (auto& [k, n] : names)
         if (n == text) return Ease{k};
     if (text == "ease") return ease::css_ease;

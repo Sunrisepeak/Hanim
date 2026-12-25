@@ -1,0 +1,292 @@
+%%% content-outside-the-viewbox.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Content outside the viewbox</title>
+    <desc>
+        A `symbol` defines a new viewport and anything outside it must be clipped.
+        By default, this viewport would have the same viewbox as the parent `svg` element.
+
+        When moving the viewport, like using `transform` on `use`,
+        we have to move the clip rect as well.
+    </desc>
+
+    <defs>
+        <symbol id="symbol1">
+            <rect id="rect1" x="-20" y="-10" width="120" height="120" fill="green"
+                  stroke="blue" stroke-width="5"/>
+        </symbol>
+    </defs>
+    <use id="use1" xlink:href="#symbol1" transform="translate(50,50)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% indirect-symbol-reference.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Indirect `symbol` reference</title>
+
+    <defs id="defs1">
+        <symbol id="symbol1">
+            <rect id="rect1" x="20" y="20" width="160" height="160" fill="green"/>
+        </symbol>
+        <use id="use1" xlink:href="#symbol1" width="100" height="100"
+             transform="translate(40 40)"/>
+    </defs>
+    <use id="use2" xlink:href="#use1"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% opacity-on-symbol.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>`opacity` on `symbol`</title>
+
+    <symbol id="symbol1" opacity="0.5">
+        <rect id="rect1" x="20" y="20" width="160" height="160" fill="green"/>
+    </symbol>
+    <use id="use1" xlink:href="#symbol1"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% opacity-on-symbol-with-viewBox.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>`opacity` on `symbol` with `viewBox`</title>
+
+    <symbol id="symbol1" opacity="0.5" viewBox="-100 -100 400 400">
+        <rect id="rect1" x="20" y="20" width="160" height="160" fill="green"/>
+    </symbol>
+    <use id="use1" xlink:href="#symbol1"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% opacity-on-use-and-symbol.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>`opacity` on `use` and `symbol`</title>
+
+    <symbol id="symbol1" opacity="0.5">
+        <rect id="rect1" x="20" y="20" width="160" height="160" fill="green"/>
+    </symbol>
+    <use id="use1" xlink:href="#symbol1" opacity="0.5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% opacity-on-use.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>`opacity` on `use`</title>
+
+    <symbol id="symbol1">
+        <rect id="rect1" x="20" y="20" width="160" height="160" fill="green"/>
+    </symbol>
+    <use id="use1" xlink:href="#symbol1" opacity="0.5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% simple-case.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>Simple case</title>
+
+    <symbol id="symbol1">
+        <rect id="rect1" x="20" y="20" width="160" height="160" fill="green"/>
+    </symbol>
+    <use id="use1" xlink:href="#symbol1"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% unused-symbol.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Unused symbol</title>
+
+    <symbol id="symbol1">
+        <rect id="rect1" x="20" y="20" width="160" height="160" fill="green"/>
+    </symbol>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-custom-use-size.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>With custom `use` size</title>
+
+    <symbol id="symbol1">
+        <rect id="rect1" x="20" y="20" width="160" height="160" fill="green"/>
+    </symbol>
+    <use id="use1" xlink:href="#symbol1" width="100" height="100"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-overflow-visible.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>With overflow:visible</title>
+
+    <symbol id="symbol1" overflow="visible">
+        <rect id="rect1" x="20" y="20" width="160" height="160" fill="green"/>
+    </symbol>
+    <use id="use1" xlink:href="#symbol1" width="100" height="100"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-percent-size-on-use.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>With percentage size on `use`</title>
+
+    <symbol id="symbol1" viewBox="0 0 10 10">
+        <rect id="rect1" width="10" height="10" fill="green"/>
+    </symbol>
+    <use id="use1" xlink:href="#symbol1" width="50%" height="50%"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-size-on-symbol-and-use.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>With size on `symbol` and `use`</title>
+
+    <symbol id="symbol1" width="50" height="50" viewBox="0 0 50 50">
+        <rect id="rect1" width="50" height="50" fill="green"/>
+    </symbol>
+    <use id="use1" xlink:href="#symbol1" width="100" height="100"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-size-on-symbol.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>With size on `symbol`</title>
+
+    <symbol id="symbol1" width="100" height="100" viewBox="0 0 50 50">
+        <rect id="rect1" width="50" height="50" fill="green"/>
+    </symbol>
+    <use id="use1" xlink:href="#symbol1"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-size-on-use-and-relative-units.svg
+<svg version="1.1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>With size on `use` and relative units</title>
+    <symbol id="image1">
+        <image width="100%" height="100%"
+               href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMgAAADICAYAAACtWK6eAAAFKUlEQVR4Xu3VsRWDQAwFQa5/6nWKGzAONv1DrkCj28d5Pvdz+QgQ+ClwBOJlEHgXEIjXQeCPgEA8DwIC8QYINAF/kOZmakRAICOHtmYTEEhzMzUiIJCRQ1uzCQikuZkaERDIyKGt2QQE0txMjQgIZOTQ1mwCAmlupkYEBDJyaGs2AYE0N1MjAgIZObQ1m4BAmpupEQGBjBzamk1AIM3N1IiAQEYObc0mIJDmZmpEQCAjh7ZmExBIczM1IiCQkUNbswkIpLmZGhEQyMihrdkEBNLcTI0ICGTk0NZsAgJpbqZGBAQycmhrNgGBNDdTIwICGTm0NZuAQJqbqREBgYwc2ppNQCDNzdSIgEBGDm3NJiCQ5mZqREAgI4e2ZhMQSHMzNSIgkJFDW7MJCKS5mRoREMjIoa3ZBATS3EyNCAhk5NDWbAICaW6mRgQEMnJoazYBgTQ3UyMCAhk5tDWbgECam6kRAYGMHNqaTUAgzc3UiIBARg5tzSYgkOZmakRAICOHtmYTEEhzMzUiIJCRQ1uzCQikuZkaERDIyKGt2QQE0txMjQgIZOTQ1mwCAmlupkYEBDJyaGs2AYE0N1MjAgIZObQ1m4BAmpupEQGBjBzamk1AIM3N1IiAQEYObc0mIJDmZmpEQCAjh7ZmExBIczM1IiCQkUNbswkIpLmZGhEQyMihrdkEBNLcTI0ICGTk0NZsAgJpbqZGBAQycmhrNgGBNDdTIwICGTm0NZuAQJqbqREBgYwc2ppNQCDNzdSIgEBGDm3NJiCQ5mZqREAgI4e2ZhMQSHMzNSIgkJFDW7MJCKS5mRoREMjIoa3ZBATS3EyNCAhk5NDWbAICaW6mRgQEMnJoazYBgTQ3UyMCAhk5tDWbgECam6kRAYGMHNqaTUAgzc3UiIBARg5tzSYgkOZmakRAICOHtmYTEEhzMzUiIJCRQ1uzCQikuZkaERDIyKGt2QQE0txMjQgIZOTQ1mwCAmlupkYEBDJyaGs2AYE0N1MjAgIZObQ1m4BAmpupEQGBjBzamk1AIM3N1IiAQEYObc0mIJDmZmpEQCAjh7ZmExBIczM1IiCQkUNbswkIpLmZGhEQyMihrdkEBNLcTI0ICGTk0NZsAgJpbqZGBAQycmhrNgGBNDdTIwICGTm0NZuAQJqbqREBgYwc2ppNQCDNzdSIgEBGDm3NJiCQ5mZqREAgI4e2ZhMQSHMzNSIgkJFDW7MJCKS5mRoREMjIoa3ZBATS3EyNCAhk5NDWbAICaW6mRgQEMnJoazYBgTQ3UyMCAhk5tDWbgECam6kRAYGMHNqaTUAgzc3UiIBARg5tzSYgkOZmakRAICOHtmYTEEhzMzUiIJCRQ1uzCQikuZkaERDIyKGt2QQE0txMjQgIZOTQ1mwCAmlupkYEBDJyaGs2AYE0N1MjAgIZObQ1m4BAmpupEQGBjBzamk1AIM3N1IiAQEYObc0mIJDmZmpEQCAjh7ZmExBIczM1IiCQkUNbswkIpLmZGhEQyMihrdkEBNLcTI0ICGTk0NZsAgJpbqZGBAQycmhrNgGBNDdTIwICGTm0NZuAQJqbqREBgYwc2ppNQCDNzdSIgEBGDm3NJiCQ5mZqREAgI4e2ZhMQSHMzNSIgkJFDW7MJCKS5mRoREMjIoa3ZBATS3EyNCAhk5NDWbAICaW6mRgQEMnJoazYBgTQ3UyMCAhk5tDWbgECam6kRAYGMHNqaTUAgzc3UiIBARg5tzSYgkOZmakRAICOHtmYTEEhzMzUi8AVw2rznM39f5AAAAABJRU5ErkJggg=="></image>
+    </symbol>
+
+    <g transform="translate(25 50)">
+        <use href="#image1" width="150" height="100"></use>
+    </g>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-transform-on-use-no-size.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>With `transform` on `use`, no size</title>
+
+    <symbol id="symbol1">
+        <rect id="rect1" x="10" y="40" width="120" height="120" fill="green" stroke="blue"/>
+    </symbol>
+    <use id="use1" xlink:href="#symbol1" transform="skewX(20)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-transform-on-use.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>With `transform` on `use`</title>
+
+    <symbol id="symbol1">
+        <rect id="rect1" x="10" y="40" width="120" height="120" fill="green" stroke="blue"/>
+    </symbol>
+    <use id="use1" xlink:href="#symbol1" transform="skewX(20)" width="100" height="100"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-transform.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>With `transform`</title>
+    <desc>
+        In SVG 1.1, `symbol` cannot have a `transform`, so it should be ignored.
+        But since SVG 2.0, `symbol` can have a `transform`.
+        Since resvg-test-suite is for SVG 1.1, this test should ignore `transform`.
+    </desc>
+
+    <symbol id="symbol1" transform="skewX(30)">
+        <rect id="rect1" x="20" y="20" width="160" height="160" fill="green"/>
+    </symbol>
+    <use id="use1" xlink:href="#symbol1"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-viewBox-and-custom-use-rect.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>With `viewBox` and custom `use` rect</title>
+
+    <symbol id="symbol1" viewBox="-50 -50 150 150">
+        <rect id="rect1" x="20" y="20" width="160" height="160" fill="green"/>
+    </symbol>
+    <use id="use1" xlink:href="#symbol1" x="50" y="50" width="100" height="100"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-viewBox-and-custom-use-size.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>With `viewBox` and custom `use` size</title>
+
+    <symbol id="symbol1" viewBox="-100 -100 200 200">
+        <rect id="rect1" x="20" y="20" width="160" height="160" fill="green"/>
+    </symbol>
+    <use id="use1" xlink:href="#symbol1" width="100" height="100"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-viewBox.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>With `viewBox`</title>
+
+    <symbol id="symbol1" viewBox="-100 -100 400 400">
+        <rect id="rect1" x="20" y="20" width="160" height="160" fill="green"/>
+    </symbol>
+    <use id="use1" xlink:href="#symbol1"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-x-and-y-on-symbol.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     xmlns:xlink="http://www.w3.org/1999/xlink">
+    <title>With `x` and `y` on `symbol`</title>
+
+    <symbol id="symbol1" x="40" y="40">
+        <rect id="rect1" width="120" height="120" fill="green"/>
+    </symbol>
+    <use id="use1" xlink:href="#symbol1"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>

@@ -80,16 +80,21 @@ struct WriteOptions {
 // outline is left. `object` is the formula's object (made from `formula.object`, which has outlines).
 [[nodiscard]] std::expected<Program, FormulaFailure> write_terms(ObjectInput object, const Typeset& formula, WriteOptions options = {});
 
-// Two formulas as objects with the same parts in the same order and hierarchy — the union of their nodes by
-// address — so hanim morphs one into the other: a term at both ends morphs its glyphs and moves its box; a term at
-// one end only is there at the other with its fill transparent, where it stands (moved as its parent moves). A
-// group of one that is a group of more at the other end (`\frac{a}{b}` → `\frac{a}{b+c}`) is that group's first:
-// b keeps its part, `formula.0.den.0`. No outlines: a morph is of fills.
+// Two formulas as objects with the same parts in the same order and hierarchy — the union of their terms — so hanim
+// morphs one into the other: a term at both ends morphs its glyphs and moves its box; a term at one end only is there
+// at the other with its fill transparent, where it stands (moved as its parent moves). A row's terms are the same by
+// what they say, not by their place in it: the two rows are aligned so that the most of them, a relation before all,
+// stay themselves (`e^{i\pi} + 1 = 0` → `e^{i\theta} = \cos\theta`: the = moves, + and 1 go); what is left of one
+// length between two that stay turns one into the other (2 → 3). A term alone that is one of a group at the other end
+// (`\frac{a}{b}` → `\frac{a}{b+c}`) is that one: b keeps its part, `formula.0.den.0`. No outlines: a morph is of fills.
 struct Matched {
     ObjectDescription from, to;
-    // By key (the address, or the group's first): the same glyphs and place; other glyphs or another place; only
-    // in `to`; only in `from`.
+    // By key — the address in `from`, or its place in the group it joins; of a term only in `to`, its address there, an
+    // `n` after its number where `from` has another at it: the same glyphs and place; other glyphs or another place;
+    // only in `to`; only in `from`.
     std::vector<std::string> kept, changed, added, removed;
+    // Of a key at both ends, its address at each.
+    std::map<std::string, std::pair<std::string, std::string>, std::less<>> addresses;
 };
 [[nodiscard]] std::expected<Matched, FormulaFailure> match(const Typeset& from, const Typeset& to);
 // `formula` moved so that its node at `address` stands where `anchor`'s node at `anchor_address` does (their
@@ -97,5 +102,29 @@ struct Matched {
 // relation (=, <, →, …) of the same text.
 [[nodiscard]] std::expected<Typeset, FormulaFailure> aligned(const Typeset& anchor, Typeset formula, std::string_view address = {},
                                                              std::string_view anchor_address = {});
+
+// A derivation (the plan 2026-12-21's HA9): steps of a formula, each set and aligned to the one before at a node —
+// by default each one's first relation of the same text, so equations stand at their `=` — and each turned into the
+// next by structure (`match`). What a transition moves on the stage (`moved`) is what changed: a term whose glyphs and
+// place on the stage are the same at both ends stands still — a matrix's other cells, a case's other branches, an
+// aligned block's other rows.
+struct DeriveOptions {
+    seconds hold{0.8};    // each step shown as it is
+    seconds change{1.0};  // from one step to the next
+    Ease    easing = ease::in_out_cubic;
+    std::string align;    // the node each step is aligned at (its address in both); empty: the first relation both have
+};
+struct Derivation {
+    std::vector<Typeset> steps;        // set, each aligned to the one before
+    std::vector<Matched> transitions;  // step i to step i + 1
+    // Per transition, by key: what moves or changes on the stage (kept or changed by structure, but not standing
+    // still), what appears and what goes.
+    std::vector<std::vector<std::string>> moved;
+};
+[[nodiscard]] std::expected<Derivation, FormulaFailure> derive(std::span<const std::string> steps, FormulaFont font, FormulaOptions options = {},
+                                                               DeriveOptions derive = {});
+// The derivation played: each step held, then morphed into the next by structure (anim::morph between the matched
+// objects, made in `registry`); the last held.
+[[nodiscard]] std::expected<Program, FormulaFailure> play(const Derivation& derivation, ObjectRegistry& registry, DeriveOptions options = {});
 
 }  // namespace hanim::math

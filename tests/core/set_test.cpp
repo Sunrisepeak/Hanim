@@ -5,7 +5,7 @@ import mcpplibs.mtest;
 using namespace mcpplibs::mtest;
 using hanim::seconds;
 
-UTest cases{"hanim.set", [] {
+static UTest cases{"hanim.set", [] {
 
     "evaluate agrees with per-channel values"_test = [] {
         hanim::Set set;

@@ -73,11 +73,4 @@ void Clock::seek(std::int64_t frame) noexcept {
     now_   = rate_of_frames_.time_of(frame);
 }
 
-seconds Clock::subframe(int i, int n, double shutter) const noexcept {
-    if (n <= 1) return now_;
-    double open  = rate_of_frames_.frame_duration().count() * shutter;
-    double slice = open / static_cast<double>(n);
-    return now_ + seconds(slice * (static_cast<double>(i) + 0.5));
-}
-
 }  // namespace hanim

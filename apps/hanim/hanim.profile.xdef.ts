@@ -8,9 +8,9 @@ export default defineProfile({
     rules: [
       {
         id: "film.documents",
-        doc: "its animation documents or its timeline, as declared data",
-        anyOf: [{ file: "**.animation.xdef.json" }, { file: "**.timeline.xdef.ts" }, { file: "**.video.xdef.ts" }],
-        fix: "an animation is a document (hanim document.new), a film a timeline (*.timeline.xdef.ts) or a video description",
+        doc: "its animations, made in code or as documents, or its timeline",
+        anyOf: [{ file: "**.animation.xdef.json" }, { file: "**.timeline.xdef.ts" }, { file: "src/**.ts" }],
+        fix: "an animation is made in code (`animation({…})` of \"hanim\", src/) or a document (hanim document.new); a film is `film({…})` of \"meng/video\"",
       },
       {
         id: "film.headless-test",

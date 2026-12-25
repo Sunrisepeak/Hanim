@@ -118,11 +118,19 @@ struct ImportedPath { std::vector<ImportedContour> contours; };
 import_path(mlibs::geom::PathView path,PathImportLimits limits = {});
 
 // A part's outline drawn over its fill: its colour and width, in the part's
-// units. How much of each contour it draws is a value of the part, the trim
-// channels' (ch::trim_start, trim_end, trim_offset in hanim.library).
+// units, its ends' caps, its corners' joins and how far a miter reaches (in
+// widths) before it is bevelled. How much of each contour it draws is a value
+// of the part, the trim channels' (ch::trim_start, trim_end, trim_offset in
+// hanim.library). Between two strokes the colour, width and miter limit move;
+// caps and joins are the first's until the second is reached.
+enum class StrokeCap : std::uint8_t { butt, round, square };
+enum class StrokeJoin : std::uint8_t { miter, round, bevel };
 struct PartStroke {
-    Rgba   color;
-    double width = 1;
+    Rgba       color;
+    double     width = 1;
+    StrokeCap  cap = StrokeCap::butt;
+    StrokeJoin join = StrokeJoin::round;
+    double     miter_limit = 4;  // 1 or more
 };
 // Which of a part's points a deformer moves, and how much (0 to 1), in the
 // part's own space (convergence plan §6.8 ④). Weighed once, on the geometry
@@ -164,6 +172,9 @@ struct PartDeformer {
 // Explicit ids are stable host keys, never derived from displayed labels or
 // drawing order. They are unique across an object; an empty parent is its root.
 // A part with contours has a fill, a stroke or both.
+// Its contours fill by `fill_rule`: nonzero (what overlaps in one direction
+// stays filled) or even-odd (an overlap is a hole); between two parts the
+// first's until the second is reached.
 struct PartDescription {
     std::string id;
     std::string parent;
@@ -172,6 +183,7 @@ struct PartDescription {
     std::optional<Rgba> fill;
     std::optional<PartStroke> stroke;
     std::vector<PartDeformer> deformers;
+    mlibs::geom::FillRule fill_rule = mlibs::geom::FillRule::nonzero;
 };
 struct ObjectDescription { std::vector<PartDescription> parts; };
 
@@ -186,6 +198,7 @@ struct PathPart {
     mlibs::geom::PathView     path;
     std::optional<Rgba>       fill;
     std::optional<PartStroke> stroke;
+    mlibs::geom::FillRule     fill_rule = mlibs::geom::FillRule::nonzero;
 };
 // An object of a root `root` and one part a path, each path's contours its
 // part's (an empty path, a space, gives a part without contours). Every part
@@ -257,6 +270,7 @@ struct CapturedPart {
     std::optional<Rgba> fill;
     std::optional<PartStroke> stroke;
     std::vector<PartDeformer> deformers;
+    mlibs::geom::FillRule fill_rule = mlibs::geom::FillRule::nonzero;
 };
 
 class ObjectRegistry;

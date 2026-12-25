@@ -2,6 +2,7 @@ module hanim.skeleton.cts;
 
 import std;
 import mlibs.cts;
+import mlibs.geom;
 import mlibs.math;
 
 namespace hanim::skeleton::cts {
@@ -57,26 +58,32 @@ Clip keyed(std::string name, const Skeleton& skeleton, float seconds, Formula po
     return clip;
 }
 
-// A gait: legs and arms swinging in opposition at `stride` metres a cycle of `cycle` seconds, the hips bobbing and
-// moving forward (root motion).
-Clip gait(std::string name, const Skeleton& skeleton, float cycle, float stride, float swing) {
+// Legs and arms swinging in opposition at a phase of a cycle, the hips bobbing over a stride: the joints it turns.
+std::vector<std::uint32_t> striding(const Skeleton& skeleton, float phase, float stride, float swing, Pose& pose) {
     const std::uint32_t hips = index_of(skeleton, "hips"), spine = index_of(skeleton, "spine");
     const std::array<std::uint32_t, 2> thighs{index_of(skeleton, "thigh_l"), index_of(skeleton, "thigh_r")}, shins{index_of(skeleton, "shin_l"), index_of(skeleton, "shin_r")},
         arms{index_of(skeleton, "arm_l"), index_of(skeleton, "arm_r")}, forearms{index_of(skeleton, "forearm_l"), index_of(skeleton, "forearm_r")};
+    std::vector<std::uint32_t> changed{hips, spine};
+    pose[hips].translation = {0, 1.0f - 0.03f * stride * wave_of(2 * phase) * wave_of(2 * phase), 0};
+    pose[hips].rotation = about({0, 1, 0}, 0.08f * swing * wave_of(phase));
+    pose[spine].rotation = about({0, 1, 0}, -0.12f * swing * wave_of(phase));
+    for (std::size_t side = 0; side < 2; ++side) {
+        const float sign = side == 0 ? 1.0f : -1.0f, swung = sign * wave_of(phase);
+        pose[thighs[side]].rotation = about({1, 0, 0}, -0.5f * swing * swung);
+        pose[shins[side]].rotation = about({1, 0, 0}, 0.6f * swing * std::max(0.0f, wave_of(phase + sign * 1.2f)));
+        pose[arms[side]].rotation = about({0, 0, 1}, sign * -1.2f) * about({1, 0, 0}, 0.45f * swing * swung);
+        pose[forearms[side]].rotation = about({0, 1, 0}, sign * 0.3f * swing);
+        changed.insert(changed.end(), {thighs[side], shins[side], arms[side], forearms[side]});
+    }
+    return changed;
+}
+
+// A gait: `stride` metres a cycle of `cycle` seconds, moving forward (root motion).
+Clip gait(std::string name, const Skeleton& skeleton, float cycle, float stride, float swing) {
+    const std::uint32_t hips = index_of(skeleton, "hips");
     Clip clip = keyed(std::move(name), skeleton, cycle, [&](float time, Pose& pose) {
-        const float phase = tau * time / cycle;
-        std::vector<std::uint32_t> changed{hips, spine};
-        pose[hips].translation = {0, 1.0f - 0.03f * stride * wave_of(2 * phase) * wave_of(2 * phase), stride * time / cycle};
-        pose[hips].rotation = about({0, 1, 0}, 0.08f * swing * wave_of(phase));
-        pose[spine].rotation = about({0, 1, 0}, -0.12f * swing * wave_of(phase));
-        for (std::size_t side = 0; side < 2; ++side) {
-            const float sign = side == 0 ? 1.0f : -1.0f, swung = sign * wave_of(phase);
-            pose[thighs[side]].rotation = about({1, 0, 0}, -0.5f * swing * swung);
-            pose[shins[side]].rotation = about({1, 0, 0}, 0.6f * swing * std::max(0.0f, wave_of(phase + sign * 1.2f)));
-            pose[arms[side]].rotation = about({0, 0, 1}, sign * -1.2f) * about({1, 0, 0}, 0.45f * swing * swung);
-            pose[forearms[side]].rotation = about({0, 1, 0}, sign * 0.3f * swing);
-            changed.insert(changed.end(), {thighs[side], shins[side], arms[side], forearms[side]});
-        }
+        auto changed = striding(skeleton, tau * time / cycle, stride, swing, pose);
+        pose[hips].translation.z = stride * time / cycle;
         return changed;
     });
     clip.root_motion = RootMotion{hips};
@@ -144,7 +151,49 @@ std::shared_ptr<Rig> rig(std::size_t joints, bool compressed) {
     return made;
 }
 
-std::shared_ptr<Machine> machine(const Rig& rig) {
+std::shared_ptr<Rig> stroller(float seconds, std::size_t takes, bool compressed) {
+    auto made = std::make_shared<Rig>(Rig{.skeleton = biped()});
+    const Skeleton& skeleton = made->skeleton;
+    const std::uint32_t hips = index_of(skeleton, "hips");
+    for (std::size_t take = 0; take < takes; ++take) {
+        const auto other = static_cast<double>(take) * 1.7;
+        // Round and about: the speed over 0 … 4 m/s, standing now and then, the turning over ±1.6 radians a second.
+        const auto speed_at = [=](double time) { return std::clamp(1.9 + 2.3 * det::sin(time * 0.61 + other) + 0.9 * det::sin(time * 0.23 + 2 * other), 0.0, 4.0); };
+        const auto turning_at = [=](double time) { return 1.6 * det::sin(time * 0.47 + 3 * other) * det::cos(time * 0.19 + other); };
+        struct {
+            double time = 0, lap = 0, heading = 0, x = 0, z = 0;
+        } body;
+        Clip clip = keyed(std::format("stroll{}", take), skeleton, seconds, [&](float to, Pose& pose) {
+            // Its way so far, 240 steps a second; a stride as long as the walk's and the run's are between their speeds.
+            constexpr double step = 1.0 / 240;
+            for (; body.time + step / 2 < to; body.time += step) {
+                const double speed = speed_at(body.time), rate = 1 + 0.2564 * std::max(0.0, speed - 1.4);
+                body.x += det::sin(body.heading) * speed * step, body.z += det::cos(body.heading) * speed * step;
+                body.lap += rate * step, body.heading += turning_at(body.time) * step;
+            }
+            const double speed = speed_at(body.time), rate = 1 + 0.2564 * std::max(0.0, speed - 1.4);
+            const auto swing = static_cast<float>(speed < 1.4 ? speed / 1.4 : 1 + 0.6 * (speed - 1.4) / 2.6);
+            auto changed = striding(skeleton, tau * static_cast<float>(body.lap - std::floor(body.lap)), static_cast<float>(speed / rate), swing, pose);
+            pose[hips].translation.x = static_cast<float>(body.x), pose[hips].translation.z = static_cast<float>(body.z);
+            pose[hips].rotation = about({0, 1, 0}, static_cast<float>(body.heading)) * pose[hips].rotation;
+            return changed;
+        });
+        clip.root_motion = RootMotion{hips};
+        clip.tags = {"locomotion"};
+        made->clips.push_back(std::move(clip));
+    }
+    if (compressed)
+        for (Clip& clip : made->clips) (void)clip.compress(skeleton);
+    return made;
+}
+
+Matching strolls(const Rig& rig) {
+    Matching out{.hips = *rig.skeleton.find("hips"), .feet = {*rig.skeleton.find("foot_l"), *rig.skeleton.find("foot_r")}};
+    for (std::uint32_t clip = 0; clip < rig.clips.size(); ++clip) out.takes.push_back({.clip = clip});
+    return out;
+}
+
+std::shared_ptr<Machine> machine(const Rig& rig, bool inertial) {
     auto made = std::make_shared<Machine>();
     made->states = {{.name = "idle", .clip = *rig.clip("idle")}, {.name = "walk", .clip = *rig.clip("walk")}, {.name = "run", .clip = *rig.clip("run")}};
     made->parameters = {"speed", "halt"};
@@ -156,19 +205,101 @@ std::shared_ptr<Machine> machine(const Rig& rig) {
         {.from = 2, .to = 1, .fade = 0.25f, .when = {{.kind = Kind::below, .parameter = 0, .value = 2.5f}}},
         {.from = 1, .to = 0, .fade = 0.3f, .when = {{.kind = Kind::below, .parameter = 0, .value = 0.5f}}},
     };
+    for (Transition& transition : made->transitions) transition.inertial = inertial;
     return made;
 }
 
-Crowd crowd(std::size_t characters, unsigned workers) {
-    static const std::shared_ptr<const Rig> shared_rig = rig();
-    static const std::shared_ptr<const Machine> shared_machine = machine(*shared_rig);
-    Crowd made(shared_rig, shared_machine, 1.0f / 60, workers);
+std::shared_ptr<Machine> strides(const Rig& rig) {
+    auto made = std::make_shared<Machine>();
+    made->states = {{.name = "move", .space = 0}};
+    made->parameters = {"speed"};
+    made->spaces = {{.name = "strides",
+                     .samples = {{.clip = *rig.clip("idle"), .at = {0, 0}}, {.clip = *rig.clip("walk"), .at = {1.4f, 0}}, {.clip = *rig.clip("run"), .at = {4.0f, 0}}},
+                     .sync = {"foot_l_down", "foot_r_down"}}};
+    return made;
+}
+
+namespace {
+Crowd rows(const std::shared_ptr<const Rig>& rig, const std::shared_ptr<const Machine>& machine, std::size_t characters, unsigned workers) {
+    Crowd made(rig, machine, 1.0f / 60, workers);
     for (std::size_t index = 0; index < characters; ++index) {
         const auto row = static_cast<float>(index / 4), column = static_cast<float>(index % 4);
         const std::uint32_t added = made.add({.moved = {column * 2.0f, 0, row * 3.0f}});
         (void)made.characters()[added].stage.set("speed", static_cast<float>(index % 3) * 1.6f);
     }
     return made;
+}
+}  // namespace
+
+Crowd crowd(std::size_t characters, unsigned workers) {
+    static const std::shared_ptr<const Rig> shared_rig = rig();
+    static const std::shared_ptr<const Machine> shared_machine = machine(*shared_rig);
+    return rows(shared_rig, shared_machine, characters, workers);
+}
+
+Crowd striders(std::size_t characters, unsigned workers) {
+    static const std::shared_ptr<const Rig> shared_rig = rig();
+    static const std::shared_ptr<const Machine> shared_machine = strides(*shared_rig);
+    return rows(shared_rig, shared_machine, characters, workers);
+}
+
+Crowd cutters(std::size_t characters, unsigned workers) {
+    static const std::shared_ptr<const Rig> shared_rig = rig();
+    static const std::shared_ptr<const Machine> shared_machine = machine(*shared_rig, true);
+    return rows(shared_rig, shared_machine, characters, workers);
+}
+
+Crowd standers(std::size_t characters, unsigned workers) {
+    Crowd made = striders(characters, workers);
+    const Skeleton& skeleton = made.rig()->skeleton;
+    const auto joint = [&](std::string_view name) { return *skeleton.find(name); };
+    // Hills of 10 cm, a function of the place alone; each character's own height stays 0 (none controls it).
+    const auto hills = [](const mlibs::geom::Ray& down, float farthest) -> std::optional<Ground> {
+        const double along = static_cast<double>(down.from.z) * 0.8 + down.from.x;
+        const auto height = static_cast<float>(0.1 * det::sin(along)), rises = static_cast<float>(0.1 * det::cos(along));
+        if (down.from.y - height > farthest || down.from.y < height) return std::nullopt;
+        return Ground{{down.from.x, height, down.from.z}, mlibs::math::normalized(Vec3{-rises, 1, -0.8f * rises})};
+    };
+    auto standing = Standing::make(*made.rig(), {{joint("thigh_l"), joint("shin_l"), joint("foot_l")}, {joint("thigh_r"), joint("shin_r"), joint("foot_r")}}, joint("hips"), hills);
+    (void)made.stand(std::make_shared<const Standing>(std::move(standing).value()));
+    return made;
+}
+
+CrowdOf<MatchingStage> wanderers(std::size_t characters, unsigned workers) {
+    static const std::shared_ptr<const Rig> shared_rig = stroller(30, 2);
+    static const std::shared_ptr<const Moments> shared_moments = std::make_shared<const Moments>(*Moments::make(*shared_rig, strolls(*shared_rig)));
+    CrowdOf<MatchingStage> made(shared_rig, MatchingStage(shared_moments), 1.0f / 60, workers);
+    for (std::size_t index = 0; index < characters; ++index) {
+        const auto row = static_cast<float>(index / 4), column = static_cast<float>(index % 4);
+        const std::uint32_t added = made.add({.moved = {column * 2.0f, 0, row * 3.0f}});
+        made.characters()[added].stage.go(rotate(Quat::about({0, 1, 0}, 0.7f * static_cast<float>(index)), {0, 0, static_cast<float>(index % 3) * 1.6f}));
+    }
+    return made;
+}
+
+void Seeking::disturb(State& state) const {
+    std::size_t index = 0;
+    for (auto& character : state.characters()) {
+        character.stage.go({index % 2 == 0 ? 3.0f : -1.4f, 0, 0.5f});
+        if (index % 3 == 0) character.stage.go({});
+        ++index;
+    }
+}
+
+void Seeking::read(const State& state) const {
+    for (const auto& character : state.characters()) {
+        (void)character.player.world(5);
+        (void)character.stage.considered(4);
+    }
+}
+
+std::unique_ptr<Family::State> Family::make() const {
+    switch (on) {
+        case On::blends: return std::make_unique<State>(striders(8, workers));
+        case On::cuts: return std::make_unique<State>(cutters(8, workers));
+        case On::stands: return std::make_unique<State>(standers(8, workers));
+        default: return std::make_unique<State>(crowd(8, workers));
+    }
 }
 
 void Family::disturb(State& state) const {
@@ -189,5 +320,6 @@ void Family::read(const State& state) const {
 }
 
 void declare(Family family, mlibs::cts::world::Run run) { mlibs::cts::world::declare(family, contract, run); }
+void declare(Seeking seeking, mlibs::cts::world::Run run) { mlibs::cts::world::declare(seeking, contract, run); }
 
 }  // namespace hanim::skeleton::cts

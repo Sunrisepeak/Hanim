@@ -35,7 +35,7 @@ bool same_bits(const hanim::CameraPose& one, const hanim::CameraPose& other) {
 
 }  // namespace
 
-UTest cases{"hanim.camera", [] {
+static UTest cases{"hanim.camera", [] {
 
     "a pose: its view undoes its placement; facing a point puts it straight ahead"_test = [] {
         const hanim::Vec3 eye{3, 2, 5}, target{0, 1, 0};

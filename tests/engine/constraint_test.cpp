@@ -57,7 +57,7 @@ bool near(double left, double right) {
 }
 }  // namespace
 
-UTest cases{"hanim.engine.constraint", [] {
+static UTest cases{"hanim.engine.constraint", [] {
 
     "a tag follows a moving card in world space, through its parent's transform"_test = [] {
         Scene scene;

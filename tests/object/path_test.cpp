@@ -11,7 +11,7 @@ template<class T,class E>T take(std::expected<T,E> value) {
     if constexpr(!std::is_void_v<T>)return std::move(*value);
 }
 }
-UTest cases{"hanim.object.path", [] {
+static UTest cases{"hanim.object.path", [] {
     "path import owns precise controls and maps every segment to its source command"_test = [] {
         ImportedPath imported;
         {
@@ -74,6 +74,24 @@ UTest cases{"hanim.object.path", [] {
         }
         take(engine.release(playback));
     };
+    "a contour morphed into the same contour (its part's properties alone moving) starts where it is, the ends equal"_test = [] {
+        // A square: a quarter of the way round fits it as well as the start does, and the start is kept.
+        const std::array verbs{geom::PathVerb::move,geom::PathVerb::line,geom::PathVerb::line,geom::PathVerb::line,geom::PathVerb::close};
+        const std::array square{geom::Point{0,0},geom::Point{10,0},geom::Point{10,10},geom::Point{0,10}};
+        const auto one=take(import_path({verbs,square})),other=take(import_path({verbs,square}));
+        const auto same=take(PreparedShapeMorph::prepare(take(one.contours[0].geometry.view()),take(other.contours[0].geometry.view())));
+        expect(same.target_start_fraction()==0 && !same.target_reversed());
+        const auto from=same.from_cubics(),to=same.to_cubics();
+        expect(from.size()==to.size());
+        for(std::size_t i=0;i<from.size() && i<to.size();++i)
+            expect(from[i].start==to[i].start && from[i].control1==to[i].control1 && from[i].control2==to[i].control2 && from[i].end==to[i].end) << i;
+        // The same square begun at its opposite corner is another contour: its start is still searched for.
+        const std::array turned{geom::Point{10,10},geom::Point{0,10},geom::Point{0,0},geom::Point{10,0}};
+        const auto later=take(import_path({verbs,turned}));
+        const auto searched=take(PreparedShapeMorph::prepare(take(one.contours[0].geometry.view()),take(later.contours[0].geometry.view())));
+        expect(searched.target_start_fraction()!=0) << "the turned square's start is found again";
+    };
+
     "paths become an object's parts, each keeping its id, place, fill and stroke"_test = [] {
         // A glyph's outline as mlibs.text gives it, in ems: a square with a hole, and a space.
         const std::array verbs{geom::PathVerb::move,geom::PathVerb::line,geom::PathVerb::line,geom::PathVerb::line,geom::PathVerb::close,

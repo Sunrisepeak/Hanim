@@ -201,6 +201,30 @@ RotationCourse RotationCourse::through(std::span<const Rotation> keys, seconds d
     return out;
 }
 
+double smooth_through(std::span<const double> times, std::span<const double> values, double time) noexcept {
+    const std::size_t count = std::min(times.size(), values.size());
+    if (count == 0) return 0;
+    if (count == 1 || time <= times[0]) return values[0];
+    if (time >= times[count - 1]) return values[count - 1];
+    const auto next = static_cast<std::size_t>(std::upper_bound(times.begin(), times.begin() + count, time) - times.begin());
+    const std::size_t from = next - 1;
+    const auto slope = [&](std::size_t of) { return (values[of + 1] - values[of]) / (times[of + 1] - times[of]); };
+    // The speed it passes a value with: none at an end, none where the way turns or stands, else the two slopes' weighted
+    // harmonic mean — never so fast that it goes past.
+    const auto passes = [&](std::size_t at) {
+        if (at == 0 || at + 1 == count) return 0.0;
+        const double before = slope(at - 1), after = slope(at);
+        if (before * after <= 0) return 0.0;
+        const double left = times[at] - times[at - 1], right = times[at + 1] - times[at];
+        const double first = 2 * right + left, second = right + 2 * left;
+        return (first + second) / (first / before + second / after);
+    };
+    const double span = times[next] - times[from], u = (time - times[from]) / span, v = 1 - u;
+    const double low = std::min(values[from], values[next]), high = std::max(values[from], values[next]);
+    // (Between the two by its making; held there against the last bit of rounding, so that two alike are stood between.)
+    return std::clamp(values[from] + (values[next] - values[from]) * u * u * (3 - 2 * u) + (passes(from) * v - passes(next) * u) * span * u * v, low, high);
+}
+
 std::array<Rotation, 2> RotationCourse::controls(std::size_t segment) const noexcept {
     if (segment + 1 >= keys_.size()) return {Rotation{}, Rotation{}};
     return {controls_[segment], controls_[segment + 1]};

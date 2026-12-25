@@ -77,6 +77,7 @@ private:
 struct MaterialBinding {
     std::string part;
     mrender::Paint from, to;
+    bool stroke = false;  // the part's stroke, not its fill
 };
 struct VectorRequirements {
     std::size_t world_transforms = 0, backend_parameters = 0, effect_layers = 0;

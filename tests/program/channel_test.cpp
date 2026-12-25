@@ -50,7 +50,7 @@ std::size_t index_of(const FrameView& f, std::string_view id) {
 }
 }  // namespace
 
-UTest cases{"hanim.channel", [] {
+static UTest cases{"hanim.channel", [] {
 
     "the built-in channels lower to the property targets they name"_test = [] {
         Fixture f;
@@ -142,6 +142,22 @@ UTest cases{"hanim.channel", [] {
         const auto outline = index_of(frame, "outline");
         expect(frame.value(outline, glow) == std::optional<double>(.5)) << "the glow written first is where it was left";
         expect(frame.value(outline, drift) == std::optional<Vec2>(Vec2{2, 2})) << "the drift halfway from its rest";
+    };
+
+    "a value outlasts a move and a morph that say nothing of it, whatever was looked at before"_test = [] {
+        Fixture f;
+        const ObjectRef other = *f.engine.create_object(shape(5));
+        const auto plan = take(f.engine.prepare(sequence(anim::to(part(f.a, "outline"), glow = .5).duration(seconds(1)), anim::move_to(f.a, {4, 0}).duration(seconds(1)),
+                                                         anim::morph(f.a, other).duration(seconds(1)), anim::move_to(f.a, {0, 0}).duration(seconds(1)),
+                                                         anim::to(part(f.a, "outline"), glow = 1.0).duration(seconds(1)))));
+        Frames frames(plan);
+        for (const double at : {1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 2.5, 1.5, 3.5}) {
+            std::ranges::fill(frames.values, 99.0);  // what another moment left in the buffer
+            const auto frame = frames.at(plan, at);
+            expect(frame.value(index_of(frame, "outline"), glow) == std::optional<double>(.5)) << at;
+        }
+        const auto last = frames.at(plan, 4.5);
+        expect(last.value(index_of(last, "outline"), glow) == std::optional<double>(.75)) << "and is written on from there";
     };
 
     "the engine publishes a playback's values with its frame"_test = [] {

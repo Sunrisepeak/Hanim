@@ -1,0 +1,7 @@
+// The module "hanim" scripts import (typescript/), carried for programs that offer it where no workspace does (D-426).
+import std;
+import mlibs.build.embed;
+
+int main() {
+    return mlibs::build::embed_tree({.module = "hanim.document:typescript", .ns = "hanim::document", .dir = "typescript", .name = "typescript_files"}) ? 0 : 1;
+}

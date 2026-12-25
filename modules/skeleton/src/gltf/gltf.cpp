@@ -194,14 +194,53 @@ std::expected<Bent, Error> Bent::of(const asset::Imported& imported, const Made&
     }
     out.skin_joints_ = made.skin_joints;
     out.matrices_.resize(made.skin_joints.size());
+    // How far what each joint holds reaches from it: a corner is a mix of where its joints put it, so it is within them all.
+    out.holds_.assign(made.rig.skeleton.size(), -1.0f);
+    for (const Kept& one : out.kept_) {
+        const mlibs::geom::Mesh& rest = one.rest->mesh;
+        for (std::size_t corner = 0; corner < rest.joints.size(); ++corner)
+            for (std::size_t slot = 0; slot < 4; ++slot) {
+                const std::uint32_t named = rest.joints[corner][slot];
+                const std::array<float, 4> weights{rest.weights[corner].x, rest.weights[corner].y, rest.weights[corner].z, rest.weights[corner].w};
+                if (!(weights[slot] > 0) || named >= made.skin_joints.size()) continue;
+                const std::uint32_t joint = made.skin_joints[named];
+                const Vec3 held = mlibs::math::point(made.rig.skeleton.inverse_binds()[joint], rest.positions[corner]);
+                out.holds_[joint] = std::max(out.holds_[joint], mlibs::math::length(held));
+            }
+    }
+    return out;
+}
+
+std::span<const Mat4> Bent::matrices(std::span<const Mat4> skin) noexcept {
+    for (std::size_t joint = 0; joint < skin_joints_.size(); ++joint) matrices_[joint] = skin_joints_[joint] < skin.size() ? skin[skin_joints_[joint]] : Mat4{};
+    return matrices_;
+}
+
+std::vector<const mlibs::geom::ClusteredMesh*> Bent::rests() const {
+    auto out = meshes_;
+    for (const Kept& one : kept_) out[one.mesh] = one.rest;
+    return out;
+}
+
+mlibs::geom::Box3 Bent::box(std::span<const Mat4> model) const noexcept {
+    mlibs::geom::Box3 out;
+    for (std::size_t joint = 0; joint < holds_.size() && joint < model.size(); ++joint) {
+        if (holds_[joint] < 0) continue;
+        const Mat4& at = model[joint];
+        float widest = 0;
+        for (int axis = 0; axis < 3; ++axis) widest = std::max(widest, mlibs::math::length(Vec3{at.at(axis, 0), at.at(axis, 1), at.at(axis, 2)}));
+        const float far = holds_[joint] * widest;
+        const Vec3 place{at.at(3, 0), at.at(3, 1), at.at(3, 2)};
+        out.grow(place - Vec3{far, far, far}), out.grow(place + Vec3{far, far, far});
+    }
     return out;
 }
 
 void Bent::bend(std::span<const Mat4> skin) {
-    for (std::size_t joint = 0; joint < skin_joints_.size(); ++joint) matrices_[joint] = skin_joints_[joint] < skin.size() ? skin[skin_joints_[joint]] : Mat4{};
+    const std::span<const Mat4> joints = matrices(skin);
     const std::size_t now = frames_ % 2;
     for (Kept& one : kept_) {
-        mrender::mesh::bend(*one.rest, matrices_, one.turns[now], room_);
+        mrender::mesh::bend(*one.rest, joints, one.turns[now], room_);
         meshes_[one.mesh] = &one.turns[now];
         before_[one.mesh] = frames_ ? &one.turns[1 - now] : nullptr;
     }
