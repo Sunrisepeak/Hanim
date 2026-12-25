@@ -27,14 +27,14 @@ cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
 
 [dependencies]
 sunrisepeak.hanim = { path = "../../.", default-features = false, features = ["program"] }  # write_terms: a program
-mlibs.text = { git = "https://github.com/meng-engine/mlibs", rev = "5f7492695a1bcd710564e242b8bd300941846912", features = ["math"] }  # formulas: their trees and layouts
-mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "5f7492695a1bcd710564e242b8bd300941846912" }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "5f7492695a1bcd710564e242b8bd300941846912" }
+mlibs.text = { git = "https://github.com/meng-engine/mlibs", rev = "3c6c4ea5a2a91853e7a11f403dd7262cf0dbd96a", features = ["math"] }  # formulas: their trees and layouts
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "3c6c4ea5a2a91853e7a11f403dd7262cf0dbd96a" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "3c6c4ea5a2a91853e7a11f403dd7262cf0dbd96a" }
 
 [dev-dependencies]
 mcpplibs.mtest           = "0.11.7"
 sunrisepeak.hanim.visual = { path = "../visual" }
-mrender = { git = "https://github.com/meng-engine/mrender", rev = "37ce6919b78bbf8c9d546d12ab84b6cbdd27f823", default-features = false }
-mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "5f7492695a1bcd710564e242b8bd300941846912" }
-mlibs.text.harfbuzz = { git = "https://github.com/meng-engine/mlibs", rev = "5f7492695a1bcd710564e242b8bd300941846912" }  # the shaper formula_test sets formulas with
-mlibs.text.fonts.math = { git = "https://github.com/meng-engine/mlibs", rev = "5f7492695a1bcd710564e242b8bd300941846912" }  # Latin Modern Math
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "e4a890f2bbdb263f5b6f00be122e52b0bd3554d5", default-features = false }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "3c6c4ea5a2a91853e7a11f403dd7262cf0dbd96a" }
+mlibs.text.harfbuzz = { git = "https://github.com/meng-engine/mlibs", rev = "3c6c4ea5a2a91853e7a11f403dd7262cf0dbd96a" }  # the shaper formula_test sets formulas with
+mlibs.text.fonts.math = { git = "https://github.com/meng-engine/mlibs", rev = "3c6c4ea5a2a91853e7a11f403dd7262cf0dbd96a" }  # Latin Modern Math
