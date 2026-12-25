@@ -9,7 +9,6 @@
 [packages]
 "boost-ext.ut" = ["BSL-1.0"]
 "compat.fribidi" = ["LGPL-2.1-or-later"]
-"compat.concurrentqueue" = ["BSD-2-Clause", "BSL-1.0"]
 "compat.freetype" = ["FreeType"]
 "compat.glx-headers" = ["MIT"]
 "compat.box2d" = ["MIT"]
@@ -57,7 +56,6 @@
 "mcpplibs.cmdline" = ["Apache-2.0"]
 "mcpplibs.mwrap.box2d" = ["Apache-2.0"]
 "mcpplibs.mwrap.cgltf" = ["Apache-2.0"]  # the wrap; it vendors and links cgltf, MIT (which embeds jsmn, MIT)
-"mcpplibs.mwrap.concurrentqueue" = ["Apache-2.0"]
 "mcpplibs.mwrap" = ["Apache-2.0"]  # the collection; its harfbuzz feature over compat.harfbuzz (MIT)
 "mcpplibs.mwrap.libpng" = ["Apache-2.0"]
 "mcpplibs.mwrap.libvpx" = ["Apache-2.0"]

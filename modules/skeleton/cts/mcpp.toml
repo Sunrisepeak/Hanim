@@ -28,16 +28,16 @@ cxxflags = ["-fno-fast-math", "-ffp-contract=off"]
 [dependencies]
 # With the characters as an agent's subject and glTF's clips: this package's tests hold both.
 sunrisepeak.hanim.skeleton = { path = "..", features = ["agent", "gltf", "rig"] }
-mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
-mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }  # the ground its characters stand on, asked by a ray
-mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
+mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }  # the ground its characters stand on, asked by a ray
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }
 
 [dev-dependencies]
 mcpplibs.mtest  = "0.11.7"
-meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "128bfacf1e7f2d4217e7d1846bfd10641ccb9c7e" }
-mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3", features = ["nearest"] }  # matching_test: a tree's answer beside the runs'
-mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
-mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "520892493aeafb232c926fd48020f79c12c6b4a3" }
+meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "253b22cf29efc1bc31fe3d88cc171c83502d2eda" }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268", features = ["nearest"] }  # matching_test: a tree's answer beside the runs'
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "79b79ecb01088c548707099871c629c35142f268" }
 mcpplibs.os     = "0.4.23"
-mrender = { git = "https://github.com/meng-engine/mrender", rev = "4d7c0be07042c55135a7a2af9b6f0a59587b205a" }  # flat_test: a weighted mesh drawn by mrender.display's mesh command
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "74f8947e703347a2c9e1ba34d6f895ac2768b7f6" }  # flat_test: a weighted mesh drawn by mrender.display's mesh command
