@@ -89,4 +89,5 @@ jobs:
         run: mcpp run hanim-devtools -p tools/devtools --profile ci -- lower
       - name: Every member's tests
         run: |
-          mcpp test --workspace --profile ci
+          # A program that renders films has minutes of work on four slow processors: 300 s, the default, ended it at its last case.
+          mcpp test --workspace --profile ci --timeout 900

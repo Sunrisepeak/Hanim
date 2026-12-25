@@ -23,7 +23,7 @@ main = "src/main.cpp"
 sources = ["src/*.cpp"]
 
 [dependencies]
-mlibs.devtools = { git = "https://github.com/meng-engine/mlibs", rev = "af0b684dbcb24061cc04e163ede149a7930e8cdf" }  # the common commands
+mlibs.devtools = { git = "https://github.com/meng-engine/mlibs", rev = "a15636c0bdc9d97be95da82190aff742fd7f4e30" }  # the common commands
 
 [dev-dependencies]
 mcpplibs.mtest = "0.11.7"
