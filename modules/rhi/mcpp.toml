@@ -27,19 +27,19 @@ sources  = ["src/*.cppm", "src/*.cpp"]
 cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
 
 [build-dependencies]
-mlibs.shader.rules = { git = "https://github.com/meng-engine/mlibs", rev = "6bf546f2a20e7556631d6d781df2edf2f42ca700", host-module = true }
+mlibs.shader.rules = { git = "https://github.com/meng-engine/mlibs", rev = "40dc29a663c06b24a0fccced62d62155fff4944c", host-module = true }
 
 [dependencies]
 sunrisepeak.hanim = { path = "../../.", default-features = false }
-mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "6bf546f2a20e7556631d6d781df2edf2f42ca700" }
-mlibs.rhi = { git = "https://github.com/meng-engine/mlibs", rev = "6bf546f2a20e7556631d6d781df2edf2f42ca700" }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "6bf546f2a20e7556631d6d781df2edf2f42ca700" }
-mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "6bf546f2a20e7556631d6d781df2edf2f42ca700" }
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "40dc29a663c06b24a0fccced62d62155fff4944c" }
+mlibs.rhi = { git = "https://github.com/meng-engine/mlibs", rev = "40dc29a663c06b24a0fccced62d62155fff4944c" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "40dc29a663c06b24a0fccced62d62155fff4944c" }
+mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "40dc29a663c06b24a0fccced62d62155fff4944c" }
 
 # The suite on the page's WebGPU (tests/*_webgpu_test.cpp; omui-devtools check browser runs it in a
 # browser): the owner takes a backend for its tests, never a backend its consumers (D-161).
 # Its run on SDL_GPU is in a native-only package: this one runs on the Web too.
 [dev-dependencies]
 mcpplibs.mtest     = "0.11.7"
-mrender.rhi.webgpu = { git = "https://github.com/meng-engine/mrender", rev = "651aa09c05dc3c37b70ba840313cb08b01cad189" }
+mrender.rhi.webgpu = { git = "https://github.com/meng-engine/mrender", rev = "09bcac18bc4c0b97ebecfbb0ab1744a2e839711e" }
 mcpplibs.os        = "0.4.24"

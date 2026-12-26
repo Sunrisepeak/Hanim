@@ -26,10 +26,10 @@ struct Project {
     std::filesystem::path directory, document;
     explicit Project(std::string_view name) : directory(temp_dir() / std::format("character-{}", name)), document(directory / file_name) {
         std::error_code error;
-        std::filesystem::remove_all(directory, error);
-        std::filesystem::create_directories(directory);
-        std::filesystem::copy_file(examples / file_name, document);
-        std::filesystem::copy_file(examples / "mannequin.glb", directory / "mannequin.glb");
+        std::filesystem::remove_all(mcpplibs::os::fs::extended(directory), error);
+        std::filesystem::create_directories(mcpplibs::os::fs::extended(directory));
+        std::filesystem::copy_file(mcpplibs::os::fs::extended(examples / file_name), mcpplibs::os::fs::extended(document));
+        std::filesystem::copy_file(mcpplibs::os::fs::extended(examples / "mannequin.glb"), mcpplibs::os::fs::extended(directory / "mannequin.glb"));
     }
 };
 std::expected<studio::Studio, hanim::document::Problems> opened(std::string_view text) {
@@ -181,7 +181,7 @@ UTest cases{"hanim.studio.character", [] {
         const std::size_t at = other.find(R"("walk")");
         expect(fatal(at != std::string::npos));
         other.replace(at, 6, R"("limp")");
-        std::ofstream(project.directory / "other.glb", std::ios::binary) << other;
+        std::ofstream(mcpplibs::os::fs::extended(project.directory / "other.glb"), std::ios::binary) << other;
         std::string text = read_text(examples / "character-walk.animation.xdef.json");
         const std::string_view gaits = R"("gaits": ["walk", "run"],)";
         text.replace(text.find(gaits), gaits.size(), R"("clips": ["other.glb"], "gaits": ["limp", "run"],)");

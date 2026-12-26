@@ -20,10 +20,20 @@ void* allocate(std::size_t size) noexcept {
 }
 void* allocate(std::size_t size, std::align_val_t alignment) noexcept {
     allocations.fetch_add(1, std::memory_order_relaxed);
-    const auto align = static_cast<std::size_t>(alignment);
-    void* memory = std::aligned_alloc(align, (std::max<std::size_t>(size, 1) + align - 1) / align * align);
-    if (!memory) std::abort();
+    // Where it begins is kept before it: Windows' C library has no `aligned_alloc`.
+    const auto align = std::max(static_cast<std::size_t>(alignment), sizeof(void*));
+    void* const whole = std::malloc(size + align + sizeof(void*));
+    if (!whole) std::abort();
+    const auto after = reinterpret_cast<std::uintptr_t>(whole) + sizeof(void*);
+    void* const memory = reinterpret_cast<void*>((after + align - 1) / align * align);
+    std::memcpy(static_cast<char*>(memory) - sizeof(void*), &whole, sizeof(void*));
     return memory;
+}
+void release_aligned(void* memory) noexcept {
+    if (!memory) return;
+    void* whole = nullptr;
+    std::memcpy(&whole, static_cast<char*>(memory) - sizeof(void*), sizeof(void*));
+    std::free(whole);
 }
 }  // namespace
 
@@ -39,16 +49,16 @@ void* operator new(std::size_t size, std::align_val_t alignment, const std::noth
 void* operator new[](std::size_t size, std::align_val_t alignment, const std::nothrow_t&) noexcept { return allocate(size, alignment); }
 void operator delete(void* memory, const std::nothrow_t&) noexcept { std::free(memory); }
 void operator delete[](void* memory, const std::nothrow_t&) noexcept { std::free(memory); }
-void operator delete(void* memory, std::align_val_t, const std::nothrow_t&) noexcept { std::free(memory); }
-void operator delete[](void* memory, std::align_val_t, const std::nothrow_t&) noexcept { std::free(memory); }
+void operator delete(void* memory, std::align_val_t, const std::nothrow_t&) noexcept { release_aligned(memory); }
+void operator delete[](void* memory, std::align_val_t, const std::nothrow_t&) noexcept { release_aligned(memory); }
 void operator delete(void* memory) noexcept { std::free(memory); }
 void operator delete[](void* memory) noexcept { std::free(memory); }
 void operator delete(void* memory, std::size_t) noexcept { std::free(memory); }
 void operator delete[](void* memory, std::size_t) noexcept { std::free(memory); }
-void operator delete(void* memory, std::align_val_t) noexcept { std::free(memory); }
-void operator delete[](void* memory, std::align_val_t) noexcept { std::free(memory); }
-void operator delete(void* memory, std::size_t, std::align_val_t) noexcept { std::free(memory); }
-void operator delete[](void* memory, std::size_t, std::align_val_t) noexcept { std::free(memory); }
+void operator delete(void* memory, std::align_val_t) noexcept { release_aligned(memory); }
+void operator delete[](void* memory, std::align_val_t) noexcept { release_aligned(memory); }
+void operator delete(void* memory, std::size_t, std::align_val_t) noexcept { release_aligned(memory); }
+void operator delete[](void* memory, std::size_t, std::align_val_t) noexcept { release_aligned(memory); }
 
 namespace {
 

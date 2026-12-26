@@ -20,8 +20,8 @@ mrender = { path = {{mrender_path}} }
 mlibs.image = { path = {{image_path}} }
 mlibs.utils = { path = {{utils_path}} }
 meng.agent.control = { path = {{control_path}} }
-openlifa.openas = "0.2.1"
-mcpplibs.os = "0.4.19"
+openlifa.openas = "0.2.8"
+mcpplibs.os = "0.4.24"
 nlohmann.json = "3.12.0"
 mcpplibs.cmdline = "0.7.0"
 
