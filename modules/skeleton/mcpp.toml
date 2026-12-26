@@ -1,0 +1,67 @@
+# hanim.skeleton — skeletal animation as hanim's channels (the foundation plan's M6.4, §9.4; D-93): skeletons,
+# clips of per-joint translation, rotation and scale channels sampled at any time, compressed by ACL (through
+# mwrap: mcpplibs.mwrap.acl, D-83, in one native unit) within an error said and measured, blending by weight, by
+# joint and by difference, root motion as a channel, the step that chooses the next pose as a stage that plugs in
+# (a state machine with cross-fades built in), the joints in the model's space and the skin's matrices. A package
+# of its own: ACL is a dependency a consumer of hanim's engine does not carry (D-99), and glTF's clips reach
+# mrender.asset (feature `gltf`). No contraction and no fast math: the same bits everywhere.
+[package]
+namespace   = "sunrisepeak.hanim"
+name        = "skeleton"
+version     = "0.1.0"
+description = "Skeletal animation as hanim's channels: skeletons, clips compressed by ACL, blending, root motion, a pluggable pose-choosing stage, skin matrices"
+license     = "Apache-2.0"
+platforms   = ["linux", "macos", "windows", "emscripten"]
+repo        = "https://github.com/Sunrisepeak/hanim"
+
+[package.metadata.openmui]
+primary-module = "hanim.skeleton"  # the package is sunrisepeak.hanim.skeleton; its module keeps the name (D-292)
+maturity = "preview"  # release plan §2.1: stable, preview or experimental (lint maturity)
+separate = "library: skeletons and clips for games and benchmarks"
+reexports = ["mlibs.math"]  # what its interface re-exports (lint module-closure)
+kind  = "module"
+agent = "subject"
+
+[targets.hanim-skeleton]
+kind = "lib"
+
+[build]
+sources  = ["src/*.cppm", "src/*.cpp", "src/native/*.cpp"]
+cxxflags = ["-fno-fast-math", "-ffp-contract=off"]
+
+[dependencies]
+sunrisepeak.hanim = { path = "../../.", default-features = false, features = ["machine-kernel"] }  # the states run on hanim's machine over mlibs.statechart
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # a blend space's clips joined by triangles
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+# Whether the target can start threads (the Web cannot): step_all's workers.
+mcpplibs.os        = "0.4.24"
+mcpplibs.mwrap.acl = "2.1.0"
+
+[features]
+# glTF's skins and animations (mrender.asset reads them as numbers) as skeletons and clips: module hanim.skeleton.gltf.
+gltf  = { sources = ["src/gltf/*.cppm", "src/gltf/*.cpp"] }
+# Characters as an agent's subject (src/agent/, module hanim.skeleton.agent; D-174).
+agent = { sources = ["src/agent/*.cppm", "src/agent/*.cpp"] }
+# Two-dimensional rigs as documents (kind rig@1, `<name>.rig.xdef.json`; module hanim.skeleton.rig, the plan's HX7):
+# bones, slots, skins with regions, meshes and masks, constraints and clips by name, read and checked.
+rig   = { sources = ["src/rig/*.cppm", "src/rig/*.cpp"] }
+
+[feature-deps.gltf]
+mrender.asset = { git = "https://github.com/meng-engine/mrender", rev = "1ca5834f0179e89a52938f400b1a5f7900d90bf4" }
+
+[feature-deps.rig]
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e", features = ["reader"] }
+mlibs.xdef = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+
+[feature-deps.agent]
+mlibs.simulation = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "fc4beaa7320455708790226341f14af848b422e3" }
+"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "fc4beaa7320455708790226341f14af848b422e3" }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+openlifa.openas = "0.2.8"
+
+# The declared data kinds this package owns (mlibs.xdef registry, D-209): a two-dimensional rig (hanim.skeleton.rig);
+# no define module: tools and Agents write it.
+[package.metadata.openmui.xdef]
+kinds = { rig = 1 }

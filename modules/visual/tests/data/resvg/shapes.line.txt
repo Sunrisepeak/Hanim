@@ -1,0 +1,118 @@
+%%% no-coordinates.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>No coordinates</title>
+
+    <line id="line1" stroke="red"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% no-x1-and-y1-coordinates.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>No `x1` and `y1` coordinates</title>
+    <desc>`x1` and `y1` should be 0</desc>
+
+    <!-- should be covered -->
+    <path id="path1" d="M 0 0 L 160 180" stroke="red"/>
+
+    <line id="line1" x2="160" y2="180" stroke="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% no-x1-coordinate.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>No `x1` coordinate</title>
+    <desc>`x1` should be 0</desc>
+
+    <!-- should be covered -->
+    <path id="path1" d="M 0 40 L 160 180" stroke="red"/>
+
+    <line id="line1" y1="40" x2="160" y2="180" stroke="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% no-x2-and-y2-coordinates.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>No `x2` and `y2` coordinates</title>
+    <desc>`x2` and `y2` should be 0</desc>
+
+    <!-- should be covered -->
+    <path id="path1" d="M 0 0 L 160 180" stroke="red"/>
+
+    <line id="line1" x1="160" y1="180" stroke="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% no-x2-coordinate.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>No `x2` coordinate</title>
+    <desc>`x2` should be 0</desc>
+
+    <!-- should be covered -->
+    <path id="path1" d="M 20 40 L 0 180" stroke="red"/>
+
+    <line id="line1" x1="20" y1="40" y2="180" stroke="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% no-y1-coordinate.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>No `y1` coordinate</title>
+    <desc>`y1` should be 0</desc>
+
+    <!-- should be covered -->
+    <path id="path1" d="M 20 0 L 160 180" stroke="red"/>
+
+    <line id="line1" x1="20" x2="160" y2="180" stroke="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% no-y2-coordinate.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>No `y2` coordinate</title>
+    <desc>`y2` should be 0</desc>
+
+    <!-- should be covered -->
+    <path id="path1" d="M 20 40 L 160 0" stroke="red"/>
+
+    <line id="line1" x1="20" y1="40" x2="160" stroke="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% percent-units.svg
+<svg id="svg1" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+    <title>Percent units</title>
+
+    <line id="line1" x1="10%" y1="20%" x2="70%" y2="80%" stroke="green" stroke-width="10"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="98" fill="none" stroke="black"/>
+</svg>
+%%% simple-case.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Simple case</title>
+
+    <!-- should be covered -->
+    <path id="path1" d="M 20 40 L 160 180" stroke="red"/>
+
+    <line id="line1" x1="20" y1="40" x2="160" y2="180" stroke="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-transform.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>With `transform`</title>
+
+    <line id="line1" x1="60" y1="140" x2="140" y2="60" stroke="green" stroke-width="80"
+          transform="skewX(-45) translate(100)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>

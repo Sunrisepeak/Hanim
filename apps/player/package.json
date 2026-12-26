@@ -1,0 +1,14 @@
+{
+  "name": "hanim-player",
+  "version": "0.1.0",
+  "description": "Plays hanim's animations and state machines on a canvas: every moment a function of the document, its inputs and the time",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": { "types": "./js/index.d.ts", "default": "./js/index.js" },
+    "./catalog": "./src/catalog/player.ops.json"
+  },
+  "types": "./js/index.d.ts",
+  "engines": { "node": ">=18" }
+}

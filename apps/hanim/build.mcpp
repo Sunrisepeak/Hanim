@@ -1,0 +1,9 @@
+// The examples carried in the command (document.example): each document's text by its name; a file one needs beside it is
+// the reader's to have (`needs` names it).
+import std;
+import mlibs.build.embed;
+
+int main() {
+    return mlibs::build::embed_tree({.module = "hanim.studio:examples", .ns = "hanim::studio", .dir = "examples", .name = "example_files",
+                                     .left_out = {"README.md", "media", "*.glb", "*.rig.xdef.json", "*.machine.xdef.json", "*.timeline.xdef.json"}}) ? 0 : 1;
+}

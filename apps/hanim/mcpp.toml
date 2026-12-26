@@ -1,0 +1,111 @@
+# The `hanim` command (apps/, D-327: a program for users, its library the command's subjects): animation as a
+# document an Agent or a person writes (`<name>.animation.xdef.json`; module hanim.studio, subject `document`),
+# checked, sampled and rendered without a GUI, and the timeline every editor shares checked, read at a moment, edited
+# and an edit taken back (module hanim.timeline.tool, subject `timeline`). Its own package: the command's
+# dependencies (JSON, image encoding, the CPU raster) stay out of hanim's.
+[package]
+namespace   = "sunrisepeak.hanim"
+name        = "studio"
+version     = "0.1.0"
+description = "The hanim command: animation documents and timelines checked, read, edited and rendered headless"
+license     = "Apache-2.0"
+repo        = "https://github.com/Sunrisepeak/hanim"
+
+[package.metadata.openmui]
+primary-module = "hanim.studio"  # the package is sunrisepeak.hanim.studio; its module keeps the name (D-292)
+maturity = "preview"  # release plan §2.1: stable, preview or experimental (lint maturity)
+separate = "product: the hanim command"
+reexports = ["meng.agent", "meng.agent.control", "mrender"]  # what its interface re-exports (lint module-closure)
+kind = "tool"
+agent = "tool"
+
+[targets.hanim-studio]
+kind = "lib"
+
+[targets.hanim]
+kind = "bin"
+main = "src/main.cpp"
+
+[build]
+sources  = ["src/*.cppm", "src/*.cpp", "src/catalog/*.cppm", "src/timeline/*.cppm", "src/timeline/*.cpp", "src/timeline/catalog/*.cppm",
+            "src/machine/*.cppm", "src/machine/*.cpp", "src/machine/catalog/*.cppm",
+            "src/rig/*.cppm", "src/rig/*.cpp", "src/rig/catalog/*.cppm"]
+cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
+
+# The command draws on SDL's device; a page takes the documents alone.
+[target.'cfg(os = "emscripten")'.build]
+sources = ["!src/main.cpp"]
+
+[dependencies]
+# `agent`: the stage as an agent's subject — this package's tests hold it to the agent contract (stage_test);
+# `timeline`: the subject `timeline` edits hanim.timeline's files; `machine`: the subject `machine` hanim.machine's.
+sunrisepeak.hanim = { path = "../../.", features = ["agent", "timeline", "machine"] }
+# Two-dimensional rigs (the subject `rig`, HX7): hanim.skeleton's rig documents, posed and drawn; `gltf`: a document's
+# characters, a glTF file's skeleton and clips (DS5).
+"sunrisepeak.hanim.skeleton" = { path = "../../modules/skeleton", features = ["rig", "gltf"] }
+# An animation's document: its reader and what it makes; this command adds its extensions (formulas, graphs, a world).
+"sunrisepeak.hanim.document" = { path = "../../modules/document" }
+# hanim.render.vector, the bridge to mrender (modules/visual); `lottie`: documents exported as Lottie (document.export)
+"sunrisepeak.hanim.visual" = { path = "../../modules/visual", features = ["lottie"] }
+mlibs.lottie = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+# Documents' formulas and graphs (§25.5 F7): hanim.math's objects, mlibs.text's formulas set in Latin Modern Math
+# (deployed beside the program by its font pack) through HarfBuzz.
+"sunrisepeak.hanim.math" = { path = "../../modules/math" }
+mlibs.text = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e", features = ["math"] }
+"mlibs.text.harfbuzz" = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+"mlibs.text.fonts.math" = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+"mlibs.text.fonts.mono" = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # a text's `face`: "mono"
+# Documents' world (§25.5 T5): hanim's bridge to mrender's 3D scene, the mesh pass, glTF files read, the frame
+# that lays the world's picture under the plane's objects (a pixel says which drew it).
+"sunrisepeak.hanim.scene" = { path = "../../modules/scene" }
+"mrender.asset" = { git = "https://github.com/meng-engine/mrender", rev = "1ca5834f0179e89a52938f400b1a5f7900d90bf4" }
+"mrender.film" = { git = "https://github.com/meng-engine/mrender", rev = "1ca5834f0179e89a52938f400b1a5f7900d90bf4" }  # a world, its points and the plane over them as light, exposed and developed
+"mrender.frame" = { git = "https://github.com/meng-engine/mrender", rev = "1ca5834f0179e89a52938f400b1a5f7900d90bf4" }
+"mrender.particle" = { git = "https://github.com/meng-engine/mrender", rev = "1ca5834f0179e89a52938f400b1a5f7900d90bf4" }  # a world's clouds: points of light over its meshes
+mlibs.rhi = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # the display's curve
+# The hanim command writes frames as SVG (mrender.vector.svg).
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "1ca5834f0179e89a52938f400b1a5f7900d90bf4" }
+"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "fc4beaa7320455708790226341f14af848b422e3" }
+# The command is the subject `document` behind the tool kernel's entries (meng.agent:host, T0).
+# `documents`: a kind's files in a directory, and their changes — what `machine` and `rig` are made on.
+# `code`: a project's content made in code, evaluated and changed by its one owner (and `documents` with it).
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "fc4beaa7320455708790226341f14af848b422e3", features = ["code", "host"] }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+# Documents changed where their values are written (mlibs.ts:source, D-389): the rest byte for byte.
+mlibs.ts = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+mlibs.xdef.tool = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # an animation made in code: what its module exports
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e", features = ["gif"] }  # frames as PNG; animations as WebP, PNG and GIF
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+openlifa.openas = "0.2.8"
+mcpplibs.os    = "0.4.24"
+nlohmann.json  = "3.12.0"
+
+# What the command gives `document.render` to draw a developed document on (src/main.cpp; the library takes any
+# mlibs.rhi device). Not on the Web, where the package is the library alone and SDL's device reaches X11's wraps.
+[target.'cfg(not(os = "emscripten"))'.dependencies]
+mrender.rhi.sdl = { git = "https://github.com/meng-engine/mrender", rev = "1ca5834f0179e89a52938f400b1a5f7900d90bf4" }
+
+[build-dependencies]
+mlibs.build = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e", host-module = true }  # embed_tree: the examples carried (document.example)
+
+[dev-dependencies]
+# Tests are mtest's (D-147).
+mcpplibs.mtest = "0.11.7"
+# stage_test: the agent contract's suite on hanim's stage.
+meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "fc4beaa7320455708790226341f14af848b422e3" }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+mrender.effect = { git = "https://github.com/meng-engine/mrender", rev = "1ca5834f0179e89a52938f400b1a5f7900d90bf4" }  # shutter_blur_test: a moving rectangle's sub-frames added by the shutter's weights
+# rhi_sdl_test: hanim.rhi's suite on SDL_GPU. The owner runs its suite against a backend (D-161);
+# here, because hanim.rhi runs on the Web too and this backend does not.
+sunrisepeak.hanim.rhi = { path = "../../modules/rhi" }
+mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+mcpplibs.os = "0.4.24"
+
+
+# The declared data kinds this package owns (mlibs.xdef registry, D-209): each kind and its major
+# version, and the define module a data module imports each from (none: only tools write it).
+[package.metadata.openmui.xdef]
+kinds = { variants = 1, history = 1 }  # `animation` is hanim.document's

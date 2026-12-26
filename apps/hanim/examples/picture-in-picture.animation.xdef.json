@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "size": [480, 320],
+  "background": ["#141a2e", "#05070d"],
+  "objects": [
+    {"id": "left", "shape": {"picture": {"size": [208, 156], "radius": 14, "loop": true, "animation": {
+        "version": 1, "size": [240, 180], "background": "#0b1024",
+        "look": {"bloom": {"threshold": 0.6, "radius": 10, "strength": 0.8}},
+        "objects": [{"id": "ball", "shape": {"circle": 22}, "fill": "#ff8a3d", "at": [50, 90], "glow": 1.2, "reach": 120}],
+        "program": {"do": "move_to", "object": "ball", "to": [190, 90], "duration": 1.2, "ease": "in_out_sine"}}}}, "at": [60, 150]},
+    {"id": "right", "shape": {"picture": {"size": [208, 156], "radius": 14, "start": 0.6, "loop": true, "animation": {
+        "version": 1, "size": [240, 180], "background": "#101c18",
+        "world": {"camera": {"at": [0, 1.2, 3.2], "look": [0, 0, 0], "fov": 40}, "light": [-0.5, -1, -0.4],
+          "nodes": [{"id": "floor", "mesh": {"box": [3, 0.05, 3]}, "color": "#2c4a3e", "at": [0, -0.55, 0]},
+                    {"id": "cube", "mesh": {"box": [0.8, 0.8, 0.8]}, "color": "#4cd9a0", "at": [0, 0, 0]}]},
+        "objects": [],
+        "program": {"do": "turn_to", "node": "cube", "to": {"axis": [0, 1, 0], "degrees": 90}, "duration": 1.5, "ease": "linear"}}}}, "at": [420, 150]}
+  ],
+  "program": {"do": "sequence", "items": [
+    {"do": "parallel", "items": [
+      {"do": "move_to", "object": "left", "to": [130, 150], "duration": 0.8, "ease": "out_cubic"},
+      {"do": "move_to", "object": "right", "to": [350, 150], "duration": 0.8, "ease": "out_cubic"}]},
+    {"do": "wait", "duration": 2.2}
+  ]}
+}

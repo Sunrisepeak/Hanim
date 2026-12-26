@@ -1,37 +1,28 @@
-# Prerequisites
-*.d
+target/
+/build/
+.cache/
+compile_commands.json
+*.swp
+.DS_Store
+.xlings/
+# written from .xlings.json by xlings; that file is the declaration here
+/xlings.toml
+/xlings.lock
+.template-check/
+__pycache__/
+*.pyc
+dist/
+python-probe.log
+.openmui/
+mcpp.lock
 
-# Compiled Object files
-*.slo
-*.lo
-*.o
-*.obj
+# omui check and omui dev: the tools' local state (D-156)
+.omui/
+# a source directory named target (src/**/target/) is code, not a build
+!**/src/**/target/
 
-# Precompiled Headers
-*.gch
-*.pch
+# Claude Code personal settings
+.claude/settings.local.json
 
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
-*.exe
-*.out
-*.app
-
-# Other
-.vscode
-.xmake
-build
+# a project's workbench state and what is made of it (D-422)
+.mstudio/

@@ -1,0 +1,2550 @@
+{
+ "version": 1,
+ "size": [
+  1280,
+  720
+ ],
+ "background": [
+  "#0a0d1a",
+  "#010103"
+ ],
+ "look": {
+  "like": "night",
+  "bloom": {
+   "threshold": 0.62,
+   "radius": 18,
+   "strength": 0.7
+  },
+  "vignette": 0.35,
+  "air": {
+   "haze": 0.15,
+   "fade": 6
+  },
+  "rate": 60
+ },
+ "objects": [
+  {
+   "id": "title",
+   "shape": {
+    "text": {
+     "text": "hanım",
+     "size": 220,
+     "weight": 800,
+     "split": "letters"
+    }
+   },
+   "fill": {
+    "linear": [
+     [
+      -330,
+      0
+     ],
+     [
+      330,
+      0
+     ]
+    ],
+    "stops": [
+     "#ffb35c",
+     "#ff5c8a",
+     "#8a5cff"
+    ]
+   },
+   "at": [
+    640,
+    380
+   ],
+   "hidden": true
+  },
+  {
+   "id": "hi",
+   "shape": {
+    "text": {
+     "text": "Hı",
+     "size": 300,
+     "weight": 100
+    }
+   },
+   "fill": "#f4f1ff",
+   "at": [
+    640,
+    380
+   ]
+  },
+  {
+   "id": "hi-black",
+   "shape": {
+    "text": {
+     "text": "Hı",
+     "size": 300,
+     "weight": 850
+    }
+   },
+   "fill": "#f4f1ff",
+   "at": [
+    640,
+    380
+   ],
+   "hidden": true
+  },
+  {
+   "id": "hi-line",
+   "shape": {
+    "text": {
+     "text": "Hı",
+     "size": 130,
+     "weight": 800
+    }
+   },
+   "fill": "#f4f1ff",
+   "at": [
+    292.76,
+    380
+   ],
+   "hidden": true
+  },
+  {
+   "id": "cap",
+   "shape": {
+    "text": {
+     "text": "H",
+     "size": 130,
+     "weight": 800
+    }
+   },
+   "fill": "#f4f1ff",
+   "at": [
+    274.334,
+    380.0
+   ]
+  },
+  {
+   "id": "stem",
+   "shape": {
+    "text": {
+     "text": "ı",
+     "size": 130,
+     "weight": 800
+    }
+   },
+   "fill": "#f4f1ff",
+   "at": [
+    341.396,
+    380.0
+   ]
+  },
+  {
+   "id": "word",
+   "shape": {
+    "text": {
+     "text": "Anımation",
+     "size": 130,
+     "weight": 800,
+     "split": "letters"
+    }
+   },
+   "fill": "#f4f1ff",
+   "at": [
+    719.1,
+    380
+   ]
+  },
+  {
+   "id": "dot",
+   "shape": {
+    "circle": 19.4
+   },
+   "fill": {
+    "radial": [
+     -5,
+     -6,
+     30
+    ],
+    "stops": [
+     "#ffe2b8",
+     "#ff8a3d",
+     "#ff5a2e"
+    ]
+   },
+   "at": [
+    752.38,
+    -70
+   ],
+   "scale": 1.4294,
+   "glow": 1.1,
+   "reach": 330
+  },
+  {
+   "id": "cap1",
+   "shape": {
+    "text": {
+     "text": "type by weight, by word, by letter, by outline",
+     "size": 24,
+     "weight": 500,
+     "spacing": 0.4,
+     "align": "left"
+    }
+   },
+   "fill": "#aab0d0",
+   "at": [
+    56,
+    664
+   ],
+   "pinned": true
+  },
+  {
+   "id": "ring",
+   "shape": {
+    "path": "M0 90C49.707 90 90 49.707 90 0C90 -49.707 49.707 -90 0 -90C-49.707 -90 -90 -49.707 -90 0C-90 49.707 -49.707 90 0 90Z"
+   },
+   "stroke": {
+    "color": "#5b6296",
+    "width": 2
+   },
+   "at": [
+    250,
+    380
+   ]
+  },
+  {
+   "id": "height",
+   "shape": {
+    "circle": 5
+   },
+   "fill": "#ffd9a0",
+   "at": [
+    366,
+    470
+   ]
+  },
+  {
+   "id": "euler",
+   "shape": {
+    "formula": {
+     "latex": "e^{i\\pi}+1=0",
+     "size": 78
+    }
+   },
+   "fill": "#f4f1ff",
+   "at": [
+    470,
+    190
+   ],
+   "hidden": false
+  },
+  {
+   "id": "euler-to",
+   "shape": {
+    "formula": {
+     "latex": "e^{i\\pi}=-1",
+     "size": 78
+    }
+   },
+   "fill": "#f4f1ff",
+   "at": [
+    470,
+    190
+   ],
+   "hidden": true
+  },
+  {
+   "id": "general",
+   "shape": {
+    "formula": {
+     "latex": "e^{i\\pi}=-1",
+     "size": 78
+    }
+   },
+   "fill": "#f4f1ff",
+   "at": [
+    470,
+    190
+   ],
+   "hidden": false
+  },
+  {
+   "id": "general-to",
+   "shape": {
+    "formula": {
+     "latex": "e^{i\\theta}=\\cos\\theta+i\\,\\sin\\theta",
+     "size": 78
+    }
+   },
+   "fill": "#f4f1ff",
+   "at": [
+    470,
+    190
+   ],
+   "hidden": true
+  },
+  {
+   "id": "cap2",
+   "shape": {
+    "text": {
+     "text": "formulas change term by term · no one drew the curve: grains leave a dot that goes round",
+     "size": 24,
+     "weight": 500,
+     "spacing": 0.4,
+     "align": "left"
+    }
+   },
+   "fill": "#aab0d0",
+   "at": [
+    56,
+    664
+   ],
+   "pinned": true
+  },
+  {
+   "id": "cap3",
+   "shape": {
+    "text": {
+     "text": "seen from the side, a curve · the same clock in space, 100,000 grains of light",
+     "size": 24,
+     "weight": 500,
+     "spacing": 0.4,
+     "align": "left"
+    }
+   },
+   "fill": "#aab0d0",
+   "at": [
+    56,
+    664
+   ],
+   "pinned": true
+  },
+  {
+   "id": "cap4",
+   "shape": {
+    "text": {
+     "text": "a skeleton walks, looks and reaches · the grains ride its skin",
+     "size": 24,
+     "weight": 500,
+     "spacing": 0.4,
+     "align": "left"
+    }
+   },
+   "fill": "#aab0d0",
+   "at": [
+    56,
+    664
+   ],
+   "pinned": true
+  },
+  {
+   "id": "turned",
+   "shape": {
+    "text": {
+     "text": "time, turned back",
+     "size": 34,
+     "weight": 600,
+     "split": "letters"
+    }
+   },
+   "fill": "#f4f1ff",
+   "at": [
+    640,
+    612
+   ],
+   "pinned": true
+  },
+  {
+   "id": "rail",
+   "shape": {
+    "rect": {
+     "size": [
+      560,
+      3
+     ],
+     "radius": 1.5
+    }
+   },
+   "fill": "#3b4270",
+   "at": [
+    640,
+    650
+   ],
+   "pinned": true
+  },
+  {
+   "id": "knob",
+   "shape": {
+    "circle": 7
+   },
+   "fill": "#ff8a3d",
+   "at": [
+    920,
+    650
+   ],
+   "pinned": true
+  },
+  {
+   "id": "name",
+   "shape": {
+    "text": {
+     "text": "hanım",
+     "size": 220,
+     "weight": 800,
+     "split": "letters"
+    }
+   },
+   "fill": {
+    "linear": [
+     [
+      -330,
+      0
+     ],
+     [
+      330,
+      0
+     ]
+    ],
+    "stops": [
+     "#ffb35c",
+     "#ff5c8a",
+     "#8a5cff"
+    ]
+   },
+   "at": [
+    640,
+    380
+   ],
+   "hidden": true,
+   "pinned": true
+  },
+  {
+   "id": "hello",
+   "shape": {
+    "text": {
+     "text": "hello anımation",
+     "size": 120,
+     "weight": 800,
+     "split": "letters"
+    }
+   },
+   "fill": "#f4f1ff",
+   "at": [
+    640,
+    380
+   ],
+   "pinned": true
+  },
+  {
+   "id": "point",
+   "shape": {
+    "circle": 19.4
+   },
+   "fill": {
+    "radial": [
+     -5,
+     -6,
+     30
+    ],
+    "stops": [
+     "#ffe2b8",
+     "#ff8a3d",
+     "#ff5a2e"
+    ]
+   },
+   "at": [
+    665.705,
+    -40
+   ],
+   "scale": 0.5454,
+   "pinned": true,
+   "glow": 1.1,
+   "reach": 330
+  },
+  {
+   "id": "line",
+   "shape": {
+    "text": {
+     "text": "every frame is a function of time",
+     "size": 30,
+     "weight": 500,
+     "spacing": 0.4,
+     "split": "words"
+    }
+   },
+   "fill": "#c9cdea",
+   "at": [
+    640,
+    560
+   ],
+   "pinned": true
+  }
+ ],
+ "emitters": [
+  {
+   "at": [
+    752.38,
+    311.21000000000004
+   ],
+   "start": "hit",
+   "count": 80,
+   "speed": [
+    380,
+    300
+   ],
+   "direction": -90,
+   "cone": 85,
+   "gravity": [
+    0,
+    1100
+   ],
+   "drag": 0.8,
+   "life": [
+    0.7,
+    0.35
+   ],
+   "size": [
+    6,
+    0
+   ],
+   "color": [
+    "#ffd9a0",
+    "#ff4d6d00"
+   ],
+   "seed": 3
+  },
+  {
+   "at": [
+    589.272,
+    349.53999999999996
+   ],
+   "start": "land",
+   "count": 40,
+   "speed": [
+    260,
+    180
+   ],
+   "direction": -60,
+   "cone": 80,
+   "gravity": [
+    0,
+    900
+   ],
+   "life": [
+    0.5,
+    0.2
+   ],
+   "size": [
+    5,
+    0
+   ],
+   "color": [
+    "#ffd9a0",
+    "#ff4d6d00"
+   ],
+   "seed": 5
+  },
+  {
+   "at": [
+    742.42,
+    309.07
+   ],
+   "start": "seated",
+   "count": 46,
+   "speed": [
+    190,
+    130
+   ],
+   "cone": 180,
+   "drag": 2.4,
+   "life": [
+    0.6,
+    0.25
+   ],
+   "size": [
+    5,
+    0
+   ],
+   "color": [
+    "#fff0cf",
+    "#ff8a3d00"
+   ],
+   "seed": 9
+  },
+  {
+   "on": "height",
+   "start": 5.87,
+   "rate": 360,
+   "for": 4.800000000000001,
+   "speed": 190,
+   "direction": 0,
+   "cone": 0,
+   "life": 3.9,
+   "until": 10.87,
+   "size": [
+    5.5,
+    4.5
+   ],
+   "color": [
+    "#ffc27a",
+    "#ff5c8a"
+   ],
+   "light": true
+  },
+  {
+   "at": [
+    742.42,
+    309.07
+   ],
+   "start": 26.67,
+   "count": 60,
+   "speed": [
+    210,
+    150
+   ],
+   "cone": 180,
+   "drag": 2.4,
+   "life": [
+    0.7,
+    0.3
+   ],
+   "size": [
+    5,
+    0
+   ],
+   "color": [
+    "#fff0cf",
+    "#ff8a3d00"
+   ],
+   "seed": 19,
+   "pinned": true
+  }
+ ],
+ "world": {
+  "camera": {
+   "at": [
+    0,
+    0,
+    6
+   ],
+   "look": [
+    0,
+    0,
+    0
+   ],
+   "fov": 42,
+   "focus": "spark",
+   "aperture": 0.035
+  },
+  "light": [
+   -0.4,
+   -1,
+   -0.6
+  ],
+  "nodes": [
+   {
+    "id": "sea",
+    "mesh": {
+     "cloud": {
+      "count": 70000,
+      "size": 0.02,
+      "light": 0.17,
+      "color": [
+       "#2b5cff",
+       "#7a5cff",
+       "#ff5fc8",
+       "#ff8f6b",
+       "#ffd27a"
+      ],
+      "along": [
+       1,
+       0,
+       0
+      ],
+      "form": {
+       "surface": {
+        "y": "-0.5758*cos(3.2306*(x+-1.2156t)+3.5818)",
+        "x": [
+         -4.6,
+         4.6
+        ],
+        "z": [
+         -0.02,
+         0.02
+        ]
+       }
+      }
+     }
+    },
+    "color": "#000000",
+    "at": [
+     0,
+     -0.128,
+     0
+    ]
+   },
+   {
+    "id": "spark",
+    "mesh": {
+     "sphere": 0.095
+    },
+    "color": "#ff8a3d",
+    "glow": 7,
+    "reach": 2.6,
+    "at": [
+     -2.43,
+     -0.7,
+     0
+    ],
+    "scale": 0.01
+   },
+   {
+    "id": "man",
+    "mesh": {
+     "gltf": "mannequin.glb"
+    },
+    "hidden": true,
+    "at": [
+     -2.2,
+     -1.15,
+     0
+    ],
+    "rotation": {
+     "axis": [
+      0,
+      1,
+      0
+     ],
+     "degrees": 90
+    },
+    "character": {
+     "plays": [
+      {
+       "clip": "walk"
+      },
+      {
+       "clip": "idle",
+       "start": 17.77,
+       "fade": 0.5
+      }
+     ],
+     "looks": [
+      {
+       "name": "watch",
+       "joint": "head",
+       "joints": 2,
+       "at": "spark"
+      }
+     ],
+     "reaches": [
+      {
+       "name": "touch",
+       "joint": "hand_r",
+       "to": "spark",
+       "mix": 0.92,
+       "start": 17.57,
+       "fade": 0.8
+      }
+     ]
+    }
+   },
+   {
+    "id": "ground",
+    "mesh": {
+     "cloud": {
+      "count": 42000,
+      "size": 0.018,
+      "light": 0.14,
+      "color": [
+       "#16226e",
+       "#2b5cff",
+       "#7fb0ff"
+      ],
+      "along": [
+       0,
+       0,
+       1
+      ],
+      "form": {
+       "surface": {
+        "y": "0.05*sin(2.6*(x+0.5t))*cos(2.2*(z+0.2t))",
+        "x": [
+         -6,
+         6
+        ],
+        "z": [
+         -5,
+         4
+        ]
+       }
+      }
+     }
+    },
+    "color": "#000000",
+    "at": [
+     0,
+     -1.18,
+     0
+    ]
+   }
+  ]
+ },
+ "program": {
+  "do": "parallel",
+  "items": [
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 0.1
+     },
+     {
+      "do": "write_in",
+      "object": "hi",
+      "duration": 0.5
+     },
+     {
+      "do": "wait",
+      "duration": 0.02
+     },
+     {
+      "do": "morph",
+      "object": "hi",
+      "into": "hi-black",
+      "duration": 0.36,
+      "ease": "out_back"
+     },
+     {
+      "do": "wait",
+      "duration": 0.4
+     },
+     {
+      "do": "morph",
+      "object": "hi",
+      "into": "hi-line",
+      "duration": 0.5,
+      "ease": "in_out_cubic"
+     },
+     {
+      "do": "wait",
+      "duration": 0.1
+     },
+     {
+      "do": "fade_out",
+      "object": "hi",
+      "duration": 0.01
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 0.05
+     },
+     {
+      "do": "fade_in",
+      "object": "dot",
+      "duration": 0.05
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 0.12
+     },
+     {
+      "do": "move_to",
+      "object": "dot",
+      "to": [
+       752.38,
+       283.48
+      ],
+      "duration": 0.5,
+      "ease": "in_quad"
+     },
+     {
+      "do": "marker",
+      "name": "hit"
+     },
+     {
+      "do": "parallel",
+      "items": [
+       {
+        "do": "scale_to",
+        "object": "dot",
+        "to": [
+         1.973,
+         0.943
+        ],
+        "duration": 0.06,
+        "ease": "out_quad"
+       }
+      ]
+     },
+     {
+      "do": "scale_to",
+      "object": "dot",
+      "to": 1.4294,
+      "duration": 0.3,
+      "ease": "out_back"
+     },
+     {
+      "do": "wait",
+      "duration": 0.4
+     },
+     {
+      "do": "parallel",
+      "items": [
+       {
+        "do": "move_to",
+        "object": "dot",
+        "to": [
+         341.396,
+         338.08
+        ],
+        "duration": 0.5,
+        "ease": "in_out_cubic"
+       },
+       {
+        "do": "scale_to",
+        "object": "dot",
+        "to": 0.5907,
+        "duration": 0.5,
+        "ease": "in_out_cubic"
+       }
+      ]
+     },
+     {
+      "do": "wait",
+      "duration": 0.52
+     },
+     {
+      "do": "parallel",
+      "items": [
+       {
+        "do": "arc_to",
+        "object": "dot",
+        "to": [
+         505.3,
+         205
+        ],
+        "bend": -0.28,
+        "duration": 0.3,
+        "ease": "out_quad"
+       }
+      ]
+     },
+     {
+      "do": "move_to",
+      "object": "dot",
+      "to": [
+       589.272,
+       338.08
+      ],
+      "duration": 0.24,
+      "ease": "in_quad"
+     },
+     {
+      "do": "marker",
+      "name": "land"
+     },
+     {
+      "do": "parallel",
+      "items": [
+       {
+        "do": "scale_to",
+        "object": "dot",
+        "to": [
+         0.815,
+         0.39
+        ],
+        "duration": 0.06,
+        "ease": "out_quad"
+       }
+      ]
+     },
+     {
+      "do": "scale_to",
+      "object": "dot",
+      "to": 0.5907,
+      "duration": 0.22,
+      "ease": "out_back"
+     },
+     {
+      "do": "parallel",
+      "items": [
+       {
+        "do": "move_to",
+        "object": "dot",
+        "to": [
+         742.42,
+         309.07
+        ],
+        "duration": 0.62,
+        "ease": "in_out_cubic"
+       },
+       {
+        "do": "scale_to",
+        "object": "dot",
+        "to": 1,
+        "duration": 0.62,
+        "ease": "in_out_cubic"
+       }
+      ]
+     },
+     {
+      "do": "marker",
+      "name": "seated"
+     },
+     {
+      "do": "pulse",
+      "object": "dot",
+      "scale": 1.4,
+      "duration": 0.34
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 1.78
+     },
+     {
+      "do": "rise_in",
+      "object": "word",
+      "each": 0.045,
+      "distance": 46,
+      "duration": 0.42
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 1.99
+     },
+     {
+      "do": "fade_in",
+      "object": "cap",
+      "duration": 0.01
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 1.99
+     },
+     {
+      "do": "fade_in",
+      "object": "stem",
+      "duration": 0.01
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 2.52
+     },
+     {
+      "do": "fold_out",
+      "object": "stem",
+      "duration": 0.32
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 2.94
+     },
+     {
+      "do": "parallel",
+      "items": [
+       {
+        "do": "arc_to",
+        "object": "word.4",
+        "to": [
+         804.7,
+         820
+        ],
+        "bend": 0.35,
+        "duration": 0.72,
+        "ease": "in_quad"
+       },
+       {
+        "do": "rotate_by",
+        "object": "word.4",
+        "degrees": -70,
+        "duration": 0.72,
+        "ease": "linear"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 2.97
+     },
+     {
+      "do": "parallel",
+      "items": [
+       {
+        "do": "arc_to",
+        "object": "word.5",
+        "to": [
+         919.1,
+         820
+        ],
+        "bend": 0.35,
+        "duration": 0.72,
+        "ease": "in_quad"
+       },
+       {
+        "do": "rotate_by",
+        "object": "word.5",
+        "degrees": 120,
+        "duration": 0.72,
+        "ease": "linear"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 3.0
+     },
+     {
+      "do": "parallel",
+      "items": [
+       {
+        "do": "arc_to",
+        "object": "word.6",
+        "to": [
+         932.7,
+         820
+        ],
+        "bend": 0.35,
+        "duration": 0.72,
+        "ease": "in_quad"
+       },
+       {
+        "do": "rotate_by",
+        "object": "word.6",
+        "degrees": -160,
+        "duration": 0.72,
+        "ease": "linear"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 3.03
+     },
+     {
+      "do": "parallel",
+      "items": [
+       {
+        "do": "arc_to",
+        "object": "word.7",
+        "to": [
+         1061.4,
+         820
+        ],
+        "bend": 0.35,
+        "duration": 0.72,
+        "ease": "in_quad"
+       },
+       {
+        "do": "rotate_by",
+        "object": "word.7",
+        "degrees": 200,
+        "duration": 0.72,
+        "ease": "linear"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 3.06
+     },
+     {
+      "do": "parallel",
+      "items": [
+       {
+        "do": "arc_to",
+        "object": "word.8",
+        "to": [
+         1183.0,
+         820
+        ],
+        "bend": 0.35,
+        "duration": 0.72,
+        "ease": "in_quad"
+       },
+       {
+        "do": "rotate_by",
+        "object": "word.8",
+        "degrees": -120,
+        "duration": 0.72,
+        "ease": "linear"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 3.18
+     },
+     {
+      "do": "sink_out",
+      "object": "word.0",
+      "distance": 54,
+      "duration": 0.26
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 3.58
+     },
+     {
+      "do": "rise_in",
+      "object": "title.1",
+      "distance": 70,
+      "duration": 0.42
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 3.22
+     },
+     {
+      "do": "morph",
+      "object": "cap",
+      "into": "title.0",
+      "duration": 0.62,
+      "ease": "in_out_cubic"
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 3.22
+     },
+     {
+      "do": "morph",
+      "object": "word.1",
+      "into": "title.2",
+      "duration": 0.62,
+      "ease": "in_out_cubic"
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 3.22
+     },
+     {
+      "do": "morph",
+      "object": "word.2",
+      "into": "title.3",
+      "duration": 0.62,
+      "ease": "in_out_cubic"
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 3.22
+     },
+     {
+      "do": "morph",
+      "object": "word.3",
+      "into": "title.4",
+      "duration": 0.62,
+      "ease": "in_out_cubic"
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 4.79
+     },
+     {
+      "do": "sink_out",
+      "object": "cap",
+      "distance": 70,
+      "duration": 0.42
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 4.83
+     },
+     {
+      "do": "sink_out",
+      "object": "title.1",
+      "distance": 70,
+      "duration": 0.42
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 4.87
+     },
+     {
+      "do": "sink_out",
+      "object": "word.1",
+      "distance": 70,
+      "duration": 0.42
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 4.91
+     },
+     {
+      "do": "sink_out",
+      "object": "word.2",
+      "distance": 70,
+      "duration": 0.42
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 4.95
+     },
+     {
+      "do": "sink_out",
+      "object": "word.3",
+      "distance": 70,
+      "duration": 0.42
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 0.9
+     },
+     {
+      "do": "fade_in",
+      "object": "cap1",
+      "duration": 0.35
+     },
+     {
+      "do": "wait",
+      "duration": 3.49
+     },
+     {
+      "do": "fade_out",
+      "object": "cap1",
+      "duration": 0.35
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 4.99
+     },
+     {
+      "do": "arc_to",
+      "object": "dot",
+      "to": [
+       250,
+       470
+      ],
+      "bend": -0.35,
+      "duration": 0.72,
+      "ease": "in_out_cubic"
+     },
+     {
+      "do": "wait",
+      "duration": 0.16
+     },
+     {
+      "do": "orbit",
+      "object": "dot",
+      "radius": 90,
+      "period": 1.6,
+      "count": 3
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 5.37
+     },
+     {
+      "do": "write_in",
+      "object": "ring",
+      "duration": 0.6
+     },
+     {
+      "do": "wait",
+      "duration": 4.2
+     },
+     {
+      "do": "fade_out",
+      "object": "ring",
+      "duration": 0.4
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 5.57
+     },
+     {
+      "do": "pop_in",
+      "object": "height",
+      "duration": 0.3
+     },
+     {
+      "do": "bob",
+      "object": "height",
+      "amplitude": 180,
+      "period": 1.6,
+      "count": 3
+     },
+     {
+      "do": "fade_out",
+      "object": "height",
+      "duration": 0.2
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 5.57
+     },
+     {
+      "do": "write_in",
+      "object": "euler",
+      "duration": 0.7
+     },
+     {
+      "do": "wait",
+      "duration": 0.45
+     },
+     {
+      "do": "morph",
+      "object": "euler",
+      "into": "euler-to",
+      "duration": 0.8,
+      "ease": "in_out_cubic"
+     },
+     {
+      "do": "fade_out",
+      "object": "euler",
+      "duration": 0.02
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 7.52
+     },
+     {
+      "do": "fade_in",
+      "object": "general",
+      "duration": 0.02
+     },
+     {
+      "do": "wait",
+      "duration": 0.45
+     },
+     {
+      "do": "morph",
+      "object": "general",
+      "into": "general-to",
+      "duration": 0.9,
+      "ease": "in_out_cubic"
+     },
+     {
+      "do": "wait",
+      "duration": 1.3
+     },
+     {
+      "do": "rise_out",
+      "object": "general",
+      "duration": 0.45
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 5.67
+     },
+     {
+      "do": "fade_in",
+      "object": "cap2",
+      "duration": 0.35
+     },
+     {
+      "do": "wait",
+      "duration": 4.0
+     },
+     {
+      "do": "fade_out",
+      "object": "cap2",
+      "duration": 0.35
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 9.92
+     },
+     {
+      "do": "color3_to",
+      "node": "sea",
+      "to": "#ffffff",
+      "duration": 0.7,
+      "ease": "in_out_quad"
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 10.67
+     },
+     {
+      "do": "scale_to",
+      "object": "dot",
+      "to": 0.05,
+      "duration": 0.22
+     },
+     {
+      "do": "fade_out",
+      "object": "dot",
+      "duration": 0.02
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 10.62
+     },
+     {
+      "do": "scale3_to",
+      "node": "spark",
+      "to": 1,
+      "duration": 0.25
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 10.77
+     },
+     {
+      "do": "place_to",
+      "node": "spark",
+      "to": [
+       0.4,
+       1.75,
+       0.3
+      ],
+      "duration": 1.9,
+      "ease": "in_out_cubic"
+     },
+     {
+      "do": "wait",
+      "duration": 2.2
+     },
+     {
+      "do": "place_to",
+      "node": "spark",
+      "to": [
+       0.62,
+       0.42,
+       0.12
+      ],
+      "duration": 1.8,
+      "ease": "in_out_cubic"
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 10.82
+     },
+     {
+      "do": "flow_to",
+      "node": "sea",
+      "form": {
+       "surface": {
+        "y": "0.34*sin(1.9*(x+-1.1t)+0.7*(z+0.5t))*cos(1.3*(z+0.5t))+0.16*sin(3.1*(x+-1.1t)-2.2*(z+0.5t))",
+        "x": [
+         -6.5,
+         6.5
+        ],
+        "z": [
+         -6,
+         4.5
+        ]
+       }
+      },
+      "duration": 1.7,
+      "ease": "in_out_cubic",
+      "sweep": 0.15
+     },
+     {
+      "do": "wait",
+      "duration": 0.55
+     },
+     {
+      "do": "flow_to",
+      "node": "sea",
+      "form": {
+       "torus": [
+        1.36,
+        0.48
+       ]
+      },
+      "duration": 1.45,
+      "swirl": 2.6,
+      "ease": "in_out_cubic"
+     },
+     {
+      "do": "wait",
+      "duration": 0.35
+     },
+     {
+      "do": "flow_to",
+      "node": "sea",
+      "form": {
+       "character": "man"
+      },
+      "duration": 1.6,
+      "swirl": 2.2,
+      "ease": "in_out_cubic"
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 10.82
+     },
+     {
+      "do": "camera_to",
+      "at": [
+       -3.2,
+       1.35,
+       5.6
+      ],
+      "look": [
+       0,
+       -0.1,
+       0
+      ],
+      "duration": 2.0,
+      "ease": "in_out_cubic"
+     },
+     {
+      "do": "camera_to",
+      "at": [
+       2.6,
+       1.7,
+       5.6
+      ],
+      "look": [
+       0,
+       0.1,
+       0
+      ],
+      "duration": 2.2,
+      "ease": "in_out_sine"
+     },
+     {
+      "do": "camera_to",
+      "at": [
+       0.5,
+       0.35,
+       5.0
+      ],
+      "look": [
+       -0.2,
+       -0.12,
+       0
+      ],
+      "duration": 2.0,
+      "ease": "in_out_cubic"
+     },
+     {
+      "do": "camera_to",
+      "at": [
+       0.9,
+       0.28,
+       3.7
+      ],
+      "look": [
+       0.1,
+       0.02,
+       0
+      ],
+      "duration": 1.9,
+      "ease": "in_out_sine"
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 10.87
+     },
+     {
+      "do": "fade_in",
+      "object": "cap3",
+      "duration": 0.35
+     },
+     {
+      "do": "wait",
+      "duration": 1.8
+     },
+     {
+      "do": "fade_out",
+      "object": "cap3",
+      "duration": 0.35
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 13.57
+     },
+     {
+      "do": "turn_to",
+      "node": "sea",
+      "to": {
+       "axis": [
+        1,
+        0,
+        0
+       ],
+       "degrees": 58
+      },
+      "duration": 1.4
+     },
+     {
+      "do": "wait",
+      "duration": 2.2
+     },
+     {
+      "do": "turn_to",
+      "node": "sea",
+      "to": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "duration": 0.6
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 15.37
+     },
+     {
+      "do": "color3_to",
+      "node": "sea",
+      "to": "#7c7c7c",
+      "duration": 1.2
+     },
+     {
+      "do": "wait",
+      "duration": 2.15
+     },
+     {
+      "do": "color3_to",
+      "node": "sea",
+      "to": "#ffffff",
+      "duration": 0.3
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 14.57
+     },
+     {
+      "do": "color3_to",
+      "node": "ground",
+      "to": "#ffffff",
+      "duration": 1.4
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 14.67
+     },
+     {
+      "do": "place_to",
+      "node": "man",
+      "to": [
+       -0.02,
+       -1.15,
+       0
+      ],
+      "duration": 3.2,
+      "ease": "linear"
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 15.57
+     },
+     {
+      "do": "fade_in",
+      "object": "cap4",
+      "duration": 0.35
+     },
+     {
+      "do": "wait",
+      "duration": 2.3
+     },
+     {
+      "do": "fade_out",
+      "object": "cap4",
+      "duration": 0.35
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 18.57
+     },
+     {
+      "do": "marker",
+      "name": "touch"
+     },
+     {
+      "do": "parallel",
+      "items": [
+       {
+        "do": "sequence",
+        "items": [
+         {
+          "do": "burst",
+          "node": "sea",
+          "from": "spark",
+          "speed": [
+           2.6,
+           1.8
+          ],
+          "gravity": 1.1,
+          "color": "#ff7a2e",
+          "duration": 0.72
+         },
+         {
+          "do": "flow_to",
+          "node": "sea",
+          "form": {
+           "text": {
+            "text": "any moment",
+            "height": 0.62
+           }
+          },
+          "duration": 1.4,
+          "swirl": 0.5,
+          "sweep": 0.35,
+          "ease": "in_out_cubic"
+         }
+        ]
+       },
+       {
+        "do": "sequence",
+        "items": [
+         {
+          "do": "wait",
+          "duration": 0.6
+         },
+         {
+          "do": "place_to",
+          "node": "spark",
+          "to": [
+           2.233,
+           -0.245,
+           0
+          ],
+          "duration": 1.2,
+          "ease": "in_out_cubic"
+         }
+        ]
+       },
+       {
+        "do": "sequence",
+        "items": [
+         {
+          "do": "wait",
+          "duration": 0.8
+         },
+         {
+          "do": "scale3_to",
+          "node": "spark",
+          "to": 0.55,
+          "duration": 1.0,
+          "ease": "in_out_cubic"
+         }
+        ]
+       },
+       {
+        "do": "camera_to",
+        "at": [
+         0.55,
+         0.2,
+         4.3
+        ],
+        "look": [
+         0.05,
+         -0.05,
+         0
+        ],
+        "duration": 2.2,
+        "ease": "in_out_sine"
+       },
+       {
+        "do": "flow_to",
+        "node": "ground",
+        "form": {
+         "sphere": 7
+        },
+        "duration": 1.9,
+        "swirl": 0.7,
+        "sweep": 0.15,
+        "ease": "out_quart"
+       },
+       {
+        "do": "scale3_to",
+        "node": "spark",
+        "to": 1.9,
+        "duration": 0.5,
+        "ease": "out_expo"
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 21.07
+     },
+     {
+      "do": "rewind",
+      "to": 0,
+      "duration": 3.3,
+      "ease": "in_out_cubic"
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 21.07
+     },
+     {
+      "do": "fade_to",
+      "object": "cap1",
+      "opacity": 0,
+      "duration": 0.1
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 21.07
+     },
+     {
+      "do": "fade_to",
+      "object": "cap2",
+      "opacity": 0,
+      "duration": 0.1
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 21.07
+     },
+     {
+      "do": "fade_to",
+      "object": "cap3",
+      "opacity": 0,
+      "duration": 0.1
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 21.07
+     },
+     {
+      "do": "fade_to",
+      "object": "cap4",
+      "opacity": 0,
+      "duration": 0.1
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 21.17
+     },
+     {
+      "do": "rise_in",
+      "object": "turned",
+      "each": 0.018,
+      "distance": 14,
+      "duration": 0.4
+     },
+     {
+      "do": "wait",
+      "duration": 2.0
+     },
+     {
+      "do": "fade_out",
+      "object": "turned",
+      "each": 0.01,
+      "duration": 0.35
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 21.07
+     },
+     {
+      "do": "parallel",
+      "items": [
+       {
+        "do": "fade_in",
+        "object": "rail",
+        "duration": 0.3
+       },
+       {
+        "do": "fade_in",
+        "object": "knob",
+        "duration": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 21.37
+     },
+     {
+      "do": "move_to",
+      "object": "knob",
+      "to": [
+       360,
+       650
+      ],
+      "duration": 3.0,
+      "ease": "in_out_cubic"
+     },
+     {
+      "do": "parallel",
+      "items": [
+       {
+        "do": "fade_out",
+        "object": "knob",
+        "duration": 0.3
+       },
+       {
+        "do": "fade_out",
+        "object": "rail",
+        "duration": 0.3
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 24.47
+     },
+     {
+      "do": "rise_in",
+      "object": "hello",
+      "each": 0.032,
+      "distance": 40,
+      "duration": 0.42
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 24.84
+     },
+     {
+      "do": "fade_in",
+      "object": "point",
+      "duration": 0.04
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 24.89
+     },
+     {
+      "do": "move_to",
+      "object": "point",
+      "to": [
+       665.705,
+       341.31
+      ],
+      "duration": 0.46,
+      "ease": "in_quad"
+     },
+     {
+      "do": "parallel",
+      "items": [
+       {
+        "do": "scale_to",
+        "object": "point",
+        "to": [
+         0.753,
+         0.36
+        ],
+        "duration": 0.06,
+        "ease": "out_quad"
+       }
+      ]
+     },
+     {
+      "do": "scale_to",
+      "object": "point",
+      "to": 0.5454,
+      "duration": 0.26,
+      "ease": "out_back"
+     },
+     {
+      "do": "wait",
+      "duration": 0.34
+     },
+     {
+      "do": "parallel",
+      "items": [
+       {
+        "do": "move_to",
+        "object": "point",
+        "to": [
+         742.42,
+         309.07
+        ],
+        "duration": 0.66,
+        "ease": "in_out_cubic"
+       },
+       {
+        "do": "scale_to",
+        "object": "point",
+        "to": 1,
+        "duration": 0.66,
+        "ease": "in_out_cubic"
+       }
+      ]
+     },
+     {
+      "do": "pulse",
+      "object": "point",
+      "scale": 1.4,
+      "duration": 0.34
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 25.77
+     },
+     {
+      "do": "fold_out",
+      "object": "hello.1",
+      "duration": 0.34
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 25.805
+     },
+     {
+      "do": "spin_out",
+      "object": "hello.2",
+      "duration": 0.34
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 25.84
+     },
+     {
+      "do": "rise_out",
+      "object": "hello.3",
+      "duration": 0.34
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 25.875
+     },
+     {
+      "do": "zoom_out",
+      "object": "hello.4",
+      "duration": 0.34
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 25.91
+     },
+     {
+      "do": "sink_out",
+      "object": "hello.9",
+      "duration": 0.34
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 25.945
+     },
+     {
+      "do": "spin_out",
+      "object": "hello.10",
+      "duration": 0.34
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 25.98
+     },
+     {
+      "do": "rise_out",
+      "object": "hello.11",
+      "duration": 0.34
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 26.015
+     },
+     {
+      "do": "zoom_out",
+      "object": "hello.12",
+      "duration": 0.34
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 26.05
+     },
+     {
+      "do": "fold_out",
+      "object": "hello.13",
+      "duration": 0.34
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 26.01
+     },
+     {
+      "do": "morph",
+      "object": "hello.0",
+      "into": "name.0",
+      "duration": 0.66,
+      "ease": "in_out_cubic"
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 26.01
+     },
+     {
+      "do": "morph",
+      "object": "hello.5",
+      "into": "name.1",
+      "duration": 0.66,
+      "ease": "in_out_cubic"
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 26.01
+     },
+     {
+      "do": "morph",
+      "object": "hello.6",
+      "into": "name.2",
+      "duration": 0.66,
+      "ease": "in_out_cubic"
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 26.01
+     },
+     {
+      "do": "morph",
+      "object": "hello.7",
+      "into": "name.3",
+      "duration": 0.66,
+      "ease": "in_out_cubic"
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 26.01
+     },
+     {
+      "do": "morph",
+      "object": "hello.8",
+      "into": "name.4",
+      "duration": 0.66,
+      "ease": "in_out_cubic"
+     }
+    ]
+   },
+   {
+    "do": "sequence",
+    "items": [
+     {
+      "do": "wait",
+      "duration": 26.81
+     },
+     {
+      "do": "rise_in",
+      "object": "line",
+      "each": 0.09,
+      "distance": 16,
+      "duration": 0.5
+     },
+     {
+      "do": "wait",
+      "duration": 1.1
+     }
+    ]
+   }
+  ]
+ }
+}

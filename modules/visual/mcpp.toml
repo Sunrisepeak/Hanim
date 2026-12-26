@@ -1,0 +1,71 @@
+# hanim.visual — the visual representation (L3, D-120; universal motion,
+# D-93): what a node drew, taken apart into
+# matter (pieces of its display list, each with whose it is and what it is
+# drawn under), two drawings of it matched (by node, by meaning, glyph by
+# glyph) and drawn between them as a pure function of time. Knows display
+# lists, not views: the view runtime gives each node marker its keys and
+# decides when a drawing changed; anything that draws a display list can
+# move between two of its drawings.
+#
+# hanim's bridge to mrender (D-327: a bridge between projects is the upper one's, in its modules/): with
+# hanim.render.vector, which records a program's frames into a display list, every tie of hanim to mrender is here.
+[package]
+namespace   = "sunrisepeak.hanim"
+name        = "visual"
+version     = "0.1.0"
+description = "Hanim's bridge to mrender: matter from display lists, morphs between two drawings, a program's frames recorded"
+license     = "Apache-2.0"
+platforms   = ["linux", "macos", "windows", "emscripten"]
+repo        = "https://github.com/Sunrisepeak/hanim"
+
+[package.metadata.openmui]
+primary-module = "hanim.visual"  # the package is sunrisepeak.hanim.visual; its module keeps the name (D-292)
+maturity = "stable"  # release plan §2.1: stable, preview or experimental (lint maturity)
+separate = "library: hanim's visual representations for hosts and studios"
+kind = "runtime"
+agent = { part = "sunrisepeak.hanim" }
+reexports = ["mlibs.geom", "mrender"]  # what its interface re-exports (lint module-closure): hanim.render.vector's
+
+[targets.hanim-visual]
+kind = "lib"
+
+[build]
+sources  = ["src/*.cppm", "src/*.cpp", "src/render/vector/*.cppm", "src/render/vector/*.cpp"]
+# Motion is a pure function of time, the same bits everywhere (D-87).
+cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
+
+[dependencies]
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+# hanim.visual reads objects; hanim.render.vector records a program's frames (it was the feature `render-vector`).
+sunrisepeak.hanim = { path = "../../.", default-features = false, features = ["program"] }
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "1ca5834f0179e89a52938f400b1a5f7900d90bf4" }
+
+[features]
+# An SVG drawing as one of hanim's objects (module hanim.svg; D-359): mlibs.svg's rendering tree mapped to parts, each
+# refusal said. Not a default: only an importer carries mlibs.svg.
+svg = { sources = ["src/svg/*.cppm", "src/svg/*.cpp"] }
+# A Lottie animation as hanim's (module hanim.lottie; D-359): mlibs.lottie's model mapped to keyed values and drawn at
+# any time, each refusal at its JSON pointer. Not a default: only a player or an importer carries mlibs.lottie.
+lottie = { sources = ["src/lottie/*.cppm", "src/lottie/*.cpp"] }
+
+[feature-deps.svg]
+mlibs.svg = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+
+[feature-deps.lottie]
+mlibs.lottie = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+
+# The files of tests/visual/ are one program, run a file at a time: one link of the closure for all of them. Files
+# directly in tests/ stay a program each: they count allocations with an operator new of their own.
+[test]
+programs = "directory"
+features = ["svg", "lottie"]  # tests/visual/svg_test.cpp, lottie_test.cpp
+
+[dev-dependencies]
+mcpplibs.mtest = "0.11.7"
+mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # tests/errors_test.cpp: the bridge's error codes
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "1ca5834f0179e89a52938f400b1a5f7900d90bf4", default-features = false }
+# shape_morph_test: a prepared morph drawn by the renderer, written out as pictures.
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+mcpplibs.os     = "0.4.24"

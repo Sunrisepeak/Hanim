@@ -1,0 +1,506 @@
+{
+  "doc": "Each capability's one owner (convergence plan §5.3 ①): lint `owner` refuses its signature anywhere else — the owner implements it, everyone else imports it. A capability gains a row here when it gains an owner. owner     the package that has it, and `use`: what to call instead paths     the owner's files, each `<repository>:<path>` (a path of that repository; design 2026-12-17 §5.1) (its sources and tests), where the signature belongs allow     others that keep their own, each with why; with `until`, a known duplicate: said and not counted until the change it names removes it pattern   a regular expression a line of a re-implementation matches, or together  expressions that all match within `window` lines (a shape) within    where the rule looks (every source when absent) skip      path parts the rule does not look in (tests, generated code) marker    a line carrying it is allowed (its reason written beside it); `OWNER-OK:` is every capability's strings   the signature is in literals (a protocol's constant, a format's keys): the rule reads the code with only its comments removed sample    a violation the lint's self-test plants and must catch",
+  "repeated": {
+    "doc": "lint `repeated` (D-431): two files may not hold 100 words of implementation alike; `except` names two path prefixes between which they stay, each with why.",
+    "except": [
+      {
+        "between": ["spec/src/", "mlibs:modules/base/geom/src/"],
+        "why": "the specification depends on the standard library alone: its geometry is its own (D-432)"
+      },
+      {
+        "between": ["showcase:apps/fighting/src/hud.cpp", "showcase:apps/fighting/src/select.cpp"],
+        "why": "the showcases are not adapted in this round (closing design §19)"
+      },
+      {
+        "between": ["showcase:apps/fighting/src/select.cpp", "showcase:apps/fighting/src/stage.cpp"],
+        "why": "the showcases are not adapted in this round (closing design §19)"
+      },
+      {
+        "between": ["showcase:apps/fighting/src/sound.cpp", "showcase:apps/widget-breakout/src/sound.cpp"],
+        "why": "the showcases are not adapted in this round (closing design §19)"
+      },
+      {
+        "between": ["showcase:apps/kiln/window/src/window.cpp", "showcase:apps/swarm/window/src/window.cpp"],
+        "why": "the showcases are not adapted in this round (closing design §19)"
+      }
+    ]
+  },
+  "capability": [
+    {
+      "name": "fnv1a",
+      "owner": "mlibs.hash",
+      "use": "mlibs::hash::Fnv1a, fnv1a, fnv1a32",
+      "paths": [
+        "mlibs:modules/base/utils/src/hash/",
+        "mlibs:modules/base/utils/tests/hash/"
+      ],
+      "allow": [
+        {
+          "path": "gongfu:src/",
+          "why": "gongfu's core takes the standard library alone (D-82)"
+        }
+      ],
+      "pattern": "0x100000001b3|0xcbf29ce484222325|\\b1469598103934665603[0-9]?|\\b1099511628211\\b|\\b16777619u?\\b|\\b2166136261u?\\b",
+      "ignore_case": true,
+      "sample": {
+        "path": "modules/ui/core/src/h.cpp",
+        "text": "std::uint64_t h = 0xcbf29ce484222325ull;"
+      },
+      "pattern_doc": "The offset bases and primes, 64- and 32-bit, in hex and decimal (and the 64-bit basis with its last digit lost, as copies had it)."
+    },
+    {
+      "name": "splitmix64-fdlibm",
+      "owner": "mlibs.math",
+      "use": "math::mix64, SplitMix64, det::",
+      "paths": [
+        "mlibs:modules/base/math/"
+      ],
+      "pattern": "0xbf58476d1ce4e5b9|0x94d049bb133111eb|6\\.93147180369123816490e-01|1\\.66666666666666019037e-01",
+      "ignore_case": true,
+      "sample": {
+        "path": "modules/ui/core/src/m.cpp",
+        "text": "z = (z ^ (z >> 30)) * 0xbf58476d1ce4e5b9ull;"
+      },
+      "pattern_doc": "splitmix64's finaliser and fdlibm's exp/log constants (D-87)."
+    },
+    {
+      "name": "flicks",
+      "owner": "mlibs.time",
+      "use": "mlibs::time::Flicks, flicks_per_second, Rate (D-110)",
+      "paths": [
+        "mlibs:modules/base/utils/src/time/",
+        "mlibs:modules/base/utils/tests/time/"
+      ],
+      "pattern": "\\b705'?600'?000\\b",
+      "sample": {
+        "path": "modules/ui/core/src/f.cpp",
+        "text": "using Flicks = std::int64_t; inline constexpr Flicks per_second = 705'600'000;"
+      }
+    },
+    {
+      "name": "oklab",
+      "owner": "sunrisepeak.hanim",
+      "use": "hanim::to_oklab, from_oklab, linear_to_oklab, oklab_to_linear",
+      "paths": [
+        "hanim:src/core/"
+      ],
+      "pattern": "0\\.4122214708|0\\.5363325363",
+      "sample": {
+        "path": "modules/ui/core/src/c.cpp",
+        "text": "const double l = 0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b;"
+      },
+      "pattern_doc": "Ottosson's linear-sRGB → LMS matrix, its first row."
+    },
+    {
+      "name": "handle",
+      "owner": "mlibs.memory",
+      "use": "mlibs::memory::Handle<Tag> (index, generation) or OwnedHandle<Tag> (owner, slot, generation), with the domain's tag (D-107)",
+      "paths": [
+        "mlibs:modules/base/memory/"
+      ],
+      "together": [
+        "\\bstd::uint(32|64)_t\\s+(index|owner)\\b",
+        "\\bstd::uint(32|64)_t\\s+generation\\b"
+      ],
+      "window": 3,
+      "skip": [
+        "tests"
+      ],
+      "sample": {
+        "path": "modules/ui/core/src/r.cppm",
+        "text": "struct Ref {\n    std::uint32_t index = 0;\n    std::uint32_t generation = 0;\n};"
+      },
+      "together_doc": "A struct of an index (or an owner) and a generation: the handle's shape."
+    },
+    {
+      "name": "motion",
+      "owner": "hanim (through a node's motion slots and a style's motion rules)",
+      "use": "the `motion` property and a style's motion rules: a component draws its state (universal motion, D-93)",
+      "paths": [],
+      "within": [
+        "omui:modules/components/"
+      ],
+      "skip": [
+        "tests",
+        "generated"
+      ],
+      "marker": "MOTION-OK:",
+      "pattern": "\\banimations\\(\\)|\\bengine\\(\\)\\s*\\.\\s*(drive|play)\\b|\\bspring_to\\s*\\(|\\btween_to\\s*\\(|\\.transition\\(\"motion\\.|\\bTransition::(tween|spring_with)\\b|\\bhanim::(Spring|Tween|Track|Set|Oscillator)\\b|\\bGlyphMotion::|\\bparts::Motion\\b",
+      "sample": {
+        "path": "modules/projects/omui/modules/components/base/src/t.cpp",
+        "text": "void Thumb::paint() { services().animations().spring_to(c_, now, 1, s); }"
+      },
+      "pattern_doc": "A component animating itself."
+    },
+    {
+      "name": "frame-budget-governor",
+      "owner": "mlibs.pipeline (mlibs.pipeline.govern)",
+      "use": "mlibs::pipeline::Governor with the owner's own ladders; another judgement is a Policy (D-178)",
+      "paths": [
+        "mlibs:modules/base/pipeline/"
+      ],
+      "skip": [
+        "generated"
+      ],
+      "pattern": "\\b(weighed|patience)\\b\\s*(=|\\{)\\s*\\d+|\\*\\s*3\\s*>=\\s*\\w+\\s*\\*\\s*2\\b.*budget|budget.*\\*\\s*3\\s*>=\\s*\\w+\\s*\\*\\s*2\\b",
+      "sample": {
+        "path": "modules/projects/meng/modules/game/runtime/src/adapt.cpp",
+        "text": "constexpr std::size_t weighed = 30;   // frames weighed before lowering"
+      },
+      "pattern_doc": "A governor's own numbers (frames weighed before lowering, frames of patience before raising) or its two-in-three test against a budget: a second governor of frame budgets."
+    },
+    {
+      "name": "websocket-handshake",
+      "owner": "mlibs.http",
+      "use": "mlibs::http's WebSocket client and server (RFC 6455)",
+      "paths": [
+        "mlibs:modules/base/http/"
+      ],
+      "allow": [
+        {
+          "path": "mlibs:modules/base/utils/tests/hash/",
+          "why": "mlibs.hash's SHA-1 vector is RFC 6455's own example"
+        }
+      ],
+      "pattern": "258EAFA5-E914-47DA-95CA-C5AB0DC85B11",
+      "ignore_case": true,
+      "strings": true,
+      "pattern_doc": "RFC 6455's handshake GUID: a WebSocket client or server computes Sec-WebSocket-Accept with it.",
+      "sample": {
+        "path": "modules/ui/core/src/ws.cpp",
+        "text": "const std::string guid = \"258EAFA5-E914-47DA-95CA-C5AB0DC85B11\";"
+      }
+    },
+    {
+      "name": "statechart",
+      "owner": "mlibs.statechart",
+      "use": "mlibs::statechart's machines (hierarchical and parallel states, typed inputs; a run is a function of its input timeline); hanim's `machine` feature for animation states",
+      "paths": [
+        "mlibs:modules/base/statechart/"
+      ],
+      "pattern": "\\b(class|struct)\\s+\\w*(StateMachine|Statechart)\\b",
+      "pattern_doc": "A type named a state machine or statechart.",
+      "sample": {
+        "path": "modules/ui/core/src/door.cpp",
+        "text": "struct DoorStateMachine { int state = 0; };"
+      }
+    },
+    {
+      "name": "script-host",
+      "owner": "mlibs.ts",
+      "use": "mlibs::ts::Host: a context with its module graph, limits and errors; an owner adds its functions and modules",
+      "paths": [
+        "mlibs:modules/base/ts/"
+      ],
+      "pattern": "\\bJS_(NewRuntime|NewContext(Raw)?|SetModuleLoaderFunc)\\b",
+      "pattern_doc": "A script engine set up again.",
+      "sample": {
+        "path": "modules/projects/omui/modules/sdk/src/macro.cpp",
+        "text": "JSRuntime* runtime = JS_NewRuntime();"
+      }
+    },
+    {
+      "name": "input-model",
+      "owner": "mlibs.input",
+      "use": "mlibs::input's events, keys, chords, gamepads and bindings: a host fills them, an interface and a game read them",
+      "paths": [
+        "mlibs:modules/base/input/"
+      ],
+      "pattern": "\\benum\\s+class\\s+(Key|KeyCode|MouseButton|Gamepad(Button|Axis))\\b|\\bstruct\\s+(Key|Wheel|Pointer|Gamepad)Event\\b|\\bclass\\s+GamepadReader\\b",
+      "pattern_doc": "A key, a button or an event of a device named again.",
+      "sample": {
+        "path": "modules/projects/meng/modules/game/arcade/src/pad.cppm",
+        "text": "enum class GamepadButton : std::uint8_t { south, east };"
+      }
+    },
+    {
+      "name": "hash-chain",
+      "owner": "mlibs.hash",
+      "use": "mlibs::hash's append-only chain and its verification",
+      "paths": [
+        "mlibs:modules/base/utils/src/hash/",
+        "mlibs:modules/base/utils/tests/hash/"
+      ],
+      "pattern": "hash_?chain|\\bprev(ious)?_hash\\b",
+      "ignore_case": true,
+      "pattern_doc": "A chain of hashes: each entry holding its predecessor's hash.",
+      "sample": {
+        "path": "modules/ui/core/src/log.cpp",
+        "text": "struct Entry { std::uint64_t previous_hash = 0; };"
+      }
+    },
+    {
+      "name": "fft",
+      "owner": "mlibs.signal",
+      "use": "mlibs::signal's transforms (FFT through mwrap's pocketfft)",
+      "paths": [
+        "mlibs:modules/base/signal/"
+      ],
+      "pattern": "\\b[ir]?fft\\w*\\s*\\(|cooley.?tukey",
+      "ignore_case": true,
+      "pattern_doc": "A fast Fourier transform: a function named fft, rfft or ifft, or the Cooley–Tukey scheme.",
+      "sample": {
+        "path": "modules/ui/core/src/spectrum.cpp",
+        "text": "void fft(std::span<float> values);"
+      }
+    },
+    {
+      "name": "svg-read",
+      "owner": "mlibs.svg",
+      "use": "mlibs::svg's document model and reader (writing SVG stays with each renderer)",
+      "paths": [
+        "mlibs:modules/base/svg/"
+      ],
+      "pattern": "\\b(parse|read|load)_?svg\\w*\\s*\\(",
+      "ignore_case": true,
+      "pattern_doc": "An SVG reader's entry: a function that parses, reads or loads SVG.",
+      "sample": {
+        "path": "modules/ui/core/src/icon.cpp",
+        "text": "auto document = parse_svg(text);"
+      }
+    },
+    {
+      "name": "lottie-format",
+      "owner": "mlibs.lottie",
+      "use": "mlibs::lottie's model, reader and writer (hanim maps the model; it does not read the JSON)",
+      "paths": [
+        "mlibs:modules/base/lottie/"
+      ],
+      "together": [
+        "\"ty\"",
+        "\"ks\""
+      ],
+      "window": 3,
+      "strings": true,
+      "together_doc": "A Lottie layer's keys: its type and its transform, read or written within three lines.",
+      "sample": {
+        "path": "modules/ui/core/src/layer.cpp",
+        "text": "auto layer = parse(R\"({\"ty\":4,\"ks\":{}})\");"
+      }
+    },
+    {
+      "name": "crypto-primitives",
+      "owner": "mlibs.crypto",
+      "use": "mlibs::crypto's keys, signatures (Ed25519), AEAD and its Noise channel, over mwrap's libsodium and noise-c",
+      "paths": [
+        "mlibs:modules/base/crypto/"
+      ],
+      "pattern": "ed25519|x25519|curve25519|chacha20|poly1305|xsalsa20",
+      "ignore_case": true,
+      "pattern_doc": "A primitive of modern public-key and authenticated encryption, by its name.",
+      "sample": {
+        "path": "modules/ui/core/src/sign.cpp",
+        "text": "auto signature = ed25519_sign(message, key);"
+      }
+    },
+    {
+      "name": "source-write-back",
+      "owner": "mlibs.ts",
+      "use": "mlibs::ts::source::place, set, insert, remove, move; with_member, with_item, without_item by a container's token",
+      "paths": [
+        "mlibs:modules/base/ts/src/source.cppm",
+        "mlibs:modules/base/ts/src/source.cpp",
+        "mlibs:modules/base/ts/tests/source_test.cpp"
+      ],
+      "pattern": "std::expected<std::string,\\s*std::string>\\s+(set|insert|remove|move)\\s*\\(\\s*std::string_view\\s+\\w+,\\s*std::string_view\\s+\\w*pointer",
+      "sample": {
+        "path": "modules/ui/core/src/e.cpp",
+        "text": "std::expected<std::string, std::string> set(std::string_view text, std::string_view pointer, std::string_view value) {"
+      },
+      "pattern_doc": "A function that changes a document's text at a JSON pointer: where a value is written and how it changes are mlibs.ts:source's (D-389); a rule over it (hanim's documents have no null values) calls it."
+    },
+    {
+      "name": "expression-text",
+      "owner": "mlibs.expr",
+      "strings": true,
+      "use": "mlibs::expr::parse, the tree (Expr, Node, Op, Scalar), text(), references(), Diagnostic; a reader lowers the tree to its own evaluation",
+      "paths": [
+        "mlibs:modules/base/expr/"
+      ],
+      "pattern": "\\{\\s*\">=\",\\s*\\w+::\\w+\\s*\\}",
+      "pattern_doc": "A table of comparison operators a hand-written expression parser reads (`{\">=\", Compare::greater_equal}`): an expression's text is mlibs.expr's (D-389), its readers lower the tree.",
+      "sample": {
+        "path": "modules/ui/core/src/rule.cpp",
+        "text": "static constexpr std::array operators{{{\">=\", Compare::greater_equal}, {\"<=\", Compare::less_equal}}};"
+      }
+    },
+    {
+      "name": "quantile",
+      "owner": "mlibs.stats",
+      "use": "mlibs::stats::quantile, quantile_of, summary, pacing",
+      "paths": [
+        "mlibs:modules/base/utils/src/stats/",
+        "mlibs:modules/base/utils/tests/stats/"
+      ],
+      "pattern": "\\b(percentile|quantile)\\s*\\(\\s*(const\\s+)?std::(vector|span)<|size\\(\\)\\s*\\*\\s*9[059]\\s*/\\s*100|0?\\.9[59]\\s*\\*\\s*static_cast<double>\\([\\w.]+size\\(\\)|size\\(\\)\\s*\\*\\s*0?\\.9[59]",
+      "pattern_doc": "A quantile worked out in place: a function named so over values, or a sample taken by a share of their count. One algorithm (the nearest rank, D-403), so that two tools' p99 are the same number.",
+      "sample": {
+        "path": "modules/ui/core/src/pace.cpp",
+        "text": "const double p99 = values[std::min(values.size() - 1, values.size() * 99 / 100)];"
+      }
+    },
+    {
+      "name": "shape-for-a-view",
+      "owner": "mlibs.geom",
+      "use": "mlibs::geom::shape_of (a form, a region with a thickness), asked for a view by mrender.mesh's Shapes; to a file, mesh_of(region, thickness, within)",
+      "paths": [
+        "mlibs:modules/base/geom/"
+      ],
+      "within": [
+        "mrender:",
+        "hanim:",
+        "omui:",
+        "meng:",
+        "mstudio:",
+        "gongfu:"
+      ],
+      "skip": [
+        "tests",
+        "cts",
+        "generated"
+      ],
+      "pattern": "\\bgeom::(sphere|cylinder)\\s*\\(",
+      "pattern_doc": "A bent surface cut into a fixed number of pieces: a polygon as soon as it is looked at closely (D-415). A shape is cut for the view that sees it, in one place.",
+      "sample": {
+        "path": "modules/projects/meng/modules/game/runtime/src/look.cpp",
+        "text": "const geom::Mesh head = geom::sphere(0.5f, 16, 32);"
+      }
+    },
+    {
+      "name": "outlines-combined",
+      "owner": "mlibs.geom",
+      "use": "mlibs::geom::combine of regions: exact edges, names kept; Clipper2 for offsets alone",
+      "paths": [
+        "mlibs:modules/base/geom/"
+      ],
+      "skip": [
+        "generated"
+      ],
+      "pattern": "\\bClipper(64|D|Offset)\\b|\\bBooleanOp\\s*\\(",
+      "pattern_doc": "Outlines of the plane combined some other way than as regions.",
+      "sample": {
+        "path": "modules/projects/omui/modules/components/canvas/src/lasso.cpp",
+        "text": "const auto both = Clipper2Lib::BooleanOp(ClipType::Union, FillRule::NonZero, one, other);"
+      }
+    },
+    {
+      "name": "edit-distance",
+      "owner": "mlibs.names",
+      "use": "mlibs::names::distance, nearest",
+      "paths": [
+        "mlibs:modules/base/utils/src/names/"
+      ],
+      "pattern": "std::min\\(\\{[^}]*\\+ 1,[^}]*\\+ 1,",
+      "pattern_doc": "The dynamic programme of edits between two names: one row is one less, one left is one less.",
+      "sample": {
+        "path": "modules/ui/core/src/near.cpp",
+        "text": "row[j] = std::min({row[j] + 1, row[j - 1] + 1, diagonal + cost});"
+      }
+    },
+    {
+      "name": "utf8-append",
+      "owner": "mlibs.utf8",
+      "use": "mlibs::utf8::append",
+      "paths": [
+        "mlibs:modules/base/utils/src/utf8/"
+      ],
+      "allow": [
+        {
+          "path": "mlibs:modules/content/markdown/src/from_html.cpp",
+          "why": "a character reference written as md4c-html writes it, surrogates and all: the parity the reader is held to"
+        }
+      ],
+      "pattern": "0xf0\\s*\\|\\s*\\(+\\s*\\w+\\s*>>\\s*18",
+      "ignore_case": true,
+      "pattern_doc": "The first byte of a four-byte UTF-8 sequence made from a code point.",
+      "sample": {
+        "path": "modules/ui/core/src/bytes.cpp",
+        "text": "out += static_cast<char>(0xF0 | (cp >> 18));"
+      }
+    },
+    {
+      "name": "json-quoting",
+      "owner": "mlibs.quote",
+      "use": "mlibs::quote::json",
+      "strings": true,
+      "paths": [
+        "mlibs:modules/base/utils/src/quote/"
+      ],
+      "allow": [
+        {"path": "mlibs:modules/base/expr/src/ast.cpp", "why": "the expression language's own string syntax (\\xNN for what does not print), read back by its parser: not JSON"},
+        {"path": "omui:apps/omui-gen/src/model.cpp", "why": "a C++ string literal written, not JSON"},
+        {"path": "spec/src/value.cpp", "why": "the specification's own, which depends on the standard library alone"}
+      ],
+      "pattern": "case '\"':\\s*out \\+= \"\\\\\\\\\\\\\"\"|\\\\\\\\u\\{:04[xX]\\}",
+      "pattern_doc": "A text escaped for JSON by hand: the quote's case, or a control character as \\u and four digits.",
+      "sample": {
+        "path": "modules/ui/core/src/said.cpp",
+        "text": "case '\"': out += \"\\\\\\\"\"; break;"
+      }
+    },
+    {
+      "name": "css-colour-names",
+      "owner": "mlibs.geom",
+      "use": "mlibs::geom::css_color",
+      "strings": true,
+      "paths": [
+        "mlibs:modules/base/geom/"
+      ],
+      "pattern": "\"aliceblue\"\\s*,\\s*0x",
+      "pattern_doc": "A table of CSS colour names and their values.",
+      "sample": {
+        "path": "modules/ui/core/src/names.cpp",
+        "text": "{\"aliceblue\", 0xf0f8ff},"
+      }
+    },
+    {
+      "name": "display-curve",
+      "owner": "mlibs.math",
+      "use": "mlibs::math::color::linear_of_display, display_of_linear, linear_of_byte, byte_of_linear",
+      "paths": [
+        "mlibs:modules/base/math/"
+      ],
+      "allow": [
+        {
+          "path": "mstudio:examples/plugins/contrast/colour.ts",
+          "why": "a plugin's example in TypeScript, which calls no C++"
+        }
+      ],
+      "pattern": "0\\.04045|0\\.0031308",
+      "pattern_doc": "The sRGB curve's breakpoint, either way.",
+      "sample": {
+        "path": "modules/ui/core/src/shade.cpp",
+        "text": "return c <= 0.04045 ? c / 12.92 : std::pow((c + 0.055) / 1.055, 2.4);"
+      }
+    },
+    {
+      "name": "hex-colour-text",
+      "owner": "mlibs.geom",
+      "use": "mlibs::geom::hex_text, Color::parse",
+      "strings": true,
+      "paths": [
+        "mlibs:modules/base/geom/"
+      ],
+      "allow": [
+        {
+          "path": "mstudio:tools/devtools/src/eval_film.cpp",
+          "why": "bytes read from a picture, said as they are"
+        },
+        {
+          "path": "mstudio:apps/mstudio/tests/cli/acceptance_test.cpp",
+          "why": "a test's colour made of a number"
+        },
+        {
+          "path": "omui:examples/05-contrast/src/contrast.cpp",
+          "why": "a teaching example that does its own colour arithmetic"
+        }
+      ],
+      "pattern": "#\\{:02[xX]\\}\\{:02[xX]\\}\\{:02[xX]\\}",
+      "pattern_doc": "A colour written as #rrggbb by hand.",
+      "sample": {
+        "path": "modules/ui/core/src/said.cpp",
+        "text": "return std::format(\"#{:02x}{:02x}{:02x}\", red, green, blue);"
+      }
+    }
+  ]
+}

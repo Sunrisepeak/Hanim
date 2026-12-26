@@ -1,0 +1,25 @@
+{
+  "about": "What a page downloads to play hanim's animations (check size): sunrisepeak.hanim.player built for wasm32-emscripten as the measure is (-O2, its functions named; the names section left out). The npm package ships the web profile's -Oz and LTO: 1,706,756 B, 627,965 B gzip, against 939,774 and 387,563 B for Rive's lite runtime (2.61.0) — behind. Bytes.",
+  "budgets": [
+    {
+      "metric": "wasm.shipped",
+      "max": 2995000,
+      "why": "2,721,879 B (2026-12-22), held with a tenth over; 3,336,000 B while the page carried an agent's session (its catalog's description, search and record): an operation is asked directly, and the catalog is a JSON file of the package"
+    },
+    {
+      "metric": "wasm.code",
+      "max": 2631000,
+      "why": "2,391,708 B (2026-12-22): the standard library 13% (std::format and the locales it brings), hanim's programs 9%, the reader 9%, nlohmann.json 6%, Lottie's reader and its mapping 12%, the state charts 4%, expressions 3%, the raster 3%. The next lever is std::format out of the reader's messages (mlibs.message, as tests/size/yard did: about 368 KB)"
+    },
+    {
+      "metric": "wasm.data",
+      "max": 351000,
+      "why": "319,119 B (2026-12-22): 75 KB of it the text of mrender.vector's effects as WGSL and GLSL, which the page's CPU drawing never compiles; the registry the raster asks holds both"
+    },
+    {
+      "metric": "js.bytes",
+      "max": 90000,
+      "why": "82,069 B (2026-12-22): Emscripten's runtime unminified; the package's own is 33,452 B"
+    }
+  ]
+}

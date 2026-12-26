@@ -1,0 +1,345 @@
+%%% control-points-clamping-1.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Control points clamping (1)</title>
+
+    <g id="g1" fill="none" stroke="green" stroke-linejoin="bevel">
+        <path id="path1" d="M 175 15 C 175 30 175.1 175 175 175 H 15" stroke-width="20"/>
+        <path id="path2" d="M 140 15 C 140 30 140.1 140 140 140 H 15" stroke-width="10"/>
+        <path id="path3" d="M 120 15 C 120 30 120.1 115 120 115 H 15" stroke-width="5"/>
+        <path id="path4" d="M 100 15 C 100 30 100.1  95 100  95 H 15" stroke-width="2.5"/>
+        <path id="path5" d="M 85 15  C  85 30  85.1  80  85  80 H 15" stroke-width="1"/>
+        <path id="path6" d="M 70 15  C  70 30  70.1  65  70  65 H 15" stroke-width=".5"/>
+    </g>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% control-points-clamping-2.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Control points clamping (2)</title>
+
+    <path id="path1" fill="none" stroke="green" stroke-linecap="round" stroke-linejoin="round"
+          stroke-width="30"
+          d="M 170 30 L 30.553378 99.048418
+             C 30.563658 99.066835 30.546308 99.280724 30.557592 99.305282 L 170 170"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% currentColor-without-a-parent.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`currentColor` without a parent</title>
+    <desc>
+        `stroke` should be set to a UA-defined color (usually black)
+        and not to a default value, which is `none`.
+    </desc>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="none"
+          stroke="currentColor" stroke-width="3"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% funcIRI-to-unsupported-element.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>FuncIRI to unsupported element</title>
+    <desc>Nothing should be rendered</desc>
+
+    <defs id="defs1">
+        <rect id="rect1" x="20" y="20" width="160" height="160"/>
+    </defs>
+    <rect id="rect2" x="20" y="20" width="160" height="160" fill="none"
+            stroke="url(#circle1)" stroke-width="3"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% gradient-with-objectBoundingBox-and-fallback-on-lines.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Gradient with `objectBoundingBox` and fallback on lines</title>
+    <desc>
+        Horizontal and vertical lines cannot be linked to the painting server
+        with `objectBoundingBox` units.
+    </desc>
+
+    <linearGradient id="lg1" gradientUnits="objectBoundingBox">
+        <stop id="stop1" offset="0" stop-color="#f00"/>
+        <stop id="stop2" offset="1" stop-color="#f10"/>
+    </linearGradient>
+
+    <radialGradient id="rg1" gradientUnits="objectBoundingBox">
+        <stop id="stop1" offset="0" stop-color="#f00"/>
+        <stop id="stop2" offset="1" stop-color="#f10"/>
+    </radialGradient>
+
+    <!-- vertical line -->
+    <line id="line2" x1="100" y1="20" x2="100" y2="180" stroke="url(#lg1) green" stroke-width="3"/>
+
+    <!-- horizontal line -->
+    <line id="line4" x1="20" y1="100" x2="180" y2="100" stroke="url(#rg1) green" stroke-width="3"/>
+
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% gradient-with-objectBoundingBox-on-path-without-a-bbox-1.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Gradient with `objectBoundingBox` on path without a bbox (1)</title>
+
+    <linearGradient id="lg1" gradientUnits="objectBoundingBox">
+        <stop id="stop1" offset="0" stop-color="#f00"/>
+        <stop id="stop2" offset="1" stop-color="#f10"/>
+    </linearGradient>
+
+    <radialGradient id="rg1" gradientUnits="objectBoundingBox">
+        <stop id="stop1" offset="0" stop-color="#f00"/>
+        <stop id="stop2" offset="1" stop-color="#f10"/>
+    </radialGradient>
+
+    <!-- vertical line -->
+    <!-- should not be covered -->
+    <line id="line1" x1="100" y1="20" x2="100" y2="180" stroke="green" stroke-width="3"/>
+    <!-- should be removed -->
+    <path id="path1" d="M 100 20 L 100 180" stroke="url(#lg1)" stroke-width="3"/>
+
+    <!-- horizontal line -->
+    <!-- should not be covered -->
+    <line id="line2" x1="20" y1="100" x2="180" y2="100" stroke="green" stroke-width="3"/>
+    <!-- should be removed -->
+    <path id="path2" d="M 20 100 L 180 100" stroke="url(#rg1)" stroke-width="3"/>
+
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% gradient-with-objectBoundingBox-on-path-without-a-bbox-2.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Gradient with `objectBoundingBox` on path without a bbox (2)</title>
+
+    <linearGradient id="lg1" gradientUnits="objectBoundingBox">
+        <stop id="stop1" offset="0" stop-color="#f00"/>
+        <stop id="stop2" offset="1" stop-color="#f10"/>
+    </linearGradient>
+
+    <radialGradient id="rg1" gradientUnits="objectBoundingBox">
+        <stop id="stop1" offset="0" stop-color="#f00"/>
+        <stop id="stop2" offset="1" stop-color="#f10"/>
+    </radialGradient>
+
+    <!-- vertical line -->
+    <!-- should not be covered -->
+    <line id="line1" x1="100" y1="20" x2="100" y2="180" stroke="green" stroke-width="3"/>
+    <!-- should be removed -->
+    <path id="path1" d="M 100 20 C 100 40 100 160 100 180" stroke="url(#lg1)" stroke-width="3"/>
+
+    <!-- horizontal line -->
+    <!-- should not be covered -->
+    <line id="line2" x1="20" y1="100" x2="180" y2="100" stroke="green" stroke-width="3"/>
+    <!-- should be removed -->
+    <path id="path2" d="M 20 100 C 40 100 160 100 180 100" stroke="url(#rg1)" stroke-width="3"/>
+
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% gradient-with-objectBoundingBox-on-shape-without-a-bbox.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Gradient with `objectBoundingBox` on shape without a bbox</title>
+
+    <linearGradient id="lg1" gradientUnits="objectBoundingBox">
+        <stop id="stop1" offset="0" stop-color="#f00"/>
+        <stop id="stop2" offset="1" stop-color="#f10"/>
+    </linearGradient>
+
+    <radialGradient id="rg1" gradientUnits="objectBoundingBox">
+        <stop id="stop1" offset="0" stop-color="#f00"/>
+        <stop id="stop2" offset="1" stop-color="#f10"/>
+    </radialGradient>
+
+    <!-- vertical line -->
+    <!-- should not be covered -->
+    <line id="line1" x1="100" y1="20" x2="100" y2="180" stroke="green" stroke-width="3"/>
+    <!-- should be removed -->
+    <line id="line2" x1="100" y1="20" x2="100" y2="180" stroke="url(#lg1)" stroke-width="3"/>
+
+    <!-- horizontal line -->
+    <!-- should not be covered -->
+    <line id="line3" x1="20" y1="100" x2="180" y2="100" stroke="green" stroke-width="3"/>
+    <!-- should be removed -->
+    <line id="line4" x1="20" y1="100" x2="180" y2="100" stroke="url(#rg1)" stroke-width="3"/>
+
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% linear-gradient-on-text.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     font-family="Noto Sans" font-size="60">
+    <title>Linear gradient on text</title>
+
+    <linearGradient id="lg1">
+        <stop id="stop1" offset="0" stop-color="white"/>
+        <stop id="stop2" offset="1" stop-color="black"/>
+    </linearGradient>
+    <text id="text1" x="100" y="110" text-anchor="middle" fill="none"
+          stroke="url(#lg1)" stroke-width="4">Text</text>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% linear-gradient.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Linear gradient</title>
+
+    <linearGradient id="lg1">
+        <stop id="stop1" offset="0" stop-color="white"/>
+        <stop id="stop2" offset="1" stop-color="black"/>
+    </linearGradient>
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="none"
+          stroke="url(#lg1)" stroke-width="3"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% line-as-curve-1.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Line as curve (1)</title>
+
+    <path id="path1" fill="none" stroke="green" stroke-width="20"
+          d="M 20 160 C 20.0001 160 160 20 160.0001 20"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% line-as-curve-2.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Line as curve (2)</title>
+
+    <path id="path1" fill="none" stroke="green" stroke-width="20"
+          d="M 20 160 C 20.1 160 160 20 160.1 20"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% named-color.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Named color</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="none"
+          stroke="green" stroke-width="3"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% none.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`none`</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="none"
+          stroke="none" stroke-width="3"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% pattern-on-text.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     font-family="Noto Sans" font-size="80">
+    <title>Pattern on text</title>
+
+    <pattern id="patt1" patternUnits="userSpaceOnUse" width="20" height="20">
+        <rect id="rect1" x="0" y="0" width="10" height="10" fill="grey"/>
+        <rect id="rect2" x="10" y="10" width="10" height="10" fill="green"/>
+    </pattern>
+    <text id="text1" x="100" y="110" text-anchor="middle" fill="black"
+          stroke="url(#patt1)" stroke-width="5">Text</text>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% pattern.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Pattern</title>
+
+    <pattern id="patt1" patternUnits="userSpaceOnUse" width="20" height="20">
+        <rect id="rect1" x="0" y="0" width="10" height="10" fill="grey"/>
+        <rect id="rect2" x="10" y="10" width="10" height="10" fill="green"/>
+    </pattern>
+    <rect id="rect3" x="20" y="20" width="160" height="160" fill="none"
+            stroke="url(#patt1)" stroke-width="3"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% pattern-with-objectBoundingBox-fallback-on-zero-bbox-shape.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Pattern with `objectBoundingBox` fallback on zero bbox shape</title>
+
+    <pattern id="patt1" gradientUnits="objectBoundingBox">
+        <rect id="rect1" width="50" height="50" fill="red"/>
+    </pattern>
+
+    <!-- vertical line -->
+    <line id="line2" x1="100" y1="20" x2="100" y2="180"
+          stroke="url(#patt1) green" stroke-width="3"/>
+
+    <!-- horizontal line -->
+    <line id="line4" x1="20" y1="100" x2="180" y2="100"
+          stroke="url(#patt1) green" stroke-width="3"/>
+
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% pattern-with-objectBoundingBox-on-zero-bbox-shape.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Pattern with `objectBoundingBox` on zero bbox shape</title>
+
+    <pattern id="patt1" gradientUnits="objectBoundingBox">
+        <rect id="rect1" width="50" height="50" fill="red"/>
+    </pattern>
+
+    <!-- vertical line -->
+    <!-- should not be covered -->
+    <line id="line1" x1="100" y1="20" x2="100" y2="180" stroke="green" stroke-width="3"/>
+    <!-- should be removed -->
+    <line id="line2" x1="100" y1="20" x2="100" y2="180" stroke="url(#patt1)" stroke-width="3"/>
+
+    <!-- horizontal line -->
+    <!-- should not be covered -->
+    <line id="line3" x1="20" y1="100" x2="180" y2="100" stroke="green" stroke-width="3"/>
+    <!-- should be removed -->
+    <line id="line4" x1="20" y1="100" x2="180" y2="100" stroke="url(#patt1)" stroke-width="3"/>
+
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% radial-gradient-on-text.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     font-family="Noto Sans" font-size="60">
+    <title>Radial gradient on text</title>
+
+    <radialGradient id="rg1">
+        <stop id="stop1" offset="0" stop-color="white"/>
+        <stop id="stop2" offset="1" stop-color="black"/>
+    </radialGradient>
+    <text id="text1" x="100" y="110" text-anchor="middle" fill="none"
+          stroke="url(#rg1)" stroke-width="4">Text</text>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% radial-gradient.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Radial gradient</title>
+
+    <radialGradient id="rg1" r="1">
+        <stop id="stop1" offset="0" stop-color="white"/>
+        <stop id="stop2" offset="1" stop-color="black"/>
+    </radialGradient>
+    <rect id="rect1" x="30" y="30" width="140" height="140" fill="none"
+          stroke="url(#rg1)" stroke-width="20"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
