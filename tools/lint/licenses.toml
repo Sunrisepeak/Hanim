@@ -92,6 +92,12 @@
 "compat.mimalloc" = ["MIT"]
 "mcpp.plugins" = ["Apache-2.0"]
 "openlifa.openas" = ["Apache-2.0", "CC-BY-SA-4.0"]
+"openlifa.openhal" = ["Apache-2.0", "CC-BY-SA-4.0"]
+"openlifa.opensal" = ["Apache-2.0", "CC-BY-SA-4.0"]
+"khronos.vulkan-hpp" = ["Apache-2.0", "MIT"]
+"compat.vulkan" = ["Apache-2.0"]
+"compat.vulkan-headers" = ["Apache-2.0", "MIT"]
+"compat.vulkan-runtime" = ["Apache-2.0"]
 "openlifa.openmui" = ["Apache-2.0", "CC-BY-SA-4.0"]
 "taskflow.taskflow" = ["MIT"]
 
