@@ -40,7 +40,7 @@ mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa
 mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }
 # hanim.visual reads objects; hanim.render.vector records a program's frames (it was the feature `render-vector`).
 sunrisepeak.hanim = { path = "../../.", default-features = false, features = ["program"] }
-mrender = { git = "https://github.com/meng-engine/mrender", rev = "d94740b001ac184106c5ea34f21c6bd3bd5bd830" }
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "59ed3dc4ac58290485b7248117c1beeb541f285d" }
 
 [features]
 # An SVG drawing as one of hanim's objects (module hanim.svg; D-359): mlibs.svg's rendering tree mapped to parts, each
@@ -65,7 +65,7 @@ features = ["svg", "lottie"]  # tests/visual/svg_test.cpp, lottie_test.cpp
 [dev-dependencies]
 mcpplibs.mtest = "0.11.7"
 mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }  # tests/errors_test.cpp: the bridge's error codes
-mrender = { git = "https://github.com/meng-engine/mrender", rev = "d94740b001ac184106c5ea34f21c6bd3bd5bd830", default-features = false }
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "59ed3dc4ac58290485b7248117c1beeb541f285d", default-features = false }
 # shape_morph_test: a prepared morph drawn by the renderer, written out as pictures.
 mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }
 mcpplibs.os     = "0.4.27"
