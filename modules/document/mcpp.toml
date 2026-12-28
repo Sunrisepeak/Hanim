@@ -37,16 +37,16 @@ cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
 [dependencies]
 sunrisepeak.hanim = { path = "../../." }
 "sunrisepeak.hanim.visual" = { path = "../visual" }  # hanim.render.vector: a program's frames recorded
-mrender = { git = "https://github.com/meng-engine/mrender", rev = "b52b4c92590872c9a5d2e0a083365d963a492987" }
-mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "7c1392a110aafe738dbbccd56250b085cf979d57" }  # a shape's path data; outlines combined
-mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "7c1392a110aafe738dbbccd56250b085cf979d57" }  # the display's curve
-mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "7c1392a110aafe738dbbccd56250b085cf979d57" }  # where a text that is not JSON breaks
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "d94740b001ac184106c5ea34f21c6bd3bd5bd830" }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }  # a shape's path data; outlines combined
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }  # the display's curve
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }  # where a text that is not JSON breaks
 nlohmann.json            = "3.12.0"
 
 [build-dependencies]
-mlibs.build = { git = "https://github.com/meng-engine/mlibs", rev = "7c1392a110aafe738dbbccd56250b085cf979d57", host-module = true }  # typescript/ carried
+mlibs.build = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de", host-module = true }  # typescript/ carried
 
 [dev-dependencies]
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "7c1392a110aafe738dbbccd56250b085cf979d57" }  # mlibs.testing: a thread's stack
-mrender = { git = "https://github.com/meng-engine/mrender", rev = "b52b4c92590872c9a5d2e0a083365d963a492987", default-features = false }  # a combination's picture, its pixels
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }  # mlibs.testing: a thread's stack
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "d94740b001ac184106c5ea34f21c6bd3bd5bd830", default-features = false }  # a combination's picture, its pixels
 mcpplibs.mtest = "0.11.7"

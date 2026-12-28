@@ -35,12 +35,12 @@ sources  = ["src/*.cppm", "src/*.cpp", "src/render/vector/*.cppm", "src/render/v
 cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
 
 [dependencies]
-mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "7c1392a110aafe738dbbccd56250b085cf979d57" }
-mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "7c1392a110aafe738dbbccd56250b085cf979d57" }
-mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "7c1392a110aafe738dbbccd56250b085cf979d57" }
+mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }
 # hanim.visual reads objects; hanim.render.vector records a program's frames (it was the feature `render-vector`).
 sunrisepeak.hanim = { path = "../../.", default-features = false, features = ["program"] }
-mrender = { git = "https://github.com/meng-engine/mrender", rev = "b52b4c92590872c9a5d2e0a083365d963a492987" }
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "d94740b001ac184106c5ea34f21c6bd3bd5bd830" }
 
 [features]
 # An SVG drawing as one of hanim's objects (module hanim.svg; D-359): mlibs.svg's rendering tree mapped to parts, each
@@ -51,10 +51,10 @@ svg = { sources = ["src/svg/*.cppm", "src/svg/*.cpp"] }
 lottie = { sources = ["src/lottie/*.cppm", "src/lottie/*.cpp"] }
 
 [feature-deps.svg]
-mlibs.svg = { git = "https://github.com/meng-engine/mlibs", rev = "7c1392a110aafe738dbbccd56250b085cf979d57" }
+mlibs.svg = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }
 
 [feature-deps.lottie]
-mlibs.lottie = { git = "https://github.com/meng-engine/mlibs", rev = "7c1392a110aafe738dbbccd56250b085cf979d57" }
+mlibs.lottie = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }
 
 # The files of tests/visual/ are one program, run a file at a time: one link of the closure for all of them. Files
 # directly in tests/ stay a program each: they count allocations with an operator new of their own.
@@ -64,8 +64,8 @@ features = ["svg", "lottie"]  # tests/visual/svg_test.cpp, lottie_test.cpp
 
 [dev-dependencies]
 mcpplibs.mtest = "0.11.7"
-mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "7c1392a110aafe738dbbccd56250b085cf979d57" }  # tests/errors_test.cpp: the bridge's error codes
-mrender = { git = "https://github.com/meng-engine/mrender", rev = "b52b4c92590872c9a5d2e0a083365d963a492987", default-features = false }
+mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }  # tests/errors_test.cpp: the bridge's error codes
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "d94740b001ac184106c5ea34f21c6bd3bd5bd830", default-features = false }
 # shape_morph_test: a prepared morph drawn by the renderer, written out as pictures.
-mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "7c1392a110aafe738dbbccd56250b085cf979d57" }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "eb9f197adfa7bbe02324a17d43b82310ae8a35de" }
 mcpplibs.os     = "0.4.27"
