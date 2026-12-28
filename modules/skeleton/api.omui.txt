@@ -1,0 +1,909 @@
+== hanim.skeleton
+export import mlibs.math;
+export import hanim.core;
+export import :clip;
+export import :reach;
+export import :standing;
+export import :player;
+export import :machine;
+export import :matching;
+export import :going;
+export import :performance;
+export import :flat;
+== hanim.skeleton.agent
+export import :catalog;
+namespace hanim::skeleton::agent {
+  class Scene final : public meng::agent::Carded<>, public meng::agent::Rewound {
+    using Characters = std::variant<Crowd, CrowdOf<MatchingStage>>;
+    explicit Scene(Characters crowd, meng::agent::StepLimits options = {…});
+    void step();
+    [[nodiscard]] const Characters& characters() const noexcept;
+    [[nodiscard]] std::uint64_t state_hash() const override;
+    void operate(std::string_view operation, const meng::agent::Request& request, meng::agent::Answer& answer) override;
+    struct Input {
+      enum class Kind : std::uint8_t { play, set, blend, go } kind = Kind::play;
+      std::int64_t frame = 0;
+      std::uint32_t character = 0;
+      std::string name;
+      float value = 0;
+      bool inertial = false;
+      std::size_t layer = 0;
+      Layer blend;
+      Vec3 velocity;
+      std::optional<Vec3> facing;
+    };
+  };
+}
+== hanim.skeleton.agent:catalog
+namespace hanim::skeleton::agent {
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_skeleton_observe{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 4> parameters_skeleton_play{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 3> parameters_skeleton_set{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 3> parameters_skeleton_go{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_skeleton_considered{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 7> parameters_skeleton_blend{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_skeleton_joint{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 4> parameters_skeleton_sample{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_skeleton_step{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_skeleton_seek{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 5> parameters_skeleton_branch{…};
+  inline constexpr std::array<std::string_view, 1> examples_skeleton_observe{…};
+  inline constexpr std::array<std::string_view, 1> examples_skeleton_play{…};
+  inline constexpr std::array<std::string_view, 1> examples_skeleton_set{…};
+  inline constexpr std::array<std::string_view, 1> examples_skeleton_go{…};
+  inline constexpr std::array<std::string_view, 1> examples_skeleton_considered{…};
+  inline constexpr std::array<std::string_view, 1> examples_skeleton_blend{…};
+  inline constexpr std::array<std::string_view, 1> examples_skeleton_joint{…};
+  inline constexpr std::array<std::string_view, 1> examples_skeleton_sample{…};
+  inline constexpr std::array<std::string_view, 1> examples_skeleton_step{…};
+  inline constexpr std::array<std::string_view, 1> examples_skeleton_seek{…};
+  inline constexpr std::array<std::string_view, 1> examples_skeleton_branch{…};
+  inline constexpr std::array<meng::agent::control::Way, 1> next_skeleton_play{…};
+  inline constexpr std::array<meng::agent::control::Way, 1> next_skeleton_go{…};
+  inline constexpr std::array<meng::agent::control::Way, 1> next_skeleton_step{…};
+  inline constexpr std::array<meng::agent::control::Way, 1> next_skeleton_seek{…};
+  inline constexpr std::array<meng::agent::control::CatalogEntry, 11> catalog{…};
+  inline constexpr std::array<std::string_view, 2> steps_read_the_rig{…};
+  inline constexpr std::array<std::string_view, 4> steps_make_one_run{…};
+  inline constexpr std::array<std::string_view, 4> steps_wave_while_walking{…};
+  inline constexpr std::array<std::string_view, 3> steps_send_to_a_state{…};
+  inline constexpr std::array<std::string_view, 5> steps_go_back_and_compare{…};
+  inline constexpr std::array<meng::agent::control::Task, 5> guide_tasks{…};
+  inline constexpr meng::agent::control::Guide guide{…};
+}
+namespace hanim::skeleton::agent {
+  inline constexpr std::string_view listing{…};
+}
+== hanim.skeleton.gltf
+export import hanim.skeleton;
+export import mrender.asset;
+namespace hanim::skeleton::gltf {
+  struct Options {
+    std::uint32_t skin = 0;
+    float tolerance = 0.0001f;
+    std::optional<std::string> root_motion;
+    std::optional<Compression> compress;
+  };
+  struct Made {
+    Rig rig;
+    std::vector<std::uint32_t> skin_joints;
+    std::vector<std::uint32_t> nodes;
+    std::vector<mrender::asset::Note> notes;
+  };
+  [[nodiscard]] std::expected<Made, Error> rig(const mrender::asset::Imported& asset, const Options& options = {…});
+  class Bent {
+    [[nodiscard]] static std::expected<Bent, Error> of(const mrender::asset::Imported& asset, const Made& made, std::uint32_t skin = 0);
+    void bend(std::span<const Mat4> skin);
+    [[nodiscard]] std::span<const Mat4> matrices(std::span<const Mat4> skin) noexcept;
+    [[nodiscard]] std::vector<const mlibs::geom::ClusteredMesh*> rests() const;
+    [[nodiscard]] std::span<const mlibs::geom::ClusteredMesh* const> meshes() const noexcept;
+    [[nodiscard]] std::span<const mlibs::geom::ClusteredMesh* const> before() const noexcept;
+    [[nodiscard]] std::span<const std::uint32_t> changed() const noexcept;
+    [[nodiscard]] std::uint64_t frames() const noexcept;
+    [[nodiscard]] mlibs::geom::Box3 box(std::span<const Mat4> model) const noexcept;
+  };
+}
+== hanim.skeleton.rig
+export import hanim.skeleton;
+namespace hanim::skeleton::rig {
+  struct Document {
+    flat::Rig rig;
+    std::vector<flat::Clip> clips;
+    std::vector<std::string> pictures;
+    [[nodiscard]] const flat::Clip* clip(std::string_view name) const noexcept;
+  };
+  [[nodiscard]] std::expected<Document, mlibs::json::Problem> read(std::string_view text, std::string_view file = "rig.json");
+}
+== hanim.skeleton:clip
+namespace hanim::skeleton {
+  using mlibs::math::Mat4;
+  using mlibs::math::Quat;
+  using mlibs::math::Vec3;
+  struct Error {
+    std::string text;
+  };
+  struct Transform {
+    Vec3 translation{…};
+    Quat rotation{…};
+    Vec3 scale{…};
+    friend constexpr bool operator==(const Transform& one, const Transform& other) noexcept;
+  };
+  [[nodiscard]] Mat4 matrix(const Transform& transform) noexcept;
+  [[nodiscard]] Transform compose(const Transform& outer, const Transform& inner) noexcept;
+  [[nodiscard]] Quat yaw(const Quat& rotation) noexcept;
+  struct JointDef {
+    std::string name;
+    std::int32_t parent = -1;
+    Transform rest;
+  };
+  class Skeleton {
+    [[nodiscard]] static std::expected<Skeleton, Error> make(std::vector<JointDef> joints, std::vector<Mat4> inverse_binds = {…}, Mat4 base = {…});
+    [[nodiscard]] std::size_t size() const noexcept;
+    [[nodiscard]] std::span<const std::string> names() const noexcept;
+    [[nodiscard]] std::span<const std::int32_t> parents() const noexcept;
+    [[nodiscard]] std::span<const Transform> rest() const noexcept;
+    [[nodiscard]] std::span<const Mat4> inverse_binds() const noexcept;
+    [[nodiscard]] const Mat4& base() const noexcept;
+    [[nodiscard]] std::optional<std::uint32_t> find(std::string_view name) const noexcept;
+    [[nodiscard]] std::vector<float> mask(std::uint32_t joint, float weight = 1.0f) const;
+  };
+  using Pose = std::vector<Transform>;
+  void model(const Skeleton& skeleton, std::span<const Transform> pose, std::span<Mat4> out) noexcept;
+  void skin(const Skeleton& skeleton, std::span<const Mat4> model_space, std::span<Mat4> out) noexcept;
+  enum class Interpolation : std::uint8_t { linear, step, cubic };
+  template <typename Value> struct Keys {
+    std::vector<float> times;
+    std::vector<Value> values;
+    Interpolation interpolation = Interpolation::linear;
+    [[nodiscard]] bool empty() const noexcept;
+  };
+  [[nodiscard]] Vec3 sample(const Keys<Vec3>& keys, float time) noexcept;
+  [[nodiscard]] Quat sample(const Keys<Quat>& keys, float time) noexcept;
+  struct JointChannels {
+    Keys<Vec3> translation;
+    Keys<Quat> rotation;
+    Keys<Vec3> scale;
+  };
+  struct RootMotion {
+    std::uint32_t joint = 0;
+  };
+  struct Motion {
+    Vec3 moved{…};
+    Quat turned{…};
+    [[nodiscard]] Motion then(const Motion& after) const noexcept;
+  };
+  struct Marker {
+    std::string name;
+    float time = 0;
+  };
+  struct Compression {
+    float precision = 0.0001f;
+    float shell = 0.03f;
+    float rate = 0;
+  };
+  class Compressed {
+    [[nodiscard]] std::size_t bytes() const noexcept;
+    [[nodiscard]] float duration() const noexcept;
+    [[nodiscard]] float error() const noexcept;
+    [[nodiscard]] const Compression& settings() const noexcept;
+    void sample(float time, std::span<Transform> out) const noexcept;
+    [[nodiscard]] std::uint64_t hash() const noexcept;
+  };
+  struct Clip {
+    std::string name;
+    float duration = 0;
+    std::vector<JointChannels> joints;
+    float key_rate = 0;
+    std::optional<RootMotion> root_motion;
+    std::vector<Marker> markers;
+    std::vector<std::string> tags;
+    std::optional<Compressed> compressed;
+    std::expected<void, Error> compress(const Skeleton& skeleton, Compression settings = {…});
+    [[nodiscard]] std::size_t bytes() const noexcept;
+  };
+  void sample(const Clip& clip, const Skeleton& skeleton, float time, std::span<Transform> out) noexcept;
+  void sample_raw(const Clip& clip, const Skeleton& skeleton, float time, std::span<Transform> out) noexcept;
+  [[nodiscard]] Motion motion(const Clip& clip, const Skeleton& skeleton, float from, float to, std::uint32_t laps = 0) noexcept;
+  struct Fidelity {
+    float worst = 0;
+    std::uint32_t joint = 0;
+    float time = 0;
+  };
+  [[nodiscard]] Fidelity measure(const Clip& clip, const Skeleton& skeleton, float per_second = 120) noexcept;
+  [[nodiscard]] Clip fitted(const Clip& clip, const Skeleton& from, const Skeleton& to, std::vector<std::string>& unmatched);
+  void blend(std::span<const Transform> from, std::span<const Transform> to, float weight, std::span<Transform> out) noexcept;
+  void blend(std::span<const Transform> from, std::span<const Transform> to, std::span<const float> weights, std::span<Transform> out) noexcept;
+  void difference(std::span<const Transform> pose, std::span<const Transform> reference, std::span<Transform> out) noexcept;
+  void add(std::span<const Transform> base, std::span<const Transform> added, float weight, std::span<const float> weights, std::span<Transform> out) noexcept;
+  struct Rig {
+    Skeleton skeleton;
+    std::vector<Clip> clips;
+    [[nodiscard]] std::optional<std::uint32_t> clip(std::string_view name) const noexcept;
+  };
+  struct Image {
+    std::vector<std::uint8_t> bytes;
+    template <typename Value> requires std::is_trivially_copyable_v<Value> void put(const Value& value);
+  };
+  struct Reading {
+    std::span<const std::uint8_t> bytes;
+    std::size_t at = 0;
+    template <typename Value> requires std::is_trivially_copyable_v<Value> [[nodiscard]] bool take(Value& value);
+  };
+}
+== hanim.skeleton:flat
+namespace hanim::skeleton::flat {
+  using mlibs::math::Vec2;
+  struct Error {
+    std::string text;
+  };
+  enum class Inherit : std::uint8_t { normal, only_translation, no_rotation_or_reflection, no_scale, no_scale_or_reflection, };
+  struct Bone {
+    std::string name;
+    std::int32_t parent = -1;
+    float length = 0;
+    Vec2 position;
+    float rotation = 0;
+    Vec2 scale{…};
+    Vec2 shear;
+    Inherit inherit = Inherit::normal;
+  };
+  enum class Blend : std::uint8_t { normal, additive, multiply, screen };
+  struct Colour {
+    float r = 1, g = 1, b = 1, a = 1;
+    friend constexpr bool operator==(const Colour& one, const Colour& other) noexcept;
+  };
+  struct Slot {
+    std::string name;
+    std::uint32_t bone = 0;
+    Colour colour;
+    std::string attachment;
+    Blend blend = Blend::normal;
+  };
+  struct Influence {
+    std::uint32_t bone = 0;
+    Vec2 at;
+    float weight = 1;
+  };
+  struct Vertex {
+    std::vector<Influence> influences;
+  };
+  struct Mesh {
+    std::string path;
+    std::vector<Vec2> uvs;
+    std::vector<Vertex> vertices;
+    std::vector<std::uint16_t> triangles;
+    Colour colour;
+  };
+  struct Region {
+    std::string path;
+    Vec2 position;
+    float rotation = 0;
+    Vec2 scale{…};
+    float width = 0, height = 0;
+    Colour colour;
+  };
+  struct Mask {
+    std::vector<Vertex> vertices;
+    std::string until;
+    bool inverted = false;
+  };
+  using Attachment = std::variant<Region, Mesh, Mask>;
+  struct Skin {
+    std::string name;
+    struct Entry {
+      std::uint32_t slot = 0;
+      std::string name;
+      Attachment attachment;
+    };
+    std::vector<Entry> entries;
+    [[nodiscard]] const Entry* find(std::uint32_t slot, std::string_view name) const noexcept;
+  };
+  struct Ik {
+    std::string name;
+    std::vector<std::uint32_t> bones;
+    std::uint32_t target = 0;
+    float mix = 1;
+    std::int32_t bend = 1;
+    bool stretch = false, compress = false;
+    std::int32_t order = 0;
+  };
+  struct Transform {
+    std::string name;
+    std::vector<std::uint32_t> bones;
+    std::uint32_t target = 0;
+    float mix_rotate = 1, mix_x = 1, mix_y = 1, mix_scale_x = 0, mix_scale_y = 0;
+    float offset_rotation = 0;
+    Vec2 offset;
+    Vec2 offset_scale;
+    std::int32_t order = 0;
+  };
+  struct Path {
+    std::string name;
+    std::vector<std::uint32_t> bones;
+    std::uint32_t bone = 0;
+    std::vector<Vec2> points;
+    float position = 0;
+    float spacing = 0;
+    float mix_rotate = 1, mix_x = 1, mix_y = 1;
+    float offset_rotation = 0;
+    std::int32_t order = 0;
+  };
+  [[nodiscard]] std::vector<Vec2> flatten(std::span<const Vec2> cubics, std::size_t segments = 24);
+  struct Definition {
+    std::vector<Bone> bones;
+    std::vector<Slot> slots;
+    std::vector<Skin> skins;
+    std::vector<Ik> ik;
+    std::vector<Transform> transforms;
+    std::vector<Path> paths;
+  };
+  class Rig {
+    [[nodiscard]] static std::expected<Rig, Error> make(Definition definition);
+    [[nodiscard]] const Definition& definition() const noexcept;
+    [[nodiscard]] std::optional<std::uint32_t> bone(std::string_view name) const noexcept;
+    [[nodiscard]] std::optional<std::uint32_t> slot(std::string_view name) const noexcept;
+    [[nodiscard]] std::span<const std::pair<std::uint8_t, std::uint32_t>> steps() const noexcept;
+  };
+  struct Affine {
+    float a = 1, b = 0, c = 0, d = 1, x = 0, y = 0;
+    [[nodiscard]] Vec2 apply(Vec2 point) const noexcept;
+    friend constexpr bool operator==(const Affine& one, const Affine& other) noexcept;
+  };
+  struct Local {
+    Vec2 position, scale{…}, shear;
+    float rotation = 0;
+  };
+  class Pose {
+    explicit Pose(const Rig& rig);
+    void reset(const Rig& rig);
+    void update(const Rig& rig);
+    [[nodiscard]] std::span<const Local> locals() const noexcept;
+    [[nodiscard]] std::span<Local> locals() noexcept;
+    [[nodiscard]] std::span<const Local> solved() const noexcept;
+    [[nodiscard]] std::span<const Affine> worlds() const noexcept;
+    [[nodiscard]] const std::string& attachment(std::uint32_t slot) const;
+    void attach(std::uint32_t slot, std::string name);
+    [[nodiscard]] Colour colour(std::uint32_t slot) const;
+    void colour(std::uint32_t slot, Colour value);
+    [[nodiscard]] std::span<const Vec2> deform(std::uint32_t slot) const noexcept;
+    void deform(std::uint32_t slot, std::vector<Vec2> offsets);
+    [[nodiscard]] std::span<float> ik_mix() noexcept;
+    [[nodiscard]] std::span<std::int32_t> ik_bend() noexcept;
+    [[nodiscard]] std::span<const float> ik_mix() const noexcept;
+    [[nodiscard]] std::span<const std::int32_t> ik_bend() const noexcept;
+    [[nodiscard]] std::span<const std::uint32_t> draw_order() const noexcept;
+    void draw_order(std::vector<std::uint32_t> order);
+  };
+  struct Draw {
+    enum class Kind : std::uint8_t { picture, mask };
+    std::uint32_t slot = 0;
+    Kind kind = Kind::picture;
+    std::string path;
+    std::vector<Vec2> positions, uvs;
+    std::vector<std::uint16_t> triangles;
+    Colour colour;
+    Blend blend = Blend::normal;
+    bool inverted = false;
+    std::uint8_t closes = 0;
+  };
+  [[nodiscard]] std::vector<Draw> drawn(const Rig& rig, const Pose& pose, std::size_t skin = 0);
+  [[nodiscard]] std::vector<Vec2> bent(const Rig& rig, const Pose& pose, const Mesh& mesh, std::span<const Vec2> deform = {…});
+  [[nodiscard]] std::vector<Vec2> bent(const Pose& pose, std::span<const Vertex> vertices, std::span<const Vec2> deform = {…});
+  struct Brush {
+    std::uint32_t bone = 0;
+    std::vector<Vec2> stroke;
+    float radius = 10;
+    float strength = 0.5f;
+    bool erase = false;
+  };
+  [[nodiscard]] std::expected<std::vector<Vertex>, Error> painted(const Pose& pose, std::span<const Vertex> vertices, const Brush& brush);
+  enum class Channel : std::uint8_t { translate, scale, shear, rotate };
+  struct Key {
+    float time = 0;
+    Vec2 value;
+    Ease ease;
+  };
+  struct BoneTrack {
+    std::uint32_t bone = 0;
+    Channel channel = Channel::translate;
+    std::vector<Key> keys;
+    [[nodiscard]] Vec2 at(double time) const noexcept;
+  };
+  struct AttachmentKey {
+    float time = 0;
+    std::string name;
+  };
+  struct ColourKey {
+    float time = 0;
+    Colour value;
+    Ease ease;
+  };
+  struct SlotTrack {
+    std::uint32_t slot = 0;
+    std::vector<AttachmentKey> attachment;
+    std::vector<ColourKey> colour;
+  };
+  struct DeformKey {
+    float time = 0;
+    std::vector<Vec2> offsets;
+    Ease ease;
+  };
+  struct DeformTrack {
+    std::uint32_t slot = 0;
+    std::string attachment;
+    std::vector<DeformKey> keys;
+  };
+  struct IkKey {
+    float time = 0;
+    float mix = 1;
+    std::int32_t bend = 1;
+    Ease ease;
+  };
+  struct IkTrack {
+    std::uint32_t ik = 0;
+    std::vector<IkKey> keys;
+  };
+  class Clip {
+    std::string name;
+    float duration = 0;
+    std::vector<BoneTrack> bones;
+    std::vector<SlotTrack> slots;
+    std::vector<DeformTrack> deforms;
+    std::vector<IkTrack> iks;
+    void sample(const Rig& rig, double time, Pose& pose, bool loop = false) const;
+  };
+}
+== hanim.skeleton:going
+namespace hanim::skeleton {
+  struct Going {
+    struct Go {
+      double start = 0;
+      Vec3 to{…};
+      std::uint32_t gait = 0;
+    };
+    std::vector<std::uint32_t> gaits;
+    std::optional<std::uint32_t> standing;
+    std::vector<Go> goes;
+    std::array<Limb, 2> legs{…};
+    std::uint32_t hips = 0;
+    float gaining = 1.6f;
+    float turning = 4.0f;
+  };
+  class Way {
+    [[nodiscard]] static std::expected<Way, Error> plan(const Rig& rig, Going going);
+    [[nodiscard]] Motion placed(double time) const noexcept;
+    [[nodiscard]] float moving(double time) const noexcept;
+    [[nodiscard]] float speed(double time) const noexcept;
+    void sample(const Rig& rig, double time, std::span<Transform> out, std::span<Transform> room) const noexcept;
+    void plant(const Skeleton& skeleton, double time, std::span<Transform> pose) const noexcept;
+    struct Down {
+      Vec3 at{…};
+      bool toe = false;
+    };
+    [[nodiscard]] std::optional<Down> down(std::size_t foot, double time) const noexcept;
+    [[nodiscard]] std::uint32_t toe(std::size_t foot) const noexcept;
+    [[nodiscard]] std::span<const float> speeds() const noexcept;
+    [[nodiscard]] double arrived() const noexcept;
+  };
+}
+== hanim.skeleton:machine
+namespace hanim::skeleton {
+  struct BlendSpace {
+    struct Sample {
+      std::uint32_t clip = 0;
+      mlibs::math::Vec2 at{…};
+      float speed = 1;
+    };
+    std::string name;
+    std::vector<Sample> samples;
+    std::uint32_t across = 0;
+    std::optional<std::uint32_t> along;
+    std::vector<std::string> sync;
+    float settle = 0.1f;
+  };
+  class Space {
+    [[nodiscard]] static std::expected<Space, Error> make(const BlendSpace& space, const Rig& rig);
+    struct Shares {
+      std::array<std::uint32_t, 3> samples{…};
+      std::array<float, 3> weights{…};
+      std::uint32_t count = 0;
+    };
+    [[nodiscard]] Shares at(mlibs::math::Vec2 place) const noexcept;
+    [[nodiscard]] double round() const noexcept;
+    [[nodiscard]] double advanced(double phase, const Shares& shares, double seconds) const noexcept;
+    [[nodiscard]] double seconds(std::uint32_t sample, double phase) const noexcept;
+    [[nodiscard]] double duration(std::uint32_t sample) const noexcept;
+  };
+  struct State {
+    std::string name;
+    std::uint32_t clip = 0;
+    float speed = 1;
+    bool loop = true;
+    std::optional<std::uint32_t> space;
+  };
+  struct Condition {
+    enum class Kind : std::uint8_t { above, below, trigger, ended } kind = Kind::above;
+    std::uint32_t parameter = 0;
+    float value = 0;
+  };
+  inline constexpr std::uint32_t any_state = 0xffffffffu;
+  struct Transition {
+    std::uint32_t from = any_state;
+    std::uint32_t to = 0;
+    float fade = 0.2f;
+    Ease ease = ease::smoothstep;
+    std::vector<Condition> when;
+    bool inertial = false;
+  };
+  struct Machine {
+    std::vector<State> states;
+    std::vector<Transition> transitions;
+    std::vector<std::string> parameters;
+    std::uint32_t initial = 0;
+    std::vector<BlendSpace> spaces;
+    [[nodiscard]] std::expected<void, Error> check(const Rig& rig) const;
+    [[nodiscard]] bool inertial() const noexcept;
+    [[nodiscard]] std::optional<std::uint32_t> state(std::string_view name) const noexcept;
+    [[nodiscard]] std::optional<std::uint32_t> parameter(std::string_view name) const noexcept;
+  };
+  struct Compiled;
+  [[nodiscard]] std::expected<std::shared_ptr<const Compiled>, Error> compile(const Machine& machine, const Rig& rig);
+  class MachineStage {
+    static constexpr std::size_t sources = 8;
+    MachineStage(std::shared_ptr<const Machine> machine, std::shared_ptr<const Compiled> compiled);
+    void advance(const Rig& rig, float seconds, Choice& choice);
+    void save(Image& image) const;
+    [[nodiscard]] bool restore(Reading& reading);
+    void reserve();
+    std::expected<void, Error> set(std::string_view parameter, float value);
+    std::expected<void, Error> go(std::string_view state, float fade = 0.2f, bool inertial = false);
+    [[nodiscard]] bool inertial() const noexcept;
+    [[nodiscard]] const Machine& machine() const noexcept;
+    [[nodiscard]] std::uint32_t current() const noexcept;
+    [[nodiscard]] std::span<const float> parameters() const noexcept;
+    [[nodiscard]] float played() const noexcept;
+    [[nodiscard]] float faded() const noexcept;
+    struct Taken {
+      std::uint32_t transition = any_state, from = any_state, to = any_state;
+      std::uint64_t step = 0;
+    };
+    [[nodiscard]] const Taken& last() const noexcept;
+    [[nodiscard]] const hanim::machine::Machine& running() const noexcept;
+  };
+  template <PoseStage Stage> struct Actor {
+    Stage stage;
+    Player player;
+    Actor(std::shared_ptr<const Rig> rig, Stage chooser) : stage(std::move(chooser)), player(std::move(rig), cuts(stage));
+    [[nodiscard]] static bool cuts(const Stage& stage) noexcept;
+    void step(float seconds);
+    void save(Image& image) const;
+    [[nodiscard]] bool restore(Reading& reading);
+  };
+  using Character = Actor<MachineStage>;
+  template <PoseStage Stage> void step_all(std::span<Actor<Stage>> actors, float seconds, unsigned workers = 0);
+  class Fingerprint {
+    explicit Fingerprint(std::span<const std::uint8_t> image);
+    void add(const Player& player);
+    [[nodiscard]] std::uint64_t value() const noexcept;
+  };
+  template <PoseStage Stage> class CrowdOf {
+    CrowdOf(std::shared_ptr<const Rig> rig, Stage stage, float step = 1.0f / 60, unsigned workers = 0) : rig_(std::move(rig)), stage_(std::move(stage)), step_(step), workers_(workers);
+    std::uint32_t add(const Motion& at = {…});
+    std::expected<void, Error> stand(std::shared_ptr<const Standing> standing);
+    void step();
+    [[nodiscard]] std::uint64_t steps() const noexcept;
+    [[nodiscard]] float seconds() const noexcept;
+    void workers(unsigned count) noexcept;
+    [[nodiscard]] std::span<Actor<Stage>> characters() noexcept;
+    [[nodiscard]] std::span<const Actor<Stage>> characters() const noexcept;
+    [[nodiscard]] const std::shared_ptr<const Rig>& rig() const noexcept;
+    [[nodiscard]] std::vector<std::uint8_t> save() const;
+    [[nodiscard]] std::expected<void, Error> restore(std::span<const std::uint8_t> bytes);
+    [[nodiscard]] std::uint64_t state_hash() const;
+  };
+  class Crowd : public CrowdOf<MachineStage> {
+    Crowd(std::shared_ptr<const Rig> rig, std::shared_ptr<const Machine> machine, float step = 1.0f / 60, unsigned workers = 0);
+    [[nodiscard]] const std::shared_ptr<const Machine>& machine() const noexcept;
+    [[nodiscard]] const std::optional<Error>& refused() const noexcept;
+  };
+}
+== hanim.skeleton:matching
+namespace hanim::skeleton {
+  struct Matching {
+    struct Take {
+      std::uint32_t clip = 0;
+      bool loop = false;
+    };
+    std::vector<Take> takes;
+    std::uint32_t hips = 0;
+    std::vector<std::uint32_t> feet;
+    std::array<float, 3> ahead{…};
+    float rate = 30;
+    struct Weights {
+      float feet = 0.75f, stepping = 1, hips = 1, way = 1, facing = 1.5f;
+    } weights;
+  };
+  enum class Part : std::uint8_t { feet, stepping, hips, way, facing };
+  inline constexpr std::size_t parts = 5;
+  class Moments {
+    static constexpr std::size_t most_dimensions = 39;
+    [[nodiscard]] static std::expected<Moments, Error> make(const Rig& rig, Matching matching);
+    struct Moment {
+      std::uint32_t take = 0;
+      float time = 0;
+    };
+    [[nodiscard]] std::size_t size() const noexcept;
+    [[nodiscard]] std::size_t dimensions() const noexcept;
+    [[nodiscard]] const Matching& matching() const noexcept;
+    [[nodiscard]] Moment at(std::uint32_t index) const noexcept;
+    [[nodiscard]] std::optional<std::uint32_t> index(const Moment& moment) const noexcept;
+    [[nodiscard]] std::span<const double> numbers(std::uint32_t index) const noexcept;
+    struct Way {
+      std::array<Vec3, 3> to{…}, facing{…};
+    };
+    void ask(std::optional<std::uint32_t> from, const Way& way, std::span<double> out) const noexcept;
+    struct Found {
+      std::uint32_t index = 0;
+      double cost = 0;
+    };
+    [[nodiscard]] Found nearest(std::span<const double> asked, std::uint32_t near = 0) const;
+    [[nodiscard]] std::array<double, parts> costs(std::span<const double> asked, std::uint32_t index) const noexcept;
+    [[nodiscard]] std::vector<Found> best(std::span<const double> asked, std::size_t count) const;
+  };
+  struct Following {
+    float settle = 1.2f;
+    float every = 0.1f;
+    float inertial = 0.3f;
+    float better = 0.3f;
+    float pace = 0.15f;
+    float steer = 1.0f;
+  };
+  struct Considered {
+    Moments::Moment moment;
+    double cost = 0;
+    std::array<double, parts> by_part{…};
+    bool played = false;
+    bool taken = false;
+  };
+  class MatchingStage {
+    explicit MatchingStage(std::shared_ptr<const Moments> moments, Following following = {…});
+    void go(Vec3 velocity, std::optional<Vec3> facing = {…}) noexcept;
+    void advance(const Rig& rig, float seconds, Choice& choice);
+    void placed(const Motion& at) noexcept;
+    [[nodiscard]] bool inertial() const noexcept;
+    void save(Image& image) const;
+    [[nodiscard]] bool restore(Reading& reading);
+    [[nodiscard]] const Moments& moments() const noexcept;
+    [[nodiscard]] const Following& following() const noexcept;
+    [[nodiscard]] Moments::Moment playing() const noexcept;
+    [[nodiscard]] Vec3 wanted() const noexcept;
+    [[nodiscard]] Vec3 going() const noexcept;
+    struct Searched {
+      std::uint64_t step = 0;
+      std::uint32_t from = nowhere, found = nowhere;
+      double kept_for = 0, cost = 0;
+      bool taken = false;
+    };
+    static constexpr std::uint32_t nowhere = 0xffffffffu;
+    [[nodiscard]] const Searched& last() const noexcept;
+    [[nodiscard]] std::vector<Considered> considered(std::size_t count = 5) const;
+  };
+}
+== hanim.skeleton:performance
+namespace hanim::skeleton {
+  struct Performance {
+    struct Play {
+      std::uint32_t clip = 0;
+      double start = 0, speed = 1;
+      bool loop = true;
+      double fade = 0.3;
+      Ease ease = ease::smoothstep;
+      std::optional<std::uint32_t> on;
+      float mix = 1;
+      double until = std::numeric_limits<double>::infinity();
+    };
+    struct Key {
+      double time = 0;
+      Quat turn{…};
+      Ease ease = ease::linear;
+    };
+    struct Turn {
+      std::uint32_t joint = 0;
+      std::vector<Key> keys;
+    };
+    struct When {
+      double start = -std::numeric_limits<double>::infinity(), until = std::numeric_limits<double>::infinity(), fade = 0.4;
+      [[nodiscard]] float share(double time) const noexcept;
+    };
+    struct Own {
+      std::vector<std::uint32_t> by;
+    };
+    struct Reach {
+      std::uint32_t joint = 0;
+      std::uint32_t bends = 2;
+      std::uint32_t place = 0;
+      float mix = 1;
+      Vec3 pole{…};
+      When when;
+      std::optional<Own> own;
+    };
+    struct Look {
+      std::uint32_t joint = 0;
+      std::uint32_t shared = 2;
+      std::uint32_t place = 0;
+      float mix = 1;
+      float most = 1.2f;
+      Vec3 facing{…};
+      When when;
+      std::optional<Own> own;
+    };
+    struct Grip {
+      std::vector<Posed> posed;
+      When when;
+    };
+    struct Still {
+      std::optional<std::uint32_t> chest, hips;
+      std::vector<Limb> legs;
+      float amount = 1;
+      std::uint64_t seed = 1;
+    };
+    std::vector<Play> plays;
+    std::vector<Turn> turns;
+    std::vector<Look> looks;
+    std::vector<Reach> reaches;
+    std::optional<Going> going;
+    std::vector<Grip> grips;
+    std::optional<Still> still;
+    [[nodiscard]] std::size_t places() const noexcept;
+  };
+  using Found = std::function<Vec3(std::uint32_t place, std::span<const Mat4> model)>;
+  class Performer {
+    [[nodiscard]] static std::expected<Performer, Error> make(std::shared_ptr<const Rig> rig, Performance performance);
+    void pose(double time, std::span<const Vec3> places = {…}, const Found& found = {…});
+    [[nodiscard]] const Rig& rig() const noexcept;
+    [[nodiscard]] const Performance& performance() const noexcept;
+    [[nodiscard]] std::span<const Transform> local() const noexcept;
+    [[nodiscard]] std::span<const Mat4> model() const noexcept;
+    [[nodiscard]] std::span<const Mat4> skin() const noexcept;
+    [[nodiscard]] std::span<const float> apart() const noexcept;
+    [[nodiscard]] std::span<const float> unseen() const noexcept;
+    [[nodiscard]] Motion placed(double time) const noexcept;
+    [[nodiscard]] const std::optional<Way>& way() const noexcept;
+  };
+  [[nodiscard]] Quat turned(const Performance::Turn& turn, double time) noexcept;
+}
+== hanim.skeleton:player
+namespace hanim::skeleton {
+  struct Playing {
+    std::uint32_t clip = 0;
+    float time = 0;
+    float before = 0;
+    std::uint32_t laps = 0;
+    float weight = 0;
+  };
+  struct Choice {
+    static constexpr std::size_t most = 24;
+    std::array<Playing, most> playing{…};
+    std::uint32_t count = 0;
+    float turn = 0;
+    float inertial = 0;
+    void push(const Playing& item) noexcept;
+  };
+  template <typename Stage> concept PoseStage = requires(Stage& stage, const Stage& held, const Rig& rig, float seconds, Choice& choice, Image& image, Reading& reading) {…};
+  struct Layer {
+    std::uint32_t clip = 0;
+    float weight = 0;
+    float speed = 1;
+    bool loop = true;
+    bool additive = false;
+    std::optional<std::uint32_t> mask;
+    float time = 0;
+  };
+  class Inertia {
+    void start(std::span<const Transform> earlier, std::span<const Transform> shown, float gap, std::span<const Transform> next, std::span<const Transform> after, float step, float seconds);
+    void advance(float seconds) noexcept;
+    void apply(std::span<Transform> pose) const noexcept;
+    [[nodiscard]] bool running() const noexcept;
+    void stop() noexcept;
+    void save(Image& image) const;
+    [[nodiscard]] bool restore(Reading& reading, std::size_t joints);
+  };
+  class Player {
+    static constexpr std::size_t layers = 4;
+    explicit Player(std::shared_ptr<const Rig> rig, bool inertial = false);
+    void apply(const Choice& choice, float seconds);
+    std::expected<void, Error> layer(std::size_t index, const Layer& layer);
+    [[nodiscard]] const std::array<Layer, layers>& layered() const noexcept;
+    std::expected<void, Error> stand(std::shared_ptr<const Standing> standing);
+    [[nodiscard]] const Standing* standing() const noexcept;
+    [[nodiscard]] const Stance& stance() const noexcept;
+    [[nodiscard]] const Rig& rig() const noexcept;
+    [[nodiscard]] std::span<const Transform> pose() const noexcept;
+    [[nodiscard]] std::span<const Mat4> model() const noexcept;
+    [[nodiscard]] std::span<const Mat4> skin() const noexcept;
+    [[nodiscard]] const Motion& placed() const noexcept;
+    void place(const Motion& at) noexcept;
+    [[nodiscard]] Mat4 world(std::uint32_t joint) const noexcept;
+    [[nodiscard]] const Choice& chosen() const noexcept;
+    [[nodiscard]] bool settling() const noexcept;
+    void save(Image& image) const;
+    [[nodiscard]] bool restore(Reading& reading);
+  };
+}
+== hanim.skeleton:reach
+namespace hanim::skeleton {
+  struct Limb {
+    std::uint32_t root = 0, middle = 0, end = 0;
+    Vec3 pole{…};
+  };
+  float reach(const Skeleton& skeleton, std::span<Transform> pose, const Limb& limb, Vec3 target, float weight = 1, std::optional<Quat> turned = {…});
+  struct Chain {
+    static constexpr std::size_t most = 32;
+    std::vector<std::uint32_t> joints;
+    float within = 1e-4f;
+    std::uint32_t rounds = 64;
+  };
+  float reach(const Skeleton& skeleton, std::span<Transform> pose, const Chain& chain, Vec3 target, float weight = 1);
+  struct Look {
+    std::vector<std::uint32_t> joints;
+    Vec3 facing{…};
+    float most = 1.2f;
+  };
+  float look(const Skeleton& skeleton, std::span<Transform> pose, const Look& look, Vec3 target, float weight = 1);
+  struct Posed {
+    std::uint32_t joint = 0;
+    Quat rotation{…};
+  };
+  [[nodiscard]] std::expected<std::vector<Posed>, Error> curled(const Skeleton& skeleton, std::uint32_t hand, const std::array<float, 5>& curls);
+}
+== hanim.skeleton:standing
+namespace hanim::skeleton {
+  struct Planted {
+    struct Span {
+      float from = 0, to = 0;
+    };
+    std::vector<Span> spans;
+    float sole = 0;
+    [[nodiscard]] bool at(float time) const noexcept;
+  };
+  [[nodiscard]] Planted planted(const Clip& clip, const Skeleton& skeleton, std::uint32_t ankle, float low = 0.02f);
+  struct Ground {
+    Vec3 at;
+    Vec3 up{…};
+  };
+  using Underfoot = std::function<std::optional<Ground>(const mlibs::geom::Ray& down, float farthest)>;
+  struct Standing {
+    static constexpr std::size_t most = 4;
+    struct Foot {
+      Limb leg;
+      std::vector<Planted> planted;
+      float sole = 0;
+    };
+    std::vector<Foot> feet;
+    std::uint32_t hips = 0;
+    Underfoot ground;
+    float climb = 0.5f;
+    float settle = 0.2f;
+    float sink = 0.4f;
+    float slip = 0.3f;
+    [[nodiscard]] static std::expected<Standing, Error> make(const Rig& rig, std::vector<Limb> legs, std::uint32_t hips, Underfoot ground = {…}, float low = 0.02f);
+  };
+  class Stance {
+    struct Step {
+      enum class Hold : std::uint8_t { free, held, let_go } hold = Hold::free;
+      Vec3 at;
+      Vec3 shown;
+      Vec3 up{…};
+      float clear = 0;
+      Vec3 moved, moving;
+      Vec3 free;
+      float ground = 0, climbing = 0;
+    };
+    void step(const Standing& standing, const Skeleton& skeleton, const Motion& placed, std::span<const Transform> pose, std::span<const float> down, float seconds);
+    void apply(const Standing& standing, const Skeleton& skeleton, const Motion& placed, std::span<Transform> pose) const;
+    [[nodiscard]] const std::array<Step, Standing::most>& steps() const noexcept;
+    [[nodiscard]] float floor() const noexcept;
+    void save(Image& image, std::size_t feet) const;
+    [[nodiscard]] bool restore(Reading& reading, std::size_t feet);
+  };
+}

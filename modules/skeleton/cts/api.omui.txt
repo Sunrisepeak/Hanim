@@ -1,0 +1,44 @@
+== hanim.skeleton.cts
+export import hanim.skeleton;
+namespace hanim::skeleton::cts {
+  inline constexpr std::string_view contract = "hanim.skeleton@1";
+  [[nodiscard]] Skeleton biped(std::size_t joints = 23);
+  [[nodiscard]] std::shared_ptr<Rig> rig(std::size_t joints = 23, bool compressed = true);
+  [[nodiscard]] std::vector<std::uint8_t> mannequin();
+  [[nodiscard]] std::shared_ptr<Machine> machine(const Rig& rig, bool inertial = false);
+  [[nodiscard]] std::shared_ptr<Machine> strides(const Rig& rig);
+  [[nodiscard]] Crowd crowd(std::size_t characters = 8, unsigned workers = 0);
+  [[nodiscard]] Crowd striders(std::size_t characters = 8, unsigned workers = 0);
+  [[nodiscard]] Crowd cutters(std::size_t characters = 8, unsigned workers = 0);
+  [[nodiscard]] Crowd standers(std::size_t characters = 8, unsigned workers = 0);
+  [[nodiscard]] std::shared_ptr<Rig> stroller(float seconds = 90, std::size_t takes = 4, bool compressed = true);
+  [[nodiscard]] Matching strolls(const Rig& rig);
+  [[nodiscard]] CrowdOf<MatchingStage> wanderers(std::size_t characters = 8, unsigned workers = 0);
+  struct Family {
+    unsigned workers = 0;
+    enum class On : std::uint8_t { fades, blends, cuts, stands } on = On::fades;
+    using State = Crowd;
+    [[nodiscard]] std::unique_ptr<State> make() const;
+    void step(State& state) const;
+    void disturb(State& state) const;
+    [[nodiscard]] std::uint64_t hash(const State& state) const;
+    [[nodiscard]] std::vector<std::uint8_t> save(const State& state) const;
+    [[nodiscard]] bool restore(State& state, std::span<const std::uint8_t> image) const;
+    [[nodiscard]] std::unique_ptr<State> branch(const State& state) const;
+    void read(const State& state) const;
+  };
+  struct Seeking {
+    unsigned workers = 0;
+    using State = CrowdOf<MatchingStage>;
+    [[nodiscard]] std::unique_ptr<State> make() const;
+    void step(State& state) const;
+    void disturb(State& state) const;
+    [[nodiscard]] std::uint64_t hash(const State& state) const;
+    [[nodiscard]] std::vector<std::uint8_t> save(const State& state) const;
+    [[nodiscard]] bool restore(State& state, std::span<const std::uint8_t> image) const;
+    [[nodiscard]] std::unique_ptr<State> branch(const State& state) const;
+    void read(const State& state) const;
+  };
+  void declare(Family family, mlibs::cts::world::Run run = {…});
+  void declare(Seeking seeking, mlibs::cts::world::Run run = {…});
+}

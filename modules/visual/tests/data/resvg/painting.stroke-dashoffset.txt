@@ -1,0 +1,61 @@
+%%% default.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Default value</title>
+
+    <circle id="circle1" cx="100" cy="100" r="70" fill="none"
+            stroke="green" stroke-width="10" stroke-dasharray="10 20" stroke-dashoffset="0"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% em-units.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`em` units</title>
+
+    <circle id="circle1" cx="100" cy="100" r="70" fill="none"
+            font-family="Noto Sans" font-size="20"
+            stroke="green" stroke-width="10" stroke-dasharray="10 20" stroke-dashoffset="1.5em"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% mm-units.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`mm` units</title>
+
+    <circle id="circle1" cx="100" cy="100" r="70" fill="none"
+            stroke="green" stroke-width="10" stroke-dasharray="10 20" stroke-dashoffset="1.5mm"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% negative-value.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Negative value</title>
+
+    <circle id="circle1" cx="100" cy="100" r="70" fill="none"
+            stroke="green" stroke-width="10" stroke-dasharray="10 20" stroke-dashoffset="-15"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% percent-units.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`%` units</title>
+
+    <circle id="circle1" cx="100" cy="100" r="70" fill="none"
+            stroke="green" stroke-width="10" stroke-dasharray="10 20" stroke-dashoffset="20%"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% px-units.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`px` units</title>
+
+    <circle id="circle1" cx="100" cy="100" r="70" fill="none"
+            stroke="green" stroke-width="10" stroke-dasharray="10 20" stroke-dashoffset="15px"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>

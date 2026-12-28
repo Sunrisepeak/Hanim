@@ -1,0 +1,39 @@
+== hanim.scene
+export import hanim.library;
+export import mrender.mesh;
+namespace hanim::scene {
+  using NodeId = ::mrender::scene::Id;
+  struct NodeBinding {
+    std::string part;
+    NodeId node = 0;
+    Placement rest{…};
+    std::optional<std::uint32_t> material;
+  };
+  enum class SceneError : std::uint8_t { no_nodes, duplicate_part, duplicate_node, unknown_part, unknown_node, material_out_of_range, not_finite };
+  [[nodiscard]] constexpr mlibs::error::Description describe(SceneError error) noexcept;
+  struct SceneWhere {
+    std::string part;
+    NodeId node = 0;
+  };
+  [[nodiscard]] std::string describe_where(const SceneWhere& where);
+  using SceneFailure = mlibs::error::Error<SceneError, SceneWhere>;
+  struct NodeState {
+    NodeId node = 0;
+    std::string part;
+    std::vector<std::string> channels;
+    Placement local{…}, world{…};
+    std::optional<std::uint32_t> material;
+    std::optional<std::array<double, 8>> weights;
+  };
+  struct Applied {
+    std::vector<NodeState> nodes;
+    [[nodiscard]] const NodeState* source(NodeId node) const noexcept;
+    void describe(NodeId node, std::string& members) const;
+  };
+  class Binding {
+    [[nodiscard]] static std::expected<Binding, SceneFailure> make(std::vector<NodeBinding> nodes);
+    [[nodiscard]] std::expected<Applied, SceneFailure> apply(const FrameView& frame, ::mrender::scene::Scene& scene, std::span<::mrender::mesh::Material> materials = {…}) const;
+    [[nodiscard]] std::span<const NodeBinding> nodes() const noexcept;
+  };
+  [[nodiscard]] ::mrender::scene::View view_of(const CameraPose& pose, float aspect, float nearest, float farthest) noexcept;
+}

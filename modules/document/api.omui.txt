@@ -1,0 +1,428 @@
+== hanim.document
+export import hanim;
+export import hanim.render.vector;
+export import mrender.vector;
+namespace hanim::document {
+  struct Problem {
+    std::string where, text;
+  };
+  using Problems = std::vector<Problem>;
+  [[nodiscard]] std::string to_text(const Problems& problems);
+  [[nodiscard]] std::string_view typescript() noexcept;
+  [[nodiscard]] std::string_view typescript_types() noexcept;
+  enum class ShapeKind : std::uint8_t { rect, circle, ellipse, polygon, star, path, formula, graph, combine, line, trace, picture };
+  struct Document;
+  struct PictureSpec {
+    std::string file;
+    std::shared_ptr<const Document> animation;
+    double start = 0, speed = 1;
+    bool loop = false;
+  };
+  [[nodiscard]] double picture_moment(const PictureSpec& picture, double time, double duration) noexcept;
+  struct GraphRange {
+    double from = -5, to = 5, step = 1;
+  };
+  struct GraphFunction {
+    std::string y;
+    Rgba color{…};
+  };
+  struct GraphSpec {
+    GraphRange x{…}, y{…};
+    Vec2 size{…};
+    std::vector<GraphFunction> functions;
+    bool grid = false;
+  };
+  struct TextSpec {
+    enum class Split : std::uint8_t { none, letters, words };
+    enum class Align : std::uint8_t { centre, left, right };
+    std::string text;
+    double size = 48, weight = 600, spacing = 0;
+    Split split = Split::none;
+    Align align = Align::centre;
+    enum class Face : std::uint8_t { sans, mono };
+    Face face = Face::sans;
+  };
+  struct TextPiece {
+    std::string path;
+    Vec2 at{…};
+    double baseline = 0;
+  };
+  struct GradientSpec {
+    bool radial = false;
+    Vec2 from{…}, to{…};
+    double radius = 1;
+    std::vector<std::pair<double, Rgba>> stops;
+  };
+  struct LineEnd {
+    std::string name;
+    Vec2 at{…};
+  };
+  struct TraceSpec {
+    std::string of;
+    double from = 0;
+    std::optional<double> until;
+    std::string from_marker, until_marker;
+    bool node = false;
+    double width = 0;
+  };
+  struct ShapeSpec {
+    ShapeKind kind = ShapeKind::rect;
+    Vec2 size{…};
+    double radius = 0;
+    double inner = 0;
+    int count = 5;
+    std::vector<Vec2> points;
+    std::string data;
+    double font_size = 48;
+    GraphSpec graph;
+    PictureSpec picture;
+    mlibs::geom::Combine how = mlibs::geom::Combine::unite;
+    std::vector<std::string> of;
+    bool keep = false;
+    Vec2 origin{…};
+    bool placed = false;
+    std::size_t written = 0;
+    std::array<LineEnd, 2> ends{…};
+    TraceSpec trace;
+  };
+  struct Taken {
+    std::string node;
+    double size = 0;
+    std::array<std::string, 2> of{…};
+    std::array<std::uint8_t, 2> axis{…};
+    Vec2 plus{…};
+    [[nodiscard]] bool takes(std::size_t coordinate) const noexcept;
+  };
+  struct ObjectSpec {
+    std::string id;
+    ShapeSpec shape;
+    std::optional<Rgba> fill;
+    std::optional<GradientSpec> gradient;
+    std::optional<PartStroke> stroke;
+    std::optional<GradientSpec> stroke_gradient;
+    std::optional<Taken> taken;
+    Vec2 at{…};
+    double rotation = 0;
+    Vec2 scale{…};
+    bool hidden = false;
+    bool pinned = false;
+    double glow = 0, reach = 0;
+    std::string inside;
+  };
+  struct EmitterSpec {
+    std::string id;
+    Emitter emitter;
+    std::string on, marker, under;
+    std::optional<double> until;
+    bool light = true;
+    bool pinned = false;
+  };
+  struct LookSpec {
+    double bloom_threshold = 0.8, bloom_radius = 0, bloom_strength = 0.6;
+    double exposure = 1;
+    std::optional<Shutter> shutter;
+    bool counted = false;
+    double rate = 60;
+    double vignette = 0;
+    double contrast = 1, saturation = 1;
+    Rgba shadows{…}, lights{…};
+    double grain = 0;
+    double haze = 0;
+    double fade = 0;
+  };
+  enum class StepKind : std::uint8_t { sequence, parallel, stagger, wait, loop, marker, move_to, move_by, rotate_to, rotate_by, scale_to, scale_by, fill_to, fade_to, morph, drop, pulse, shake, wobble, fade_in, rise_in, sink_in, slide_in, settle_in, pop_in, zoom_in, spin_in, unfold_in, write_in, drop_in, fade_out, rise_out, sink_out, slide_out, settle_out, pop_out, zoom_out, spin_out, fold_out, unwrite, bounce, flash, heartbeat, rubber_band, swing, tada, nudge, bob, breathe, spin, sway, orbit, blink, arc_to, swap, reorder, turn, place_to, turn_to, turn_through, scale3_to, color3_to, camera_to, camera_orbit, camera_dolly, camera_through, camera_hand, focus_to, place_through, flow_to, burst, view_to, rewind };
+  [[nodiscard]] std::string_view step_name(StepKind kind) noexcept;
+  struct FormSpec {
+    enum class Kind : std::uint8_t { sphere, ball, torus, box, ring, surface, text, character } kind = Kind::sphere;
+    double radius = 1, tube = 0.35;
+    Vec3 size{…};
+    std::string data;
+    GraphRange x{…}, z{…};
+  };
+  struct WorldPoint {
+    Vec3 plus{…};
+    std::string node, joint;
+    bool turned = false;
+    double lag = 0;
+    std::string where;
+  };
+  struct MoveKey {
+    std::optional<WorldPoint> at, look;
+    std::optional<double> field_of_view, roll;
+    double time = 0;
+  };
+  struct MoveWords {
+    std::vector<MoveKey> keys;
+    std::optional<WorldPoint> focus;
+    std::optional<double> aperture;
+    WorldPoint subject;
+    double amount = 0, rate = 1;
+    std::uint64_t seed = 1;
+  };
+  struct StepSpec {
+    StepKind kind = StepKind::sequence;
+    std::string where;
+    std::string object, into, name;
+    Vec2 vector{…};
+    double number = 0;
+    std::optional<Rgba> color;
+    std::optional<seconds> duration;
+    std::optional<Ease> ease;
+    std::optional<SpringParams> spring;
+    std::vector<StepSpec> items;
+    double count = std::numeric_limits<double>::infinity();
+    bool alternate = false;
+    seconds step{…};
+    anim::DropOptions drop;
+    seconds period{…};
+    std::string with;
+    std::vector<std::string> objects;
+    std::vector<Vec2> offsets;
+    std::string node;
+    Vec3 point{…};
+    Rotation turn{…};
+    std::vector<Rotation> turns;
+    double radius = 3, from = 0, around = 6.283185307179586, height = 0, distance = 1;
+    bool keep_framing = false;
+    std::shared_ptr<const MoveWords> moves;
+    FormSpec form;
+    double swirl = 0, sweep = 0.4;
+    double speed = 2.5, spread = 1.5, gravity = 2;
+  };
+  enum class MeshKind : std::uint8_t { box, sphere, cylinder, plate, surface, axes, gltf, cloud };
+  struct CloudSpec {
+    std::uint32_t count = 20000;
+    double size = 0.012;
+    std::vector<Rgba> colors{…};
+    Vec3 along{…};
+    double light = 1;
+    double rim = 0.6;
+    double vary = 0.5;
+    double lamps = 1;
+    std::uint64_t seed = 1;
+    FormSpec form;
+  };
+  struct MeshSpec {
+    MeshKind kind = MeshKind::box;
+    Vec3 size{…};
+    double radius = 0.5;
+    double height = 1;
+    double length = 1.5;
+    double thickness = 0.1, unit = 1;
+    Vec2 origin{…};
+    std::string data;
+    GraphRange x{…}, z{…};
+    int cells = 32;
+    CloudSpec cloud;
+  };
+  struct CharacterSpec {
+    struct Play {
+      std::string clip;
+      double start = 0, speed = 1, fade = 0.3;
+      bool loop = true;
+      std::string on;
+      double mix = 1;
+      std::optional<double> until;
+    };
+    struct Go {
+      double start = 0;
+      Vec2 to{…};
+      std::string gait;
+    };
+    struct Key {
+      double time = 0;
+      Rotation to{…};
+      std::string ease;
+    };
+    struct Turn {
+      std::string joint;
+      std::vector<Key> keys;
+    };
+    struct Goal {
+      std::string node;
+      Vec3 at{…};
+    };
+    struct Look {
+      std::string name, joint;
+      int joints = 2;
+      Goal at;
+      double mix = 1, most = 1.2217304763960306;
+      Vec3 facing{…};
+      std::optional<double> start, until;
+      double fade = 0.4;
+    };
+    struct Reach {
+      std::string name, joint;
+      int joints = 2;
+      Goal to;
+      double mix = 1;
+      Vec3 pole{…};
+      std::optional<double> start, until;
+      double fade = 0.4;
+    };
+    struct Hand {
+      std::string hand;
+      std::array<double, 5> curl{…};
+      std::optional<double> start, until;
+      double fade = 0.3;
+    };
+    struct Breath {
+      double amount = 1;
+      std::uint64_t seed = 1;
+    };
+    std::vector<Hand> hands;
+    std::optional<Breath> breath;
+    std::vector<std::string> clips;
+    std::vector<Play> plays;
+    std::vector<std::string> gaits;
+    std::vector<Go> goes;
+    std::array<std::string, 2> feet{…};
+    std::vector<Turn> turns;
+    std::vector<Look> looks;
+    std::vector<Reach> reaches;
+  };
+  struct NodeSpec {
+    std::string id;
+    std::optional<WorldPoint> held;
+    MeshSpec mesh;
+    std::optional<CharacterSpec> character;
+    Rgba color{…};
+    double roughness = 0.6, metallic = 0;
+    double glow = 0;
+    double reach = 0;
+    bool hidden = false;
+    Vec3 at{…};
+    Rotation rotation{…};
+    Vec3 scale{…};
+  };
+  struct WorldSpec {
+    std::shared_ptr<const MoveWords> camera;
+    Vec3 light{…};
+    Rgba light_color{…};
+    double light_strength = 1;
+    std::optional<Rgba> ambient;
+    bool shadows = false;
+    bool reflections = false;
+    std::vector<NodeSpec> nodes;
+  };
+  class Linked;
+  struct LinkContext;
+  using Linking = std::function<std::expected<std::shared_ptr<Linked>, std::vector<Problem>>(const LinkContext&)>;
+  struct Document {
+    int version = 1;
+    double width = 480, height = 320;
+    Rgba background{…};
+    std::optional<Rgba> edges;
+    std::optional<WorldSpec> world;
+    std::filesystem::path directory;
+    std::vector<ObjectSpec> objects;
+    std::vector<EmitterSpec> emitters;
+    LookSpec look;
+    StepSpec program;
+    Linking linking;
+    std::vector<char> held, stood_for;
+    std::vector<std::vector<std::size_t>> insides;
+  };
+  struct Sight {
+    Vec2 at{…};
+    double depth = 1, first = 1;
+    bool seen = true;
+  };
+  struct Sights {
+    std::function<std::expected<Vec3, std::string>(std::string_view node, double moment)> place;
+    std::function<std::expected<Sight, std::string>(Vec3 point, double moment)> see;
+    [[nodiscard]] explicit operator bool() const noexcept;
+  };
+  struct Links {
+    std::function<Problems(std::string_view kind, std::string_view json, const std::string& where, ShapeSpec& shape)> shape;
+    std::function<Problems(std::string_view json, const std::string& where, Taken& taken, Vec2& at)> at;
+    std::function<Problems(Document& document)> check;
+    Linking make;
+  };
+  [[nodiscard]] Links links();
+  [[nodiscard]] std::vector<std::size_t> objects_of(const std::vector<ObjectSpec>& objects, std::string_view name);
+  [[nodiscard]] std::vector<std::string> found_from(const ObjectSpec& object);
+  struct Extensions;
+  [[nodiscard]] std::expected<Document, Problems> read(std::string_view text, const Extensions& extensions);
+  struct Variant {
+    std::string value;
+    std::string text;
+    std::expected<Document, Problems> document;
+  };
+  [[nodiscard]] std::expected<std::vector<Variant>, Problems> vary(std::string_view text, std::string_view where, std::span<const std::string> values, const Extensions& extensions);
+  struct World {
+    ObjectRef object;
+    std::vector<Program> start;
+  };
+  struct WorldReader {
+    std::function<std::optional<WorldSpec>(std::string_view json, const std::string& where, Problems& problems)> world;
+    std::function<void(std::string_view json, const std::string& where, StepSpec& step, Problems& problems)> step;
+  };
+  [[nodiscard]] WorldReader world_reader(const Extensions& host);
+  struct Extensions {
+    std::function<WorldReader(const Extensions& host)> reads_world;
+    std::function<std::optional<std::string>(std::string_view latex)> formula_reads;
+    std::function<std::optional<std::string>(std::string_view function)> function_reads;
+    std::function<std::optional<std::string>(std::string_view function, bool moves)> surface_reads;
+    std::function<std::expected<std::vector<TextPiece>, std::string>(const TextSpec& spec)> text;
+    std::function<std::expected<ObjectDescription, std::string>(const ObjectSpec& spec)> formula;
+    std::function<std::expected<ObjectDescription, std::string>(const ObjectSpec& spec)> graph;
+    std::function<std::expected<std::pair<ObjectDescription, ObjectDescription>, Problem>(const ObjectSpec& from, const ObjectSpec& into)> formulas;
+    std::function<std::expected<World, Problems>(Engine& engine, const Document& document)> world;
+    Links links;
+    bool pictures = false;
+  };
+  [[nodiscard]] mrender::Paint picture_paint(mrender::ImageRef image, int width, int height, Vec2 box);
+  struct Built {
+    std::vector<ObjectRef> refs;
+    std::optional<ObjectRef> world;
+    Program program;
+    ProgramLimits limits;
+  };
+  [[nodiscard]] std::expected<Built, Problems> build(Engine& engine, const Document& document, const Extensions& extensions);
+  inline constexpr ch::Channel<double> object_opacity = ch::define<double>("object.opacity", 1);
+  [[nodiscard]] double seen_of(const FrameView& frame);
+  struct Cast {
+    std::vector<std::optional<std::size_t>> track_of;
+    std::vector<double> enters_at;
+    std::vector<char> stood_for;
+    std::vector<std::pair<double, double>> seen_between;
+    [[nodiscard]] static Cast of(const Document& document, std::span<const ObjectRef> refs, const PreparedProgram& plan);
+    [[nodiscard]] bool on_stage(std::size_t index, seconds time) const noexcept;
+    [[nodiscard]] bool drawn(std::size_t index) const noexcept;
+    [[nodiscard]] bool seen_at(std::size_t index, seconds time) const noexcept;
+  };
+  class Stage {
+    using Seek = std::function<std::expected<void, std::string>(seconds)>;
+    [[nodiscard]] static std::expected<Stage, Problems> of(const Document& document, std::span<const ObjectRef> refs, const PreparedProgram& plan, Engine& engine, PlaybackRef playback, const Seek& seek, const Sights& sights = {…});
+    Cast cast;
+    [[nodiscard]] double turned_back(double time) const noexcept;
+    [[nodiscard]] bool goes_on(std::size_t object) const noexcept;
+    [[nodiscard]] bool rewinds() const noexcept;
+    [[nodiscard]] mlibs::geom::Affine view(double time) const noexcept;
+    [[nodiscard]] double moment_of(std::size_t object, double time) const noexcept;
+    [[nodiscard]] std::expected<EngineFrame, std::string> frame(Engine& engine, PlaybackRef playback, std::size_t object, double time, const Seek& seek, std::optional<double>& at) const;
+    [[nodiscard]] std::size_t combined() const noexcept;
+  };
+  class Recorder {
+    struct Shown {
+      std::size_t object = 0;
+      Vec2 at{…};
+      Rgba color{…};
+      double scale = 1;
+    };
+    [[nodiscard]] std::span<const Shown> shown() const noexcept;
+    [[nodiscard]] std::expected<void, std::string> record(Engine& engine, PlaybackRef playback, const Stage& stage, seconds time, const Stage::Seek& seek, mrender::DisplayList& list);
+    using Into = std::function<mrender::DisplayList&(std::optional<std::size_t> object)>;
+    [[nodiscard]] std::expected<void, std::string> record(Engine& engine, PlaybackRef playback, const Stage& stage, seconds time, const Stage::Seek& seek, const Into& into);
+    void show(std::size_t object, const mrender::Paint& paint);
+  };
+  class Player {
+    [[nodiscard]] static std::expected<Player, Problems> open(Document document, const Extensions& extensions = {…});
+    [[nodiscard]] const Document& document() const noexcept;
+    [[nodiscard]] const PreparedProgram& plan() const noexcept;
+    [[nodiscard]] seconds duration() const noexcept;
+    [[nodiscard]] std::expected<void, std::string> record(seconds time, mrender::DisplayList& list);
+    [[nodiscard]] std::size_t combined() const noexcept;
+  };
+}

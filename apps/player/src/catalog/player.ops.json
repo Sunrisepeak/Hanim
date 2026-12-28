@@ -1,0 +1,48 @@
+{
+  "kind": "omui.ops",
+  "version": 2,
+  "product": "player",
+  "doc": "Play hanim's animations: open a document (`animation@1`: a program over time; a Lottie animation; `machine@1`: states that play either, moved by inputs), play, pause and seek it, write a machine's inputs, and read where it is. Every moment is a function of the document, its inputs and the time: sought again it is the same, to the pixel. Time is the page's clock, which it tells as it draws.",
+  "tools": [
+    {"name": "player.open", "description": "Open an animation, a Lottie animation or a state machine, held at its start: its number, its size, how long it plays, its markers, its inputs, what of a Lottie file is not drawn; or every problem in the document, each at its JSON pointer", "effect": "reversible", "person": false, "delegated": false, "cost": "bounded", "undo": "player.close", "undoable": false, "cancellable": false, "result": "json",
+     "examples": [{"op":"player.open","document":{"version":1,"size":[200,100],"objects":[{"id":"ball","shape":{"circle":10},"fill":"#ff8800","at":[20,50]}],"program":{"do":"move_to","object":"ball","to":[180,50],"duration":1}}}],
+     "inputSchema": {"type": "object", "properties": {"document": {"description": "the document (an object, or its text): `animation@1`, `machine@1` or a Lottie animation"}, "sources": {"description": "a machine's: the document each of its `sources` plays, by name"}}, "required": ["document"]}},
+    {"name": "player.close", "description": "Close a player: its number answers nothing after", "effect": "reversible", "person": false, "delegated": false, "cost": "instant", "undo": "player.open with its document", "undoable": false, "cancellable": false, "result": "none",
+     "examples": [{"op":"player.close","player":1}],
+     "inputSchema": {"type": "object", "properties": {"player": {"type": "integer", "description": "which player: the number `player.open` answered"}}, "required": ["player"]}},
+    {"name": "player.play", "description": "Play on from where it is, at a speed; at its end, from its start", "effect": "reversible", "person": false, "delegated": false, "cost": "instant", "undo": "player.pause", "undoable": false, "cancellable": false, "result": "json",
+     "examples": [{"op":"player.play","player":1,"speed":2}],
+     "inputSchema": {"type": "object", "properties": {"player": {"type": "integer", "description": "which player: the number `player.open` answered"}, "speed": {"type": "number", "description": "times its own pace, more than 0 (none: as it was, 1 at first)"}}, "required": ["player"]}},
+    {"name": "player.pause", "description": "Hold it where it is", "effect": "reversible", "person": false, "delegated": false, "cost": "instant", "undo": "player.play", "undoable": false, "cancellable": false, "result": "json",
+     "examples": [{"op":"player.pause","player":1}],
+     "inputSchema": {"type": "object", "properties": {"player": {"type": "integer", "description": "which player: the number `player.open` answered"}}, "required": ["player"]}},
+    {"name": "player.seek", "description": "Go to a moment, played or not yet, and play or stay held as before; a machine is there as its inputs up to then leave it", "effect": "reversible", "person": false, "delegated": false, "cost": "instant", "undo": "player.seek to the time before", "undoable": false, "cancellable": false, "result": "json",
+     "examples": [{"op":"player.seek","player":1,"time":0.5}],
+     "inputSchema": {"type": "object", "properties": {"player": {"type": "integer", "description": "which player: the number `player.open` answered"}, "time": {"type": "number", "description": "seconds from its start"}}, "required": ["player", "time"]}},
+    {"name": "player.set", "description": "Write a machine's input at this moment: its transitions follow", "effect": "reversible", "person": false, "delegated": false, "cost": "instant", "undo": "player.set with the answer's `before`", "undoable": false, "cancellable": false, "result": "json",
+     "examples": [{"op":"player.set","player":1,"input":"lit","value":true}],
+     "inputSchema": {"type": "object", "properties": {"player": {"type": "integer", "description": "which player: the number `player.open` answered"}, "input": {"type": "string", "description": "the input's name"}, "value": {"description": "true or false, a number, or one of an enumerated input's names"}}, "required": ["player", "input", "value"]}},
+    {"name": "player.fire", "description": "Fire a machine's trigger at this moment", "effect": "reversible", "person": false, "delegated": false, "cost": "instant", "undo": "player.seek to the moment before", "undoable": false, "cancellable": false, "result": "json",
+     "examples": [{"op":"player.fire","player":1,"input":"blink"}],
+     "inputSchema": {"type": "object", "properties": {"player": {"type": "integer", "description": "which player: the number `player.open` answered"}, "input": {"type": "string", "description": "the trigger's name"}}, "required": ["player", "input"]}},
+    {"name": "player.state", "description": "Where a player is: its time, whether it plays or has ended, and a machine's active states, inputs, bound values and what it plays", "effect": "read", "person": false, "delegated": false, "cost": "instant", "undo": "", "undoable": false, "cancellable": false, "result": "json",
+     "examples": [{"op":"player.state","player":1}],
+     "inputSchema": {"type": "object", "properties": {"player": {"type": "integer", "description": "which player: the number `player.open` answered"}}, "required": ["player"]}}
+  ],
+  "tiers": [],
+  "tasks": [
+    {"name": "play-an-animation", "summary": "Open a document, play it and look at a moment", "doc": "`player.open` answers the player's number, which every other operation takes (`$last` reads it from the answer before). A document with problems opens nothing: each is said at its JSON pointer. Playing takes the page's clock; a seek goes to a moment exactly, whatever played before.", "steps": [
+      {"op":"player.open","document":{"version":1,"size":[200,100],"objects":[{"id":"ball","shape":{"circle":10},"fill":"#ff8800","at":[20,50]}],"program":{"do":"move_to","object":"ball","to":[180,50],"duration":1}}},
+      {"op":"player.play","player":{"$last":"/player"}},
+      {"op":"player.pause","player":{"$last":"/player"}},
+      {"op":"player.seek","player":{"$last":"/player"},"time":0.5},
+      {"op":"player.state","player":{"$last":"/player"}}
+    ]},
+    {"name": "move-a-machine", "summary": "Open a state machine, write its inputs and see which state it is in", "doc": "A machine's `sources` name what its states play: each is given with it, a document each. A boolean, a number or a choice is written with `player.set`, a trigger fired with `player.fire`; the answer has the active states, the inputs and what plays with its weight. A seek back goes to the state the inputs up to then had left.", "steps": [
+      {"op":"player.open","document":{"$format":"machine@1","machine":{"sources":["off","on"],"inputs":[{"name":"lit","type":"boolean"},{"name":"blink","type":"trigger"}],"states":[{"name":"dark","play":{"source":"off"}},{"name":"bright","play":{"source":"on"}}],"initial":"dark","transitions":[{"from":"dark","to":"bright","when":{"input":"lit","is":true},"fade":0.2},{"from":"bright","to":"dark","when":{"input":"blink","fired":true},"fade":0}]}},"sources":{"off":{"version":1,"size":[40,40],"objects":[{"id":"lamp","shape":{"circle":15},"fill":"#333333","at":[20,20]}],"program":{"do":"wait","duration":1}},"on":{"version":1,"size":[40,40],"objects":[{"id":"lamp","shape":{"circle":15},"fill":"#ffdd66","at":[20,20]}],"program":{"do":"wait","duration":1}}}},
+      {"op":"player.set","player":{"$last":"/player"},"input":"lit","value":true},
+      {"op":"player.fire","player":{"$last":"/player"},"input":"blink"},
+      {"op":"player.close","player":{"$last":"/player"}}
+    ]}
+  ]
+}

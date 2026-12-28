@@ -1,0 +1,609 @@
+%%% currentColor.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`currentColor`</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="currentColor" color="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% currentColor-without-parent.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`currentColor` without parent</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="currentColor"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% double-inherit.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Double `inherit`</title>
+
+    <g id="g1" fill="green">
+        <g id="g2" fill="inherit">
+            <rect id="rect1" x="20" y="20" width="160" height="160" fill="inherit"/>
+        </g>
+    </g>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% funcIRI-to-a-missing-element-with-a-fallback-color.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>FuncIRI to a missing element with a fallback color</title>
+    <desc>Should be green</desc>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1) green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% funcIRI-to-a-missing-element-with-a-none-fallback.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>FuncIRI to a missing element with a `none` fallback</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1) none"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% funcIRI-to-an-invalid-element-with-a-none-fallback.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>FuncIRI to an invalid element with a `none` fallback</title>
+
+    <linearGradient id="lg1"/>
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1) none"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% funcIRI-to-an-unsupported-element.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>FuncIRI to an unsupported element</title>
+    <desc>Nothing should be rendered</desc>
+
+    <defs id="defs1">
+        <rect id="rect1" x="20" y="20" width="160" height="160"/>
+    </defs>
+    <rect id="rect2" x="20" y="20" width="160" height="160" fill="url(#rect1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% funcIRI-with-a-fallback-color.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>FuncIRI with a fallback color</title>
+
+    <linearGradient id="lg1">
+        <stop id="stop1" offset="0" stop-color="white"/>
+        <stop id="stop2" offset="1" stop-color="black"/>
+    </linearGradient>
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1) green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% hsl-120-100percent-25percent.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`hsl(120, 100%, 25%)` (SVG 2)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="hsl(120, 100%, 25%)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% hsl-120-200percent-25percent.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`hsl(120, 200%, 25%)` (SVG 2)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="hsl(120, 200%, 25%)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% hsl-360-100percent-25percent.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`hsl(360, 100%, 25%)` (SVG 2)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="hsl(360, 100%, 25%)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% hsl-999-100percent-25percent.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`hsl(999, 100%, 25%)` (SVG 2)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="hsl(999, 100%, 25%)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% hsla-with-percentage-s-and-l-values.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`hsla` with percentage `s` and `l` values (SVG 2)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="hsla(120, 100%, 25%, 0.5)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% hsl-with-alpha.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`hsl` with alpha (SVG 2)</title>
+    <desc>
+        Technically against the spec, because color must be marked as `hsla`,
+        but everyone support it anyway.
+    </desc>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="hsl(120, 100%, 25%, 0.5)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% icc-color.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>ICC color (UB)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160"
+            fill="red icc-color(acmecmyk, 0.11, 0.48, 0.83, 0.00)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% inherit.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`inherit`</title>
+
+    <g id="g1" fill="green">
+        <rect id="rect1" x="20" y="20" width="160" height="160" fill="inherit"/>
+    </g>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% inherit-without-parent.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`inherit` without parent</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="inherit"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-FuncIRI-with-a-currentColor-fallback.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid FuncIRI with a `currentColor` fallback</title>
+
+    <linearGradient id="lg1"/>
+    <rect id="rect1" x="20" y="20" width="160" height="160"
+          color="green" fill="url(#lg1) currentColor"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-FuncIRI-with-a-fallback-color.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid FuncIRI with a fallback color</title>
+
+    <linearGradient id="lg1"/>
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1) green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-#RRGGBB-1.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid #RRGGBB (1)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="#"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-#RRGGBB-2.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid #RRGGBB (2)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="#qqq"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-#RRGGBB-3.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid #RRGGBB (3)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="#aaz"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% linear-gradient-on-shape.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Linear gradient on shape</title>
+
+    <linearGradient id="lg1">
+        <stop id="stop1" offset="0" stop-color="white"/>
+        <stop id="stop2" offset="1" stop-color="black"/>
+    </linearGradient>
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#lg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% linear-gradient-on-text.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     font-family="Noto Sans" font-size="80">
+    <title>Linear gradient on text</title>
+
+    <linearGradient id="lg1">
+        <stop id="stop1" offset="0" stop-color="white"/>
+        <stop id="stop2" offset="1" stop-color="black"/>
+    </linearGradient>
+    <text id="text1" x="100" y="120" text-anchor="middle" fill="url(#lg1)">Text</text>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% missing-FuncIRI-with-a-currentColor-fallback.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Missing FuncIRI with a `currentColor` fallback</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160"
+          color="green" fill="url(#lg1) currentColor"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% named-color-in-mixedcase.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Named color in mixedcase</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="GreeN"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% named-color-in-uppercase.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Named color in uppercase</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="GREEN"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% named-color.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Named color</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% none.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`none`</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="none" stroke="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% not-trimmed-attribute-value.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Not trimmed attribute value</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="
+            green
+    "/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% pattern-on-shape.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Pattern on shape</title>
+
+    <pattern id="patt1" patternUnits="userSpaceOnUse" width="20" height="20">
+        <rect id="rect1" x="0" y="0" width="10" height="10" fill="grey"/>
+        <rect id="rect2" x="10" y="10" width="10" height="10" fill="green"/>
+    </pattern>
+    <rect id="rect3" x="20" y="20" width="160" height="160" fill="url(#patt1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% pattern-on-text.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     font-family="Noto Sans" font-size="80">
+    <title>Pattern on text</title>
+
+    <pattern id="patt1" patternUnits="userSpaceOnUse" width="20" height="20">
+        <rect id="rect1" x="0" y="0" width="10" height="10" fill="grey"/>
+        <rect id="rect2" x="10" y="10" width="10" height="10" fill="green"/>
+    </pattern>
+    <text id="text1" x="100" y="120" text-anchor="middle"
+          fill="url(#patt1)" stroke="black">Text</text>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% radial-gradient-on-shape.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Radial gradient on shape</title>
+
+    <radialGradient id="rg1">
+        <stop id="stop1" offset="0" stop-color="white"/>
+        <stop id="stop2" offset="1" stop-color="black"/>
+    </radialGradient>
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="url(#rg1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% radial-gradient-on-text.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     font-family="Noto Sans" font-size="80">
+    <title>Radial gradient on text</title>
+
+    <radialGradient id="rg1">
+        <stop id="stop1" offset="0" stop-color="white"/>
+        <stop id="stop2" offset="1" stop-color="black"/>
+    </radialGradient>
+    <text id="text1" x="100" y="120" text-anchor="middle" fill="url(#rg1)">Text</text>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% random-value.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Random value</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="qwe13212"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rgb-0-127-0-0.5.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rgb(0, 127, 0, 0.5)` (SVG 2)</title>
+    <desc>
+        Technically against the spec, because color must be marked as `rgba`,
+        but everyone support it anyway.
+    </desc>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="rgb(0, 127, 0, 0.5)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rgba-0-127-0-0.5.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rgba(0, 127, 0, 0.5)` (SVG 2)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="rgba(0, 127, 0, 0.5)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rgba-0-127-0-0.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rgba(0, 127, 0, 0)` (SVG 2)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="rgba(0, 127, 0, 0)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rgba-0-127-0--1.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rgba(0, 127, 0, -1)` (SVG 2)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="rgba(0, 127, 0, -1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rgba-0-127-0-1.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rgba(0, 127, 0, 1)` (SVG 2)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="rgba(0, 127, 0, 1)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rgba-0-127-0-2.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rgba(0, 127, 0, 2)` (SVG 2)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="rgba(0, 127, 0, 2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rgba-0-127-0-50percent.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rgba(0, 127, 0, 50%)` (SVG 2)</title>
+    <desc>Since CSS4</desc>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="rgba(0, 127, 0, 50%)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rgba-0-50percent-0-0.5.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rgba(0, 50%, 0, 0.5)` (SVG 2)</title>
+    <desc>Integer and percent mixing is not allowed.</desc>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="rgba(0, 50%, 0, 0.5)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rgba-0percent-50percent-0percent-0.5.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rgba(0%, 50%, 0%, 0.5)` (SVG 2)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="rgba(0%, 50%, 0%, 0.5)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% #RGBA.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>#RGBA (SVG 2)</title>
+    <desc>Since CSS4</desc>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="#0A0A"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rgb-color.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rgb` color</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="rgb(0, 128, 0)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% #RGB-color.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>#RGB color</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="#080"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rgb-color-with-a-big-fraction-part.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rgb` color with a big fraction part</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="rgb(59.60784313725490196078431372549%,98.431372549019607843137254901961%,59.60784313725490196078431372549%)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rgb-color-with-extra-spaces.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rgb` color with extra spaces</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill=" rgb( 0 , 128 , 0 ) "/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rgb-color-with-float-percentage-values.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rgb` color with float percentage values</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="rgb(0%, 45.5%, 0%)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rgb-color-with-floats.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rgb` color with float values (SVG 2)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="rgb(0.8, 127.5, 14.2)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rgb-color-with-percentage-overflow.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rgb` color with percentage overflow</title>
+    <desc>Should be `rgb(0, 128, 255)`</desc>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="rgb(-10%, 50%, 120%)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rgb-color-with-percentage-values.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rgb` color with percentage values</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="rgb(0%, 50%, 0%)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rgb-int-int-int.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rgb(int int int)` (UB)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="rgb(0 128 0)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% #RRGGBBAA.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>#RRGGBBAA (SVG 2)</title>
+    <desc>Since CSS4</desc>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="#00800080"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% #RRGGBB-color.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>#RRGGBB color</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="#008000"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% #RRGGBB-uppercase-color.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>#RRGGBB uppercase color</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="#00FF00"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% transparent.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`transparent` (SVG 2)</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="transparent" stroke="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% uppercase-rgb-color.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>uppercase `rgb` color</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="RGB(0%, 50%, 0%)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% valid-FuncIRI-with-a-fallback-ICC-color.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Valid FuncIRI with a fallback ICC color</title>
+
+    <linearGradient id="lg1">
+        <stop id="stop1" offset="0" stop-color="white"/>
+        <stop id="stop2" offset="1" stop-color="black"/>
+    </linearGradient>
+    <rect id="rect1" x="20" y="20" width="160" height="160"
+            fill="url(#lg1) green icc-color(acmecmyk, 0.11, 0.48, 0.83, 0.00)"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>

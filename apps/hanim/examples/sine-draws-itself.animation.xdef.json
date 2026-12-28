@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "size": [640, 360],
+  "background": "#101820",
+  "objects": [
+    { "id": "ring", "shape": { "circle": 90 }, "stroke": { "color": "#3b4a63", "width": 2 }, "at": [150, 190] },
+    { "id": "axis", "shape": { "path": "M0 0H340" }, "stroke": { "color": "#3b4a63", "width": 2 }, "at": [272, 190] },
+    { "id": "dot", "shape": { "circle": 9 }, "fill": "#ff8a3d", "glow": 1.2, "reach": 120, "at": [150, 280] },
+    { "id": "pen", "shape": { "circle": 6 }, "fill": "#f2f2f7", "at": [280, { "y": "dot" }] },
+    { "id": "spoke", "shape": { "line": [[150, 190], "dot"] }, "stroke": { "color": "#ff8a3d", "width": 2.5 } },
+    { "id": "carry", "shape": { "line": ["dot", "pen"] }, "stroke": { "color": "#f2f2f766", "width": 1.5 } },
+    { "id": "wave", "shape": { "trace": { "of": "pen", "from": "start" } },
+      "stroke": { "color": { "linear": [[0, 100], [0, 280]], "stops": ["#3fa9ff", "#b45cff", "#ff5c8a"] }, "width": 4 } },
+    { "id": "name", "shape": { "formula": { "latex": "h = \\sin(\\theta - \\tfrac{\\pi}{2})", "size": 34 } }, "fill": "#f2f2f7", "at": [350, 62] }
+  ],
+  "program": {
+    "do": "sequence",
+    "items": [
+      { "do": "parallel", "items": [
+        { "do": "write_in", "object": "ring", "duration": 0.6 },
+        { "do": "write_in", "object": "axis", "duration": 0.6 },
+        { "do": "rise_in", "object": "name", "distance": 16, "duration": 0.6 },
+        { "do": "fade_in", "object": "dot", "duration": 0.6 },
+        { "do": "fade_in", "object": "pen", "duration": 0.6 },
+        { "do": "fade_in", "object": "spoke", "duration": 0.6 },
+        { "do": "fade_in", "object": "carry", "duration": 0.6 }
+      ] },
+      { "do": "marker", "name": "start" },
+      { "do": "parallel", "items": [
+        { "do": "orbit", "object": "dot", "radius": 90, "period": 2.4, "count": 2 },
+        { "do": "move_by", "object": "pen", "by": [320, 0], "duration": 4.8, "ease": "linear" }
+      ] },
+      { "do": "marker", "name": "drawn" },
+      { "do": "parallel", "items": [
+        { "do": "fade_out", "object": "spoke", "duration": 0.4 },
+        { "do": "fade_out", "object": "carry", "duration": 0.4 }
+      ] },
+      { "do": "wait", "duration": 0.8 }
+    ]
+  }
+}

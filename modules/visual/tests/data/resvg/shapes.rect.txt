@@ -1,0 +1,427 @@
+%%% cap-values.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     font-family="Noto Sans" font-size="64">
+    <title>`cap` values (SVG 2)</title>
+
+    <rect id="rect1" x="5cap" y="5cap" width="20cap" height="20cap" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% ch-values.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     font-family="Noto Sans" font-size="32">
+    <title>`ch` values (SVG 2)</title>
+
+    <rect id="rect1" x="1ch" y="1ch" width="9ch" height="9ch" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% em-values.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`em` values</title>
+
+    <g id="g1" font-family="Noto Sans" font-size="20">
+        <rect id="rect1" x="1em" y="1em" width="8em" height="8em" rx="2em" fill="green"/>
+    </g>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% ex-values.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`ex` values</title>
+
+    <g id="g1" font-family="Noto Sans" font-size="40">
+        <rect id="rect1" x="1ex" y="1ex" width="8ex" height="8ex" rx="2ex" fill="green"/>
+    </g>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% ic-values.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     font-family="'Mplus 1p'" font-size="32">
+    <title>`ic` values (SVG 2)</title>
+
+    <rect id="rect1" x="1ic" y="1ic" width="90ic" height="90ic" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-coordinates.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid coordinates</title>
+
+    <g id="g1" x="20" y="20">
+        <rect id="rect1" x="inherit" width="160" height="160" fill="green"/>
+    </g>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-length.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid length</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="green"/>
+    <rect id="rect2" x="20" y="20" width="44mmx" height="160" fill="red"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% lh-values.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     font-family="Noto Sans" font-size="32">
+    <title>`lh` values (SVG 2)</title>
+
+    <rect id="rect1" x="1lh" y="1lh" width="100lh" height="100lh" line-height="50" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% missing-height-attribute-processing.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Missing `height` attribute processing</title>
+    <desc>Image should be empty</desc>
+
+    <rect id="rect1" x="20" y="20" width="160" fill="red"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% missing-width-attribute-processing.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Missing `width` attribute processing</title>
+    <desc>Image should be empty</desc>
+
+    <rect id="rect1" x="20" y="20" height="160" fill="red"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% mm-values.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`mm` values</title>
+
+    <rect id="rect1" x="5mm" y="5mm" width="44mm" height="44mm" rx="6mm" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% negative-height-attribute-processing.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Negative `height` attribute processing</title>
+    <desc>Image should be empty</desc>
+
+    <rect id="rect1" x="20" y="20" width="160" height="-10" fill="red"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% negative-rx-and-ry-attributes-resolving.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Negative `rx` and `ry` attributes resolving</title>
+    <desc>`rx` and `ry` should be 0</desc>
+
+    <!-- should be covered -->
+    <rect id="rect1" x="20" y="20" width="160" height="160" rx="0" ry="0" fill="red"/>
+
+    <rect id="rect2" x="20" y="20" width="160" height="160" rx="-20" ry="-20" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% negative-rx-attribute-resolving.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Negative `rx` attribute resolving</title>
+    <desc>`rx` should be 20</desc>
+
+    <!-- should be covered -->
+    <rect id="rect1" x="20" y="20" width="160" height="160" rx="20" ry="20" fill="red"/>
+
+    <rect id="rect2" x="20" y="20" width="160" height="160" rx="-20" ry="20" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% negative-ry-attribute-resolving.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Negative `ry` attribute resolving</title>
+    <desc>`ry` should be 20</desc>
+
+    <!-- should be covered -->
+    <rect id="rect1" x="20" y="20" width="160" height="160" rx="20" ry="20" fill="red"/>
+
+    <rect id="rect2" x="20" y="20" width="160" height="160" rx="20" ry="-20" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% negative-width-attribute-processing.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Negative `width` attribute processing</title>
+    <desc>Image should be empty</desc>
+
+    <rect id="rect1" x="20" y="20" width="-10" height="160" fill="red"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% percentage-values-1.svg
+<svg id="svg1" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+    <title>Percentage values (1)</title>
+
+    <rect id="rect1" x="10%" y="10%" width="80%" height="80%" rx="20%" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="98" fill="none" stroke="black"/>
+</svg>
+%%% percentage-values-2.svg
+<svg id="svg1" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+    <title>Percentage values (2)</title>
+
+    <rect id="rect1" x="10%" y="10%" width="80%" height="80%" ry="20%" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="98" fill="none" stroke="black"/>
+</svg>
+%%% q-values.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`Q` values (SVG 2)</title>
+
+    <rect id="rect1" x="30Q" y="30Q" width="150Q" height="150Q" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rem-values.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     font-family="Noto Sans" font-size="32">
+    <title>`rem` values (SVG 2)</title>
+
+    <!-- font-size="64" should be ignored, because `rem` references the root element -->
+    <rect id="rect1" font-size="64" x="1rem" y="1rem" width="4.3rem" height="4.3rem" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rlh-values.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"
+     font-family="Noto Sans" font-size="32" line-height="50">
+    <title>`rlh` values (SVG 2)</title>
+
+    <rect id="rect1" x="1rlh" y="1rlh" width="100rlh" height="100rlh" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rounded-rect.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Rounded rect</title>
+
+    <!-- should be covered -->
+    <path id="path1" fill="red"
+          d="M40 20 160 20C165.52 20 170.24 21.95 174.14 25.86 178.05 29.76 180 34.48 180 40
+             L180 160C180 165.52 178.05 170.24 174.14 174.14 170.24 178.05 165.52 180 160 180
+             L40 180C34.48 180 29.76 178.05 25.86 174.14 21.95 170.24 20 165.52 20 160
+             L20 40C20 36.43 20.89 33.09 22.68 30 24.47 26.91 26.91 24.47 30 22.68
+             33.09 20.89 36.43 20 40 20"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" rx="20" ry="20" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rx-and-ry-attributes-clamping-order.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rx` and `ry` attributes clamping order</title>
+    <desc>Clamping should be done after resolving</desc>
+
+    <!-- should be covered -->
+    <rect id="rect1" x="20" y="20" width="160" height="80" rx="80" ry="40" fill="red"/>
+
+    <rect id="rect2" x="20" y="20" width="160" height="80" rx="200" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rx-attribute-clamping.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rx` attribute clamping</title>
+    <desc>`rx` should be 80</desc>
+
+    <!-- should be covered -->
+    <rect id="rect1" x="20" y="20" width="160" height="160" rx="80" ry="80" fill="red"/>
+
+    <rect id="rect2" x="20" y="20" width="160" height="160" rx="200" ry="80" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% rx-attribute-resolving.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`rx` attribute resolving</title>
+    <desc>`rx` should be 20</desc>
+
+    <!-- should be covered -->
+    <rect id="rect1" x="20" y="20" width="160" height="160" rx="20" ry="20" fill="red"/>
+
+    <rect id="rect2" x="20" y="20" width="160" height="160" ry="20" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% ry-attribute-clamping.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`ry` attribute clamping</title>
+    <desc>`ry` should be 80</desc>
+
+    <!-- should be covered -->
+    <rect id="rect1" x="20" y="20" width="160" height="160" rx="80" ry="80" fill="red"/>
+
+    <rect id="rect2" x="20" y="20" width="160" height="160" rx="80" ry="200" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% ry-attribute-resolving.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`ry` attribute resolving</title>
+    <desc>`ry` should be 20</desc>
+
+    <!-- should be covered -->
+    <rect id="rect1" x="20" y="20" width="160" height="160" rx="20" ry="20" fill="red"/>
+
+    <rect id="rect2" x="20" y="20" width="160" height="160" rx="20" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% simple-case.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Simple case</title>
+
+    <!-- should be covered -->
+    <path id="path1" d="M 20 20 L 20 180 L 180 180 L 180 20" fill="red"/>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% vi-and-vb-values.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`vi` and `vb` values (SVG 2)</title>
+
+    <rect id="rect1" x="5vi" y="5vb" width="30vb" height="30vi" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% vmin-and-vmax-values.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`vmin` and `vmax` values (SVG 2)</title>
+
+    <rect id="rect1" x="5vmin" y="5vmax" width="30vmin" height="30vmax" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% vw-and-vh-values.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`vw` and `vh` values (SVG 2)</title>
+
+    <rect id="rect1" x="5vw" y="5vh" width="30vw" height="30vh" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% with-child.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>With child</title>
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="green">
+        <rect id="rect2" x="20" y="20" width="160" height="160" fill="red"/>
+    </rect>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% x-attribute-resolving.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`x` attribute resolving</title>
+    <desc>`x` should be 0</desc>
+
+    <!-- should be covered -->
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="red"/>
+
+    <g id="g1" transform="translate(20 0)">
+        <rect id="rect2" y="20" width="160" height="160" fill="green"/>
+    </g>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% y-attribute-resolving.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>`y` attribute resolving</title>
+    <desc>`y` should be 0</desc>
+
+    <!-- should be covered -->
+    <rect id="rect1" x="20" y="20" width="160" height="160" fill="red"/>
+
+    <g id="g1" transform="translate(0 20)">
+        <rect id="rect2" x="20" width="160" height="160" fill="green"/>
+    </g>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% zero-height-attribute-processing.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Zero `height` attribute processing</title>
+    <desc>Image should be empty</desc>
+
+    <rect id="rect1" x="20" y="20" width="160" height="0" fill="red"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% zero-rx-attribute-resolving.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Zero `rx` attribute resolving</title>
+    <desc>TODO: have no idea what result should be</desc>
+
+    <!-- should be covered -->
+    <!--<rect x="20" y="20" width="160" height="160" rx="20" ry="20" fill="red"/>-->
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" rx="0" ry="20" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% zero-ry-attribute-resolving.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Zero `ry` attribute resolving</title>
+    <desc>TODO: have no idea what result should be</desc>
+
+    <!-- should be covered -->
+    <!--<rect x="20" y="20" width="160" height="160" rx="20" ry="20" fill="red"/>-->
+
+    <rect id="rect1" x="20" y="20" width="160" height="160" rx="20" ry="0" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% zero-width-attribute-processing.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Zero `width` attribute processing</title>
+    <desc>Image should be empty</desc>
+
+    <rect id="rect1" x="20" y="20" width="0" height="160" fill="red"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>

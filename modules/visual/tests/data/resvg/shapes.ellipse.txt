@@ -1,0 +1,131 @@
+%%% missing-cx-and-cy-attributes.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Missing `cx` and `cy` attributes</title>
+    <desc>`cx` and `cy` should be 0</desc>
+
+    <!-- should be covered -->
+    <ellipse id="ellipse1" cx="0" cy="0" rx="80" ry="60" fill="red"/>
+
+    <ellipse id="ellipse2" rx="80" ry="60" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% missing-cx-attribute.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Missing `cx` attribute</title>
+    <desc>`cx` should be 0</desc>
+
+    <!-- should be covered -->
+    <ellipse id="ellipse1" cx="0" cy="100" rx="80" ry="60" fill="red"/>
+
+    <ellipse id="ellipse2" cy="100" rx="80" ry="60" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% missing-cy-attribute.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Missing `cy` attribute</title>
+    <desc>`cy` should be 0</desc>
+
+    <!-- should be covered -->
+    <ellipse id="ellipse1" cx="90" cy="0" rx="80" ry="60" fill="red"/>
+
+    <ellipse id="ellipse2" cx="90" rx="80" ry="60" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% missing-rx-and-ry-attributes.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Missing `rx` and `ry` attributes</title>
+    <desc>Nothing should be rendered</desc>
+
+    <ellipse id="ellipse1" cx="90" cy="100" fill="red"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% missing-rx-attribute.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Missing `rx` attribute (SVG 2)</title>
+    <desc>Error in SVG 1, but not in SVG 2.</desc>
+
+    <ellipse id="ellipse1" cx="100" cy="100" ry="60" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% missing-ry-attribute.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Missing `ry` attribute (SVG 2)</title>
+    <desc>Error in SVG 1, but not in SVG 2.</desc>
+
+    <ellipse id="ellipse1" cx="100" cy="100" rx="60" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% negative-rx-and-ry-attributes.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Negative `rx` and `ry` attributes</title>
+    <desc>Nothing should be rendered</desc>
+
+    <ellipse id="ellipse1" cx="90" cy="100" rx="-80" ry="-60" fill="red"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% negative-rx-attribute.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Negative `rx` attribute (SVG 2)</title>
+    <desc>Nothing should be rendered in SVG 1</desc>
+
+    <ellipse id="ellipse1" cx="100" cy="100" rx="-80" ry="80" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% negative-ry-attribute.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Negative `ry` attribute (SVG 2)</title>
+    <desc>Nothing should be rendered in SVG 1</desc>
+
+    <ellipse id="ellipse1" cx="100" cy="100" rx="80" ry="-80" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% percent-values-missing-ry.svg
+<svg id="svg1" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+    <title>Percent values, missing `ry` (SVG 2)</title>
+
+    <ellipse id="ellipse1" cx="50%" cy="50%" rx="20%" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="98" fill="none" stroke="black"/>
+</svg>
+%%% percent-values.svg
+<svg id="svg1" viewBox="0 0 200 100" xmlns="http://www.w3.org/2000/svg">
+    <title>Percent values</title>
+
+    <ellipse id="ellipse1" cx="50%" cy="50%" rx="40%" ry="20%" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="98" fill="none" stroke="black"/>
+</svg>
+%%% simple-case.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Simple case</title>
+
+    <!-- should be covered -->
+    <path id="path1" fill="red"
+          d="M170 100 C 170 66.86 134.18 40 90 40 C 45.82 40 10 66.86 10 100
+             C 10 133.14 45.82 160 90 160 C 134.18 160 170 133.14 170 100 Z"/>
+
+    <ellipse id="ellipse1" cx="90" cy="100" rx="80" ry="60" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>

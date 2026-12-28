@@ -1,0 +1,51 @@
+== hanim.player
+export import meng.agent;
+export import mrender.raster;
+export import :catalog;
+namespace hanim::player {
+  enum class Drawn : std::uint8_t { none, same, changed };
+  class Players final : public meng::agent::Subject {
+    Players();
+    ~Players() override;
+    Players(const Players&) = delete;
+    Players& operator=(const Players&) = delete;
+    void tick(double now);
+    [[nodiscard]] bool playing(std::uint32_t player) const;
+    [[nodiscard]] std::expected<Drawn, std::string> draw(std::uint32_t player, float scale, mrender::raster::Surface& surface);
+    [[nodiscard]] std::string_view name() const noexcept override;
+    [[nodiscard]] std::string_view interface_name() const noexcept override;
+    [[nodiscard]] meng::agent::Capabilities capabilities() const noexcept override;
+    [[nodiscard]] std::span<const meng::agent::control::CatalogEntry> operations() const noexcept override;
+    [[nodiscard]] std::string_view listing() const noexcept override;
+    [[nodiscard]] meng::agent::control::Guide guide() const noexcept override;
+    [[nodiscard]] std::uint64_t state_hash() const override;
+    void operate(std::string_view operation, const meng::agent::Request& request, meng::agent::Answer& answer) override;
+  };
+}
+== hanim.player:catalog
+namespace hanim::player {
+  inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_player_open{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_player_close{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_player_play{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_player_pause{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_player_seek{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 3> parameters_player_set{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 2> parameters_player_fire{…};
+  inline constexpr std::array<meng::agent::control::Parameter, 1> parameters_player_state{…};
+  inline constexpr std::array<std::string_view, 1> examples_player_open{…};
+  inline constexpr std::array<std::string_view, 1> examples_player_close{…};
+  inline constexpr std::array<std::string_view, 1> examples_player_play{…};
+  inline constexpr std::array<std::string_view, 1> examples_player_pause{…};
+  inline constexpr std::array<std::string_view, 1> examples_player_seek{…};
+  inline constexpr std::array<std::string_view, 1> examples_player_set{…};
+  inline constexpr std::array<std::string_view, 1> examples_player_fire{…};
+  inline constexpr std::array<std::string_view, 1> examples_player_state{…};
+  inline constexpr std::array<meng::agent::control::CatalogEntry, 8> catalog{…};
+  inline constexpr std::array<std::string_view, 5> steps_play_an_animation{…};
+  inline constexpr std::array<std::string_view, 4> steps_move_a_machine{…};
+  inline constexpr std::array<meng::agent::control::Task, 2> guide_tasks{…};
+  inline constexpr meng::agent::control::Guide guide{…};
+}
+namespace hanim::player {
+  inline constexpr std::string_view listing{…};
+}

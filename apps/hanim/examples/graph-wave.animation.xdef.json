@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "size": [480, 280],
+  "background": "#101820",
+  "objects": [
+    { "id": "plot",
+      "shape": { "graph": { "x": [-6, 6, 1], "y": [-3, 3, 1], "size": [440, 240], "grid": true,
+                            "functions": [ { "y": "3*sin(x)*exp(-0.08*x^2)", "color": "#ffd23d" }, { "y": "0.5x", "color": "#3db8ff" } ] } },
+      "stroke": { "color": "#e6e6ee", "width": 2 }, "at": [20, 20] }
+  ],
+  "program": {
+    "do": "sequence",
+    "items": [
+      { "do": "fade_in", "object": "plot", "duration": 0.6 },
+      { "do": "nudge", "object": "plot", "by": [12, 0] }
+    ]
+  }
+}

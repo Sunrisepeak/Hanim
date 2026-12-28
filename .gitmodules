@@ -1,3 +1,0 @@
-[submodule "third-party/gli"]
-	path = third-party/gli
-	url = git@github.com:Sunrisepeak/gl-interface.git

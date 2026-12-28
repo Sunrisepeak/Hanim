@@ -1,0 +1,608 @@
+%%% A.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>A</title>
+    <desc>MoveTo is required.</desc>
+
+    <path id="path1" fill="green" d="A 5 5 0 0 1 50 50"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% empty.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Empty</title>
+    <desc>Nothing should be rendered</desc>
+
+    <path id="path1" d="" stroke="red" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% extra-spaces.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Extra spaces</title>
+
+    <!-- should be covered -->
+    <path id="path1" d="M 30 40 L 110 160 L 150 60"
+          fill="none" stroke="red" stroke-width="5"/>
+
+    <path id="path2" d="  M   30     40   L   110    160     L   150   60    "
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-data-in-L.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid data in L</title>
+
+    <!-- should be covered -->
+    <path id="path1" d="M 30 40 L 110 160"
+          fill="none" stroke="red" stroke-width="5"/>
+
+    <path id="path2" d="M 30 40 L 110 160 L 150#80"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% invalid-transform.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Invalid transform</title>
+    <desc>
+      Invalid transform should simply be ignored.
+      The element should be rendered anyway using the default transform.
+    </desc>
+
+    <path id="path1" d="M 30 40 C 16 137 171 45 180 155"
+          fill="none" stroke="green" stroke-width="5" transform="qwe"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-A-s.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M A s</title>
+
+    <path id="path1" d="M 30 40 A 40 30 20 1 1 150 100 s 20 30 -80 50"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-A.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M A</title>
+
+    <path id="path1" d="M 30 40 A 40 30 20 1 1 150 100"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-A-trimmed.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M A trimmed</title>
+
+    <g id="g1" transform="translate(10 40)">
+        <!-- should be covered -->
+        <path id="path1" d="M 10 -20 A 5.5 0.3 -4 0 1 0 -0.1"
+            fill="none" stroke="red" stroke-width="5"/>
+
+        <path id="path2" d="M10-20A5.5.3-4 010-.1"
+            fill="none" stroke="green" stroke-width="5"/>
+    </g>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-A-t.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M A t</title>
+
+    <path id="path1" d="M 30 40 A 40 30 20 1 1 150 100 t -80 50"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-C-S.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M C S</title>
+
+    <path id="path1" d="M 30 40 C 16 137 171 45 100 90 S 171 45 180 155"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-C.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M C</title>
+
+    <path id="path1" d="M 30 40 C 16 137 171 45 180 155"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-H-H-implicit.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M H (H)</title>
+
+    <path id="path1" d="M 30 40 H 50 150" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-H-H.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M H H</title>
+
+    <path id="path1" d="M 30 40 H 50 H 150" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-H.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M H</title>
+
+    <path id="path1" d="M 30 40 H 150" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% missing-coordinate-in-L.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Missing coordinate in L</title>
+
+    <!-- should be covered -->
+    <path id="path1" d="M 30 40 L 110 160"
+          fill="none" stroke="red" stroke-width="5"/>
+
+    <path id="path2" d="M 30 40 L 110 160 L 150"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-L-L-implicit.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M L (L)</title>
+
+    <path id="path1" d="M 30 40 L 150 160 100 50" fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-L-L-Z-rel.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M L L Z</title>
+
+    <path id="path1" d="M 30 40 L 100 150 L 160 110 Z" fill="none"
+          stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-L-L-Z.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M L L z</title>
+
+    <path id="path1" d="M 30 40 L 100 150 L 160 110 z" fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-L-M-L.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M L M L</title>
+
+    <path id="path1" d="M 30 40 L 100 150 M 180 30 L 120 140" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-L-M.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M L M</title>
+
+    <path id="path1" d="M 30 40 L 100 150 M 180 30" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-L-M-Z.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M L M Z</title>
+
+    <path id="path1" d="M 30 40 L 100 150 M 180 30 Z" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-L.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M L</title>
+
+    <path id="path1" d="M 30 40 L 150 160" fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-L-Z-A.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M L z A</title>
+    <desc>MoveTo after ClosePath is implicit here.</desc>
+
+    <path id="path1" fill="green" d="M 10 50 L 10 10 L 50 10 z A 5 5 0 0 1 150 150"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-L-Z-L-L.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M L z L L</title>
+
+    <path id="path1" fill="green" d="M 10 10 L 10 20 L 20 10 z L 100 100 L 120 100"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-M-implicit-M-implicit.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M (M) (M)</title>
+
+    <path id="path1" d="M 30 40 110 160 150 60" fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-M-rel.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M m</title>
+    <desc>Nothing should be rendered</desc>
+
+    <path id="path1" d="M 30 40 m 50 60" fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-M.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M M</title>
+    <desc>Nothing should be rendered</desc>
+
+    <path id="path1" d="M 30 40 M 50 60" fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-Q-rel-T-rel.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M q t</title>
+
+    <path id="path1" d="M 30 40 q 171 45 50 40 t 60 80"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-Q.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M Q</title>
+
+    <path id="path1" d="M 30 40 Q 171 45 180 155"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-Q-T-rel.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M Q t</title>
+
+    <path id="path1" d="M 30 40 Q 171 45 100 90 t 60 80"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-Q-T.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M Q T</title>
+
+    <path id="path1" d="M 30 40 Q 171 45 100 90 T 160 180"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-rel-M-rel-implicit-M-rel-implicit.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>m (m) (m)</title>
+
+    <path id="path1" d="m 30 40 110 120 -20 -130" fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-rel-M.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>m M</title>
+    <desc>Nothing should be rendered</desc>
+
+    <path id="path1" d="m 30 40 M 50 60" fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-S-S.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M S S</title>
+
+    <path id="path1" d="M 30 40 S 160 45 160 140 S 45 160 50 60"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-S.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M S</title>
+
+    <path id="path1" d="M 30 40 S 171 45 180 155"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M</title>
+    <desc>Nothing should be rendered</desc>
+
+    <path id="path1" d="M 100 100" stroke="red" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-T-Q-rel.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M T q</title>
+
+    <path id="path1" d="M 30 30 T 40 140 q 30 100 120 -30"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-T-Q.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M T Q</title>
+
+    <path id="path1" d="M 30 30 T 40 140 Q 80 180 170 30"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-T-S-rel.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M T s</title>
+
+    <path id="path1" d="M 30 30 T 40 170 s 90 -20 90 -90"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-T-S.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M T S</title>
+
+    <path id="path1" d="M 30 30 T 40 170 S 170 170 170 30"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-T.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M T</title>
+
+    <path id="path1" d="M 30 40 T 180 155"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-T-T-rel.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M T t</title>
+
+    <path id="path1" d="M 30 30 T 40 140 t 100 -30"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-T-T.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M T T</title>
+
+    <path id="path1" d="M 30 30 T 40 140 T 170 30"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% multi-line-data.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Multi-line data</title>
+
+    <!-- should be covered -->
+    <path id="path1" d="M 30 40 L 110 160 L 150 60"
+          fill="none" stroke="red" stroke-width="5"/>
+
+    <path id="path2" d="M 30 40
+             L 110 160
+             L 150 60"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-V.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M V</title>
+
+    <path id="path1" d="M 30 40 V 150" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-V-V-implicit.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M V (V)</title>
+
+    <path id="path1" d="M 30 40 V 50 150" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-V-V.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M V V</title>
+
+    <path id="path1" d="M 30 40 V 50 V 150" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% M-Z.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>M Z</title>
+    <desc>Nothing should be rendered</desc>
+
+    <path id="path1" d="M 30 40 Z" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% negative-large-arc-flag-value.svg
+<!-- based on paths-data-20-f.svg from the SVG test suite -->
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Negative large-arc-flag value</title>
+
+    <path id="path1" d="M 100 100 h -25 a 25 25 0 1 0 25 -25 z" fill="green"/>
+
+    <!-- should not be rendered-->
+    <path id="path2" d="M 100 100 h -25 a 25 25 0 -1 0 25 -25 z" fill="red"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% negative-sweep-flag-value.svg
+<!-- based on paths-data-20-f.svg from the SVG test suite -->
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Negative sweep-flag value</title>
+
+    <path id="path1" d="M 100 100 h -25 a 25 25 0 1 1 25 25 z" fill="green"/>
+
+    <!-- should not be rendered-->
+    <path id="path2" d="M 100 100 h -25 a 25 25 0 1 -1 25 25 z" fill="red"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% no-commawsp-after-sweep-flag.svg
+<!-- based on paths-data-20-f.svg from the SVG test suite -->
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>No commawsp after sweep-flag</title>
+
+    <!-- should be covered -->
+    <path id="path1" d="M 100 100 h 25 a 25 25 0 1 1 -25 -25 z" fill="red"/>
+
+    <path id="path2" d="M 100 100 h 25 a 25 25 0 1 1-25 -25 z" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% no-commawsp-before-arc-flags.svg
+<!-- based on paths-data-20-f.svg from the SVG test suite -->
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>No commawsp before arc flags</title>
+
+    <path id="path1" d="M 100 100 h -25 a 25 25 0 1 0 25 -25 z" fill="green"/>
+
+    <!-- should not be rendered-->
+    <path id="path2" d="M 100 100 h -25 a 25 2501 025 -25 z" fill="red"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% no-commawsp-between-and-after-arc-flags.svg
+<!-- based on paths-data-20-f.svg from the SVG test suite -->
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>No commawsp between and after arc flags</title>
+
+    <!-- should be covered -->
+    <path id="path1" d="M 100 100 h -25 a 25 25 0 1 1 25 25 z" fill="red"/>
+
+    <path id="path2" d="M 100 100 h -25 a 25 25 0 1125 25 z" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% no-commawsp-between-arc-flags.svg
+<!-- based on paths-data-20-f.svg from the SVG test suite -->
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>No commawsp between arc flags</title>
+
+    <!-- should be covered -->
+    <path id="path1" d="M 100 100 h 25 a 25 25 0 1 0 -25 25 z" fill="red"/>
+
+    <path id="path2" d="M 100 100 h 25 a 25 25 0 10 -25 25 z" fill="green"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% numeric-character-references.svg
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Numeric character references</title>
+
+    <path id="path1" d="M 10 10 L 190 190" fill="none" stroke="red" stroke-width="5"/>
+    <path id="path2" d="M&#x20;10&#x20;10&#x20;L&#x20;190&#x20;190"
+          fill="none" stroke="green" stroke-width="5"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% out-of-range-large-arc-flag-value.svg
+<!-- based on paths-data-20-f.svg from the SVG test suite -->
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Out of range large-arc-flag value</title>
+
+    <path id="path1" d="M 100 100 h 25 a 25 25 0 1 0 -25 25 z" fill="green"/>
+
+    <!-- should not be rendered-->
+    <path id="path2" d="M 100 100 h 25 a25 25 0 6 0 -25 25 z" fill="red"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>
+%%% out-of-range-sweep-flag-value.svg
+<!-- based on paths-data-20-f.svg from the SVG test suite -->
+<svg id="svg1" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+    <title>Out of range sweep-flag value</title>
+
+    <path id="path1" d="M 100 100 h 25 a 25 25 0 1 1 -25 -25 z" fill="green"/>
+
+    <!-- should not be rendered-->
+    <path id="path2" d="M 100 100 h 25 a 25 25 0 1 7 -25 -25 z" fill="red"/>
+
+    <!-- image frame -->
+    <rect id="frame" x="1" y="1" width="198" height="198" fill="none" stroke="black"/>
+</svg>

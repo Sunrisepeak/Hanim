@@ -1,0 +1,80 @@
+# hanim.player — hanim's animations played in a page (HX5): the subject `player` (open a document, play it, seek it,
+# write a machine's inputs), its program for the Web and the JavaScript a page imports. Packed for the Web it is an
+# npm package: `mcpp pack --target wasm32-emscripten --profile web` writes a .tar.gz with package.json at its top,
+# which `npm install <file>` takes as it is.
+[package]
+namespace   = "sunrisepeak.hanim"
+name        = "player"
+version     = "0.1.0"
+description = "hanim's animations played in a page: a document or a state machine opened, played, sought and drawn on a canvas"
+license     = "Apache-2.0"
+platforms   = ["linux", "macos", "windows", "emscripten"]
+repo        = "https://github.com/Sunrisepeak/hanim"
+
+[package.metadata.openmui]
+primary-module = "hanim.player"  # the package is sunrisepeak.hanim.player; its module keeps the name (D-292)
+maturity = "preview"  # release plan §2.1: stable, preview or experimental (lint maturity)
+separate = "product: the page's runtime, built for the Web and installed by npm"
+reexports = ["meng.agent", "mrender"]  # what its interface re-exports (lint module-closure)
+kind = "tool"
+agent = "tool"
+
+[targets.hanim-player-core]
+kind = "lib"
+
+# On the Web the page calls the module's exports (src/page.cpp); elsewhere the same subject answers over lines.
+[targets.hanim-player]
+kind = "bin"
+main = "src/main.cpp"
+
+[target.'cfg(os = "emscripten")'.targets.hanim-player]
+main = false
+
+[build]
+sources  = ["src/*.cppm", "src/player.cpp", "src/page.cpp", "src/catalog/*.cppm"]
+# Motion is a pure function of time, the same bits everywhere (D-87).
+cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
+
+# The page's release: the workspace's, its program an ES module that makes one instance a call (js/index.js loads it
+# in a browser and under Node), and no file system.
+[profile.web]
+opt        = "z"
+lto        = true
+debug      = false
+ndebug     = true
+trim_paths = true
+ldflags    = ["-sMODULARIZE=1", "-sEXPORT_ES6=1", "-sENVIRONMENT=web,worker,node", "-sFILESYSTEM=0", "-sEXPORTED_FUNCTIONS=_free",
+              "-sEXPORTED_RUNTIME_METHODS=UTF8ToString,stringToNewUTF8,HEAPU8"]
+
+[pack]
+include = ["package.json", "js/**", "src/catalog/player.ops.js", "src/catalog/player.ops.d.ts", "src/catalog/player.ops.json"]
+
+[dependencies]
+sunrisepeak.hanim = { path = "../../.", features = ["machine"] }
+"sunrisepeak.hanim.document" = { path = "../../modules/document" }
+"sunrisepeak.hanim.visual" = { path = "../../modules/visual", features = ["lottie"] }  # Lottie animations
+mlibs.lottie = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "fc4beaa7320455708790226341f14af848b422e3" }
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "fc4beaa7320455708790226341f14af848b422e3" }
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "1ca5834f0179e89a52938f400b1a5f7900d90bf4" }
+mlibs.statechart = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # a canvas takes straight alpha
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+openlifa.openas  = "0.2.8"
+nlohmann.json    = "3.12.0"
+
+# tests/native/: the packed package installed, run under Node and served to a browser.
+[test]
+discover = ["tests/*.cpp", "tests/native/*.cpp"]
+
+[target.'cfg(os = "emscripten")'.test]
+discover = ["!tests/native/**"]
+
+[dev-dependencies]
+mcpplibs.mtest = "0.11.7"
+meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "fc4beaa7320455708790226341f14af848b422e3" }
+
+[target.'cfg(not(os = "emscripten"))'.dev-dependencies]
+mcpplibs.os    = "0.4.24"
+mlibs.http = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }

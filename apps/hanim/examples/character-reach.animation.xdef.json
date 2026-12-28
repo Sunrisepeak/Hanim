@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "size": [480, 300],
+  "background": "#e9ebf2",
+  "objects": [],
+  "world": {
+    "camera": { "at": [2.4, 1.5, 3.1], "look": [0.1, 0.95, 0], "fov": 40 },
+    "light": [-0.5, -1, -0.45],
+    "nodes": [
+      { "id": "floor", "mesh": { "box": [8, 0.04, 8] }, "color": "#c9cddb", "at": [0, -0.02, 0] },
+      { "id": "ball", "mesh": { "sphere": 0.09 }, "color": "#e4572e", "at": [-0.55, 1.75, 0.6] },
+      {
+        "id": "figure",
+        "mesh": { "gltf": "mannequin.glb" },
+        "at": [0, 0, -1.6],
+        "character": {
+          "plays": [
+            { "clip": "walk" },
+            { "clip": "idle", "start": 1.2, "fade": 0.4 }
+          ],
+          "turns": [
+            { "joint": "spine", "keys": [
+              { "time": 1.2, "to": [0, 0, 0, 1], "ease": "smoothstep" },
+              { "time": 2, "to": { "axis": [0, 1, 0], "degrees": -18 } }
+            ] }
+          ],
+          "looks": [{ "name": "watch", "joint": "head", "joints": 2, "at": "ball" }],
+          "reaches": [{ "name": "point", "joint": "hand_r", "to": "ball", "mix": 0.9 }]
+        }
+      }
+    ]
+  },
+  "program": {
+    "do": "parallel",
+    "items": [
+      { "do": "place_to", "node": "figure", "to": [0, 0, 0], "duration": 1.4, "ease": "linear" },
+      { "do": "sequence", "items": [
+        { "do": "wait", "duration": 0.6 },
+        { "do": "place_to", "node": "ball", "to": [-0.2, 1.2, 0.75], "duration": 1.2, "ease": "in_out_cubic" },
+        { "do": "place_to", "node": "ball", "to": [0.35, 1.45, 0.7], "duration": 1.2, "ease": "in_out_cubic" }
+      ] }
+    ]
+  }
+}

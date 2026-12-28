@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "size": [480, 300],
+  "background": "#101820",
+  "world": {
+    "camera": { "at": [0, 1.8, 4.2], "look": [0, 0, 0], "fov": 45 },
+    "light": [-0.4, -1, -0.3],
+    "nodes": [
+      { "id": "floor", "mesh": { "box": [4, 0.05, 4] }, "color": "#2a3a4a", "at": [0, -0.55, 0] },
+      { "id": "axes", "mesh": { "axes": 1.3 }, "color": "#ffffff", "at": [0, -0.5, 0] },
+      { "id": "crate", "mesh": { "box": [0.8, 0.8, 0.8] }, "color": "#ff6a3d", "roughness": 0.5, "at": [-0.9, -0.1, 0] },
+      { "id": "ball", "mesh": { "sphere": 0.35 }, "color": "#3db8ff", "roughness": 0.3, "at": [0.9, -0.15, 0.2] },
+      { "id": "wave", "mesh": { "surface": { "y": "0.15*sin(3x)*cos(3z)", "x": [-1, 1], "z": [-1, 1], "cells": 24 } },
+        "color": "#ffd23d", "at": [0, -0.35, -1.3], "scale": 0.8 }
+    ]
+  },
+  "objects": [
+    { "id": "caption", "shape": { "rect": { "size": [160, 6], "radius": 3 } }, "fill": "#e6e6ee", "at": [240, 282] }
+  ],
+  "program": {
+    "do": "parallel",
+    "items": [
+      { "do": "turn_through", "node": "crate",
+        "keys": [[0, 0, 0, 1], { "axis": [0, 1, 0], "degrees": 90 }, { "axis": [1, 0, 0], "degrees": 60 }, { "axis": [0, 0, 1], "degrees": -45 }],
+        "duration": 3 },
+      { "do": "sequence", "items": [
+        { "do": "place_to", "node": "ball", "to": [0.9, 0.5, 0.4], "duration": 1.2, "ease": "out_cubic" },
+        { "do": "color3_to", "node": "ball", "to": "#ffffff", "duration": 0.6 },
+        { "do": "scale3_to", "node": "ball", "to": 0.6, "duration": 0.6 }
+      ] },
+      { "do": "camera_orbit", "around": [0, 0, 0], "radius": 4.2, "from": 0, "turn": 70, "height": 1.8, "duration": 3, "ease": "in_out_sine" }
+    ]
+  }
+}

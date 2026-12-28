@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "size": [480, 200],
+  "background": "#101820",
+  "objects": [
+    { "id": "square", "shape": { "formula": { "latex": "x^2 + 1", "size": 56 } }, "fill": "#f2f2f7", "at": [40, 115] },
+    { "id": "cube", "shape": { "formula": { "latex": "x^3 + 1", "size": 56 } }, "fill": "#ffd23d", "hidden": true, "at": [40, 115] },
+    { "id": "half", "shape": { "formula": { "latex": "\\frac{a}{b}", "size": 56 } }, "fill": "#f2f2f7", "at": [290, 115] },
+    { "id": "widened", "shape": { "formula": { "latex": "\\frac{a}{b+c}", "size": 56 } }, "fill": "#3db8ff", "hidden": true, "at": [290, 115] }
+  ],
+  "program": {
+    "do": "sequence",
+    "items": [
+      { "do": "parallel", "items": [
+        { "do": "fade_in", "object": "square", "duration": 0.4 },
+        { "do": "fade_in", "object": "half", "duration": 0.4 }
+      ] },
+      { "do": "marker", "name": "shown" },
+      { "do": "parallel", "items": [
+        { "do": "morph", "object": "square", "into": "cube", "duration": 1, "ease": "in_out_cubic" },
+        { "do": "morph", "object": "half", "into": "widened", "duration": 1, "ease": "in_out_cubic" }
+      ] }
+    ]
+  }
+}

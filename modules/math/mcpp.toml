@@ -1,0 +1,40 @@
+# hanim.math — mathematical pictures as hanim objects (design 2026-12-20 §25.2, D-352): axes, a number line, a
+# number plane, a function's graph, a parametric curve, a vector field; formulas (from mlibs.text's formula
+# layouts). Each is an object of named parts, so the engine animates it as any other (drawn in, morphed, coloured).
+# At the content layer: the formulas it will read are the text layer's (hanim's core does not depend on text).
+[package]
+namespace   = "sunrisepeak.hanim"
+name        = "math"
+version     = "0.1.0"
+description = "Mathematical pictures as hanim objects: axes, number lines and planes, graphs of functions, parametric curves, vector fields, formulas"
+license     = "Apache-2.0"
+repo        = "https://github.com/Sunrisepeak/hanim"
+
+[package.metadata.openmui]
+primary-module = "hanim.math"  # the package is sunrisepeak.hanim.math; its module keeps the name (D-292)
+maturity = "experimental"  # release plan §2.1 (D-199): goal, gap and graduation in the README
+separate = "dependency: the text layer's formula layouts it reads (content), which hanim's core and engine never take"
+reexports = ["mlibs.text"]  # a formula's tree and layout (mlibs.text.math) are in its interface (lint module-closure)
+kind = "module"
+agent = { part = "sunrisepeak.hanim" }
+
+[targets.hanim-math]
+kind = "lib"
+
+[build]
+sources  = ["src/*.cppm", "src/*.cpp"]
+cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
+
+[dependencies]
+sunrisepeak.hanim = { path = "../../.", default-features = false, features = ["program"] }  # write_terms: a program
+mlibs.text = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e", features = ["math"] }  # formulas: their trees and layouts
+mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+
+[dev-dependencies]
+mcpplibs.mtest           = "0.11.7"
+sunrisepeak.hanim.visual = { path = "../visual" }
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "1ca5834f0179e89a52938f400b1a5f7900d90bf4", default-features = false }
+mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }
+mlibs.text.harfbuzz = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # the shaper formula_test sets formulas with
+mlibs.text.fonts.math = { git = "https://github.com/meng-engine/mlibs", rev = "be0aa312b283c04688712839196469b274e3573e" }  # Latin Modern Math

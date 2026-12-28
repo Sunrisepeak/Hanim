@@ -1,0 +1,379 @@
+== hanim.lottie
+export import hanim.core;
+export import mlibs.lottie;
+export import mrender.vector;
+export import mlibs.geom;
+export import hanim.object;
+namespace hanim::lottie {
+  struct Refusal {
+    std::string at;
+    std::string what;
+    std::string instead;
+    bool left_out = true;
+    [[nodiscard]] std::string text() const;
+  };
+  namespace detail {
+    struct SceneData;
+  }
+  using SetText = std::function<std::expected<std::vector<mlibs::geom::PathData>, std::string>(const mlibs::lottie::Animation& animation, const mlibs::lottie::TextDocument& document)>;
+  struct Options {
+    SetText set_text;
+  };
+  class Scene {
+    int width = 0, height = 0;
+    double frame_rate = 60;
+    double in_point = 0, out_point = 0;
+    std::vector<Refusal> refused;
+    [[nodiscard]] seconds duration() const noexcept;
+    void draw(seconds time, mrender::DisplayList& list) const;
+    void draw_frame(double frame, mrender::DisplayList& list) const;
+  };
+  [[nodiscard]] Scene import(const mlibs::lottie::Animation& animation, const Options& options = {…});
+  struct BakedPart {
+    std::string id;
+    std::optional<std::size_t> parent;
+    Transform2D local;
+    double opacity = 1;
+    std::optional<Rgba> fill;
+    std::optional<PartStroke> stroke;
+    mlibs::geom::FillRule fill_rule = mlibs::geom::FillRule::nonzero;
+    std::vector<PathContour> contours;
+    bool drawn = true;
+  };
+  using Sampler = std::function<std::expected<std::vector<BakedPart>, std::string>(seconds time)>;
+  struct BakeOptions {
+    int width = 512, height = 512;
+    double frame_rate = 60;
+    seconds duration{…};
+    std::string name;
+    std::optional<Rgba> background;
+  };
+  struct Baked {
+    mlibs::lottie::Animation animation;
+    std::size_t keyframes = 0;
+    std::size_t bytes = 0;
+  };
+  [[nodiscard]] std::expected<Baked, std::string> bake(const Sampler& sample, const BakeOptions& options);
+}
+== hanim.render.vector
+export import hanim.library;
+export import hanim.effect;
+export import hanim.program;
+export import mrender.vector;
+export import mlibs.geom;
+namespace hanim::vector_render {
+  enum class VectorError : std::uint8_t { unprepared, foreign_frame, invalid_geometry, invalid_progress, buffer_too_small, recording_alias, capacity, unknown_effect, unsupported_effect, unknown_parameter, invalid_parameter, stale_effect, unknown_part, duplicate_material, invalid_material, recording_failed };
+  [[nodiscard]] constexpr mlibs::error::Description describe(VectorError e) noexcept;
+  struct VectorWhere {
+    std::size_t entry = 0, detail = 0;
+    std::size_t track = invalid_program_index, segment = invalid_program_index, scope = invalid_program_index;
+  };
+  [[nodiscard]] std::string describe_where(const VectorWhere& where);
+  using VectorFailure = mlibs::error::Error<VectorError, VectorWhere>;
+  struct BoundImageEffect {
+    mrender::EffectRef ref;
+    std::uint64_t generation = 0;
+    std::size_t offset = 0, count = 0;
+  };
+  class PreparedImageEffects {
+    PreparedImageEffects() noexcept = default;
+    [[nodiscard]] static std::expected<PreparedImageEffects, VectorFailure> bind(const PreparedEffects&);
+    [[nodiscard]] std::span<const BoundImageEffect> bindings() const & noexcept;
+    std::span<const BoundImageEffect> bindings() const && = delete;
+    [[nodiscard]] std::size_t parameter_count() const noexcept;
+    [[nodiscard]] std::expected<void, VectorFailure> resolve( std::span<const float> sampled, std::span<float> output) const noexcept;
+  };
+  struct MaterialBinding {
+    std::string part;
+    mrender::Paint from, to;
+    bool stroke = false;
+  };
+  struct VectorRequirements {
+    std::size_t world_transforms = 0, backend_parameters = 0, effect_layers = 0;
+  };
+  struct VectorScratch {
+    mrender::DisplayList* recording = nullptr;
+    std::span<mlibs::geom::Affine> world;
+    std::span<float> backend_parameters;
+    std::span<mlibs::geom::Rect> effect_layers;
+  };
+  class PreparedVector {
+    PreparedVector() noexcept = default;
+    [[nodiscard]] static std::expected<PreparedVector, VectorFailure> bind( const PreparedObjectAnimation& geometry, const PreparedEffects& effects = {…}, std::span<const MaterialBinding> materials = {…});
+    [[nodiscard]] VectorRequirements requirements() const noexcept;
+    [[nodiscard]] std::expected<void, VectorFailure> record( FrameView frame, std::span<const float> effect_values, mrender::DisplayList& destination, VectorScratch scratch) const;
+  };
+  struct ProgramVectorLimits {
+    std::size_t max_prepared_backend_parameters = 65536, max_prepared_effect_layers = 65536;
+  };
+  struct ProgramVectorRequirements {
+    VectorRequirements buffers;
+    std::size_t tracks = 0, scopes = 0, scope_depth = 0;
+  };
+  struct ProgramVectorScratch {
+    VectorScratch buffers;
+    std::span<mlibs::geom::Rect> bounds;
+    std::span<std::size_t> scope_members, order, scope_stack;
+  };
+  class PreparedVectorProgram {
+    PreparedVectorProgram() noexcept = default;
+    [[nodiscard]] static std::expected<PreparedVectorProgram, VectorFailure> bind( const PreparedProgram&, ProgramVectorLimits limits = {…});
+    [[nodiscard]] ProgramVectorRequirements requirements() const noexcept;
+    [[nodiscard]] std::expected<void, VectorFailure> record( ProgramFrameView frame, mrender::DisplayList& destination, ProgramVectorScratch scratch) const;
+  };
+}
+== hanim.svg
+export import hanim.object;
+export import mlibs.svg;
+export import mrender.vector;
+namespace hanim::svg {
+  using SetText = std::function<std::expected<std::vector<mlibs::geom::PathData>, std::string>(const mlibs::svg::Document&, std::size_t element)>;
+  struct Options {
+    SetText set_text;
+  };
+  struct Refusal {
+    std::size_t element = mlibs::svg::none;
+    mlibs::svg::Where where;
+    std::string what;
+    std::string instead;
+    bool left_out = false;
+    [[nodiscard]] std::string text(std::string_view file) const;
+  };
+  struct PartGradient {
+    std::string part;
+    mrender::Gradient gradient;
+    std::vector<mrender::GradientStop> stops;
+    bool stroke = false;
+    [[nodiscard]] mrender::Paint paint() const;
+  };
+  struct Imported {
+    ObjectDescription object;
+    double width = 0, height = 0;
+    std::vector<PartGradient> gradients;
+    std::vector<Refusal> refused;
+    std::vector<std::string> parts;
+  };
+  [[nodiscard]] Imported to_object(const mlibs::svg::Document& document, const Options& options = {…});
+  [[nodiscard]] std::expected<void, std::string> draw(const Imported& imported, mrender::DisplayList& list);
+}
+== hanim.visual
+export import :matter;
+export import :morph;
+export import :ink;
+== hanim.visual:ink
+namespace hanim::visual {
+  [[nodiscard]] mrender::Path path_of(std::span<const ShapeContour> contours);
+  [[nodiscard]] mrender::Path path_of(std::span<const PathContour> contours);
+  void stroke_trimmed(mrender::DisplayList& list, std::span<const ShapeContour> contours, const Trim& trim, const mrender::StrokeStyle& style, const mrender::Paint& paint);
+  [[nodiscard]] mlibs::geom::Affine copy_matrix(const RepeatedCopy& copy) noexcept;
+  template <class Draw> void repeated(mrender::DisplayList& list, const Repeater& repeater, Draw&& draw);
+  template <class Matte, class Content> void masked(mrender::DisplayList& list, mrender::MatteMode mode, Matte&& matte, Content&& content);
+  void style_glyph_range(mrender::DisplayList& list, std::size_t command, const RangeSelector& selector, std::span<const std::uint64_t> keys, const mrender::GlyphStyle& rest, const mrender::GlyphStyle& target);
+  [[nodiscard]] mrender::GlyphStyle mixed(const mrender::GlyphStyle& from, const mrender::GlyphStyle& to, double weight) noexcept;
+}
+== hanim.visual:matter
+namespace hanim::visual {
+  using mlibs::geom::Affine;
+  using mlibs::geom::Color;
+  using mlibs::geom::CornerRadii;
+  using mlibs::geom::Point;
+  using mlibs::geom::Rect;
+  using mlibs::geom::Size;
+  enum class PieceClass : std::uint8_t { fill, stroke, shadow, path_fill, path_stroke, image, glyphs, texture, group, count_ };
+  struct Piece {
+    PieceClass cls = PieceClass::fill;
+    std::uint32_t node = 0;
+    std::uint32_t ordinal = 0;
+    std::size_t command = 0;
+    std::size_t end = 0;
+    Affine transform;
+    int clip = -1;
+    float opacity = 1;
+    Rect bounds;
+    std::uint32_t nested = 0;
+    bool nested_envelope = false;
+    Affine nested_inverse;
+    Affine nested_parent;
+    int part = -1;
+    std::uint32_t part_ordinal = 0;
+  };
+  struct Frame {
+    std::uint32_t node = 0;
+    Rect rect;
+    Affine transform;
+    int clip = -1;
+    float opacity = 1;
+    Rect placement;
+    Size constraint;
+    Affine visual;
+    Point sampled_placement_origin;
+  };
+  struct Reference {
+    std::uint32_t node = 0;
+    std::string key;
+    Rect allocation;
+  };
+  struct Part {
+    std::uint32_t node = 0;
+    std::string role, id;
+    Rect allocation;
+    Point anchor{…};
+    mrender::PartKind kind = mrender::PartKind::content;
+    std::vector<mrender::ReferenceWeight> lineage;
+    [[nodiscard]] mrender::PartFrame view(std::uint32_t owner) const;
+  };
+  struct ClipEntry {
+    int parent = -1;
+    Affine transform;
+    std::size_t command = 0;
+    bool transient = false;
+  };
+  struct NodeKeys {
+    std::uint32_t marker = 0;
+    std::string key;
+    std::string semantic;
+  };
+  struct Resolver {
+    std::function<void(std::uint32_t marker, std::string& key, std::string& semantic)> keys;
+    std::function<bool(std::uint32_t marker)> nested;
+    std::function<bool(std::uint32_t marker)> nested_placement;
+  };
+  struct Wrapper {
+    bool present = false;
+    std::size_t command = 0;
+    Affine transform;
+  };
+  class Matter {
+    Matter() = default;
+    Matter(Matter&&) noexcept = default;
+    Matter& operator=(Matter&&) noexcept = default;
+    Matter(const Matter&) = delete;
+    Matter& operator=(const Matter&) = delete;
+    [[nodiscard]] static Matter extract(const mrender::DisplayList& source, std::size_t begin, std::size_t end, const Resolver& resolver);
+    [[nodiscard]] static Matter extract(const mrender::DisplayList& source, const Resolver& resolver);
+    [[nodiscard]] const mrender::DisplayList& list() const noexcept;
+    [[nodiscard]] std::span<const Piece> pieces() const noexcept;
+    [[nodiscard]] std::span<const Frame> frames() const noexcept;
+    [[nodiscard]] std::span<const Reference> references() const noexcept;
+    [[nodiscard]] std::span<const Part> parts() const noexcept;
+    [[nodiscard]] std::span<const ClipEntry> clips() const noexcept;
+    [[nodiscard]] std::span<const NodeKeys> nodes() const noexcept;
+    [[nodiscard]] const Wrapper& wrapper() const noexcept;
+    [[nodiscard]] bool empty() const noexcept;
+    [[nodiscard]] std::uint64_t hash() const noexcept;
+    [[nodiscard]] Rect bounds() const noexcept;
+    void follow_layout(Matter& target, std::span<const std::string> scopes = {…});
+  };
+  [[nodiscard]] std::optional<std::size_t> wrapper_of(std::span<const mrender::Command> commands, std::size_t begin, std::size_t end);
+  [[nodiscard]] std::optional<PieceClass> class_of(const mrender::Command& c) noexcept;
+  [[nodiscard]] std::optional<std::pair<std::size_t, std::size_t>> find_range(std::span<const mrender::Command> commands, std::uint32_t marker, std::size_t from = 0);
+}
+== hanim.visual:morph
+namespace hanim::visual {
+  struct Curve {
+    enum class Kind : std::uint8_t { tween, spring };
+    Kind kind = Kind::spring;
+    double duration = 0.3;
+    hanim::Ease ease = hanim::ease::standard;
+    hanim::SpringParams spring = hanim::springs::standard;
+    double velocity = 0;
+    [[nodiscard]] double at(double t) const noexcept;
+    [[nodiscard]] double rate(double t) const noexcept;
+    [[nodiscard]] double length() const noexcept;
+  };
+  enum class Order : std::uint8_t { together, document, distance, reverse };
+  enum class TextTransition : std::uint8_t { glyphs, replace, automatic };
+  using GlyphBounds = std::function<std::optional<Rect>(const mrender::DrawGlyphs&, const Affine&)>;
+  [[nodiscard]] std::optional<Rect> glyph_ink_bounds(const mrender::DrawGlyphs& run, const Affine& transform, mrender::GlyphSource& source);
+  using GlyphOutline = std::function<std::optional<mrender::Path>(const mrender::DrawGlyphs&, std::size_t glyph)>;
+  [[nodiscard]] std::optional<mrender::Path> glyph_outline(const mrender::DrawGlyphs& run, std::size_t glyph, mrender::GlyphSource& source);
+  struct Options {
+    Curve curve;
+    Order order = Order::together;
+    double stagger = 0;
+    bool stagger_arrivals = false;
+    bool semantic = true;
+    bool glyphs = true;
+    TextTransition text = TextTransition::glyphs;
+    float text_rise = 0.35f;
+    float glyph_roll = 0;
+    double minimum_text_contrast = 0;
+    GlyphBounds glyph_bounds;
+    float proof_scale = 1;
+    std::function<float()> current_proof_scale;
+    hanim::Presence appear = *hanim::presence("fade_in", {…});
+    hanim::Presence vanish = *hanim::presence("fade_out", {…});
+    bool rebase_layout = false;
+    std::vector<std::string> layout_scopes;
+    bool local_presence = false;
+    float stretch = 0;
+    struct Travel {
+      mrender::EffectRef effect;
+      std::vector<float> params;
+      int param = -1;
+      float peak = 0;
+      bool rises = false;
+      friend bool operator==(const Travel&, const Travel&) = default;
+    };
+    std::optional<Travel> travel;
+    hanim::PointPath vertex_path;
+    hanim::PointPath translation_path;
+    bool turn = false;
+    hanim::Ease drop_curve = hanim::Ease::fall(0.45, 2);
+    float squash = 0.2f;
+    GlyphOutline glyph_outline;
+    std::optional<Point> pulse_at;
+    float pulse = 0;
+    double pulse_length = 0;
+    struct Gather {
+      float from_scale = 0.25f;
+      float spread = 0.55f;
+      friend bool operator==(const Gather&, const Gather&) = default;
+    };
+    std::optional<Gather> gather;
+  };
+  struct MorphStats {
+    std::size_t matched = 0, from_only = 0, to_only = 0;
+    std::size_t glyphs_kept = 0, glyphs_new = 0, glyphs_gone = 0;
+    std::size_t text_runs_replaced = 0;
+    std::size_t text_contrast_runs = 0;
+    std::size_t by_meaning = 0;
+    std::size_t paths_prepared = 0, paths_compatible = 0, paths_unsupported = 0;
+  };
+  enum class PathMorphMode : std::uint8_t { compatible, prepared, unsupported };
+  enum class PathMorphIssue : std::uint8_t { none, unsupported_contours, malformed_path, geometry };
+  enum class PathMaterialMode : std::uint8_t { interpolated, prepared_mix, unsupported };
+  struct PathMorphStatus {
+    std::size_t from_piece = 0, to_piece = 0;
+    PathMorphMode mode = PathMorphMode::unsupported;
+    PathMorphIssue issue = PathMorphIssue::none;
+    std::optional<hanim::ShapeMorphError> geometry_error;
+    PathMaterialMode material_mode = PathMaterialMode::interpolated;
+    std::optional<mrender::PaintMixError> material_error;
+  };
+  using NestedDraw = std::function<void(std::uint32_t marker, mrender::DisplayList& out)>;
+  struct SnapshotContext {
+    std::span<const mrender::Command> prefix;
+  };
+  class Morph {
+    Morph(Matter from, Matter to, Options options, double start);
+    Morph(Morph&&) noexcept = default;
+    Morph& operator=(Morph&&) noexcept = default;
+    void draw(double t, mrender::DisplayList& out, const NestedDraw& nested = {…}, const mrender::PushLayer* live = nullptr) const;
+    [[nodiscard]] Matter snapshot(double t, const NestedDraw& nested = {…}) const;
+    [[nodiscard]] Matter snapshot(double t, const NestedDraw& nested, const SnapshotContext& context) const;
+    [[nodiscard]] double start() const noexcept;
+    [[nodiscard]] double end() const noexcept;
+    [[nodiscard]] bool settled(double t) const noexcept;
+    [[nodiscard]] double progress(double t) const noexcept;
+    [[nodiscard]] double rate(double t) const noexcept;
+    [[nodiscard]] const Matter& from() const noexcept;
+    [[nodiscard]] const Matter& to() const noexcept;
+    [[nodiscard]] const Options& options() const noexcept;
+    [[nodiscard]] const MorphStats& stats() const noexcept;
+    [[nodiscard]] std::span<const PathMorphStatus> path_morphs() const noexcept;
+    [[nodiscard]] double travel(double t) const noexcept;
+  };
+  [[nodiscard]] Affine mix(const Affine& a, const Affine& b, double u) noexcept;
+  [[nodiscard]] Affine turned(const Affine& a, const Affine& b, double u) noexcept;
+}

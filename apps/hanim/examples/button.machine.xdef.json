@@ -1,0 +1,33 @@
+{
+  "$format": "machine@1",
+  "machine": {
+    "doc": "A button: idle and hover crossfade on `hovered`; a press cuts to its squash, which hands back to hover after its 0.4 s.",
+    "sources": ["rest", "glow", "squash"],
+    "inputs": [
+      { "name": "hovered", "type": "boolean" },
+      { "name": "press", "type": "trigger" }
+    ],
+    "states": [
+      { "name": "idle", "play": { "source": "rest" } },
+      { "name": "hover", "play": { "source": "glow", "length": 1 } },
+      { "name": "pressed", "play": { "source": "squash", "length": 0.4, "loop": false } }
+    ],
+    "initial": "idle",
+    "transitions": [
+      { "from": "idle", "to": "hover", "when": { "input": "hovered", "is": true }, "fade": 0.25 },
+      { "from": "hover", "to": "idle", "when": { "not": { "input": "hovered", "is": true } }, "fade": 0.25 },
+      { "from": "hover", "to": "pressed", "when": { "input": "press", "fired": true }, "fade": 0 },
+      { "from": "pressed", "to": "hover", "after": 0.4, "fade": 0.1, "ease": "out_cubic" }
+    ],
+    "blend": { "fade": 0.2, "ease": "smoothstep" },
+    "bindings": [
+      { "property": "glow", "input": "hovered", "map": { "from": [0, 1], "to": [0, 8] } }
+    ],
+    "trial": [
+      { "at": 0.5, "set": "hovered", "value": true },
+      { "at": 1.2, "fire": "press" },
+      { "at": 2.2, "set": "hovered", "value": false }
+    ],
+    "length": 3
+  }
+}
