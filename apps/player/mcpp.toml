@@ -54,9 +54,9 @@ sunrisepeak.hanim = { path = "../../.", features = ["machine"] }
 "sunrisepeak.hanim.document" = { path = "../../modules/document" }
 "sunrisepeak.hanim.visual" = { path = "../../modules/visual", features = ["lottie"] }  # Lottie animations
 mlibs.lottie = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a55177f33a4b91c75a191fce3cbcfc" }
-"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "d0e256c88a3e2c2d3e8d884adfdee6a5f926d88a" }
-meng.agent = { git = "https://github.com/meng-engine/magent", rev = "d0e256c88a3e2c2d3e8d884adfdee6a5f926d88a" }
-mrender = { git = "https://github.com/meng-engine/mrender", rev = "f315a4844647579c7f6ac59a633bc9cc7ce58276" }
+"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "ea4abe8e50682e04c76206b5c6544b03387c8071" }
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "ea4abe8e50682e04c76206b5c6544b03387c8071" }
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "1df5ceca9aa39011e22cb8237bd4fad15e38b6db" }
 mlibs.statechart = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a55177f33a4b91c75a191fce3cbcfc" }
 mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a55177f33a4b91c75a191fce3cbcfc" }
 mlibs.image = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a55177f33a4b91c75a191fce3cbcfc" }  # a canvas takes straight alpha
@@ -73,7 +73,7 @@ discover = ["!tests/native/**"]
 
 [dev-dependencies]
 mcpplibs.mtest = "0.11.7"
-meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "d0e256c88a3e2c2d3e8d884adfdee6a5f926d88a" }
+meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "ea4abe8e50682e04c76206b5c6544b03387c8071" }
 
 [target.'cfg(not(os = "emscripten"))'.dev-dependencies]
 mcpplibs.os    = "0.4.27"

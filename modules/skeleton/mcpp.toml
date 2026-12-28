@@ -48,7 +48,7 @@ agent = { sources = ["src/agent/*.cppm", "src/agent/*.cpp"] }
 rig   = { sources = ["src/rig/*.cppm", "src/rig/*.cpp"] }
 
 [feature-deps.gltf]
-mrender.asset = { git = "https://github.com/meng-engine/mrender", rev = "f315a4844647579c7f6ac59a633bc9cc7ce58276" }
+mrender.asset = { git = "https://github.com/meng-engine/mrender", rev = "1df5ceca9aa39011e22cb8237bd4fad15e38b6db" }
 
 [feature-deps.rig]
 mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a55177f33a4b91c75a191fce3cbcfc", features = ["reader"] }
@@ -56,8 +56,8 @@ mlibs.xdef = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a5
 
 [feature-deps.agent]
 mlibs.simulation = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a55177f33a4b91c75a191fce3cbcfc" }
-meng.agent = { git = "https://github.com/meng-engine/magent", rev = "d0e256c88a3e2c2d3e8d884adfdee6a5f926d88a" }
-"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "d0e256c88a3e2c2d3e8d884adfdee6a5f926d88a" }
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "ea4abe8e50682e04c76206b5c6544b03387c8071" }
+"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "ea4abe8e50682e04c76206b5c6544b03387c8071" }
 mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a55177f33a4b91c75a191fce3cbcfc" }
 openlifa.openas = "0.2.8"
 

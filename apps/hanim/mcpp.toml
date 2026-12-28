@@ -58,20 +58,20 @@ mlibs.text = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a5
 # Documents' world (§25.5 T5): hanim's bridge to mrender's 3D scene, the mesh pass, glTF files read, the frame
 # that lays the world's picture under the plane's objects (a pixel says which drew it).
 "sunrisepeak.hanim.scene" = { path = "../../modules/scene" }
-"mrender.asset" = { git = "https://github.com/meng-engine/mrender", rev = "f315a4844647579c7f6ac59a633bc9cc7ce58276" }
-"mrender.film" = { git = "https://github.com/meng-engine/mrender", rev = "f315a4844647579c7f6ac59a633bc9cc7ce58276" }  # a world, its points and the plane over them as light, exposed and developed
-"mrender.frame" = { git = "https://github.com/meng-engine/mrender", rev = "f315a4844647579c7f6ac59a633bc9cc7ce58276" }
-"mrender.particle" = { git = "https://github.com/meng-engine/mrender", rev = "f315a4844647579c7f6ac59a633bc9cc7ce58276" }  # a world's clouds: points of light over its meshes
+"mrender.asset" = { git = "https://github.com/meng-engine/mrender", rev = "1df5ceca9aa39011e22cb8237bd4fad15e38b6db" }
+"mrender.film" = { git = "https://github.com/meng-engine/mrender", rev = "1df5ceca9aa39011e22cb8237bd4fad15e38b6db" }  # a world, its points and the plane over them as light, exposed and developed
+"mrender.frame" = { git = "https://github.com/meng-engine/mrender", rev = "1df5ceca9aa39011e22cb8237bd4fad15e38b6db" }
+"mrender.particle" = { git = "https://github.com/meng-engine/mrender", rev = "1df5ceca9aa39011e22cb8237bd4fad15e38b6db" }  # a world's clouds: points of light over its meshes
 mlibs.rhi = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a55177f33a4b91c75a191fce3cbcfc" }
 mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a55177f33a4b91c75a191fce3cbcfc" }
 mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a55177f33a4b91c75a191fce3cbcfc" }  # the display's curve
 # The hanim command writes frames as SVG (mrender.vector.svg).
-mrender = { git = "https://github.com/meng-engine/mrender", rev = "f315a4844647579c7f6ac59a633bc9cc7ce58276" }
-"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "d0e256c88a3e2c2d3e8d884adfdee6a5f926d88a" }
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "1df5ceca9aa39011e22cb8237bd4fad15e38b6db" }
+"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "ea4abe8e50682e04c76206b5c6544b03387c8071" }
 # The command is the subject `document` behind the tool kernel's entries (meng.agent:host, T0).
 # `documents`: a kind's files in a directory, and their changes — what `machine` and `rig` are made on.
 # `code`: a project's content made in code, evaluated and changed by its one owner (and `documents` with it).
-meng.agent = { git = "https://github.com/meng-engine/magent", rev = "d0e256c88a3e2c2d3e8d884adfdee6a5f926d88a", features = ["code", "host"] }
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "ea4abe8e50682e04c76206b5c6544b03387c8071", features = ["code", "host"] }
 mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a55177f33a4b91c75a191fce3cbcfc" }
 # Documents changed where their values are written (mlibs.ts:source, D-389): the rest byte for byte.
 mlibs.ts = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a55177f33a4b91c75a191fce3cbcfc" }
@@ -85,7 +85,7 @@ nlohmann.json  = "3.12.0"
 # What the command gives `document.render` to draw a developed document on (src/main.cpp; the library takes any
 # mlibs.rhi device). Not on the Web, where the package is the library alone and SDL's device reaches X11's wraps.
 [target.'cfg(not(os = "emscripten"))'.dependencies]
-mrender.rhi.sdl = { git = "https://github.com/meng-engine/mrender", rev = "f315a4844647579c7f6ac59a633bc9cc7ce58276" }
+mrender.rhi.sdl = { git = "https://github.com/meng-engine/mrender", rev = "1df5ceca9aa39011e22cb8237bd4fad15e38b6db" }
 
 [build-dependencies]
 mlibs.build = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a55177f33a4b91c75a191fce3cbcfc", host-module = true }  # embed_tree: the examples carried (document.example)
@@ -94,10 +94,10 @@ mlibs.build = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a
 # Tests are mtest's (D-147).
 mcpplibs.mtest = "0.11.7"
 # stage_test: the agent contract's suite on hanim's stage.
-meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "d0e256c88a3e2c2d3e8d884adfdee6a5f926d88a" }
+meng.agent.cts = { git = "https://github.com/meng-engine/magent", rev = "ea4abe8e50682e04c76206b5c6544b03387c8071" }
 mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a55177f33a4b91c75a191fce3cbcfc" }
 mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a55177f33a4b91c75a191fce3cbcfc" }
-mrender.effect = { git = "https://github.com/meng-engine/mrender", rev = "f315a4844647579c7f6ac59a633bc9cc7ce58276" }  # shutter_blur_test: a moving rectangle's sub-frames added by the shutter's weights
+mrender.effect = { git = "https://github.com/meng-engine/mrender", rev = "1df5ceca9aa39011e22cb8237bd4fad15e38b6db" }  # shutter_blur_test: a moving rectangle's sub-frames added by the shutter's weights
 # rhi_sdl_test: hanim.rhi's suite on SDL_GPU. The owner runs its suite against a backend (D-161);
 # here, because hanim.rhi runs on the Web too and this backend does not.
 sunrisepeak.hanim.rhi = { path = "../../modules/rhi" }

@@ -41,5 +41,5 @@ mlibs.cts = { git = "https://github.com/meng-engine/mlibs", rev = "e05e0be3d5a55
 # Its run on SDL_GPU is in a native-only package: this one runs on the Web too.
 [dev-dependencies]
 mcpplibs.mtest     = "0.11.7"
-mrender.rhi.webgpu = { git = "https://github.com/meng-engine/mrender", rev = "f315a4844647579c7f6ac59a633bc9cc7ce58276" }
+mrender.rhi.webgpu = { git = "https://github.com/meng-engine/mrender", rev = "1df5ceca9aa39011e22cb8237bd4fad15e38b6db" }
 mcpplibs.os        = "0.4.27"
