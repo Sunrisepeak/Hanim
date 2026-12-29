@@ -161,6 +161,22 @@ UTest cases{"motion.path-morph", [] {
         expect(not_fade > 200) << "actual pixels are a moving single opaque shape, not a two-endpoint fade";
     };
 
+    "on a spring that rings, an outline and its colour that arrived stay: nothing trembles while the spring comes back"_test = [] {
+        const auto from = scene(triangle(), render::Paint::solid(geom::Color::hex(0xff0000))), to = scene(circle(), render::Paint::solid(geom::Color::hex(0x2040ff)));
+        mo::Options ringing;
+        ringing.curve.spring = hanim::springs::wobbly;
+        const mo::Morph morph(mo::Matter::extract(from, resolver()), mo::Matter::extract(to, resolver()), ringing, 0);
+        const double arrives = ringing.curve.arrival();
+        expect(arrives > 0 && arrives < morph.end() / 2 && ringing.curve.at((arrives + morph.end()) / 2) != 1) << arrives << morph.end();
+        expect(at(morph, arrives * 0.9).hash() != at(morph, morph.end()).hash());
+        const auto arrived = draw(at(morph, morph.end()));
+        for (int step = 0; step <= 60; ++step) {
+            const double time = arrives + 1e-6 + (morph.end() - arrives) * step / 60;
+            expect(morph.held(time) == 1.0);
+            const auto now = draw(at(morph, time));
+            expect(std::ranges::equal(std::as_bytes(now.pixels()), std::as_bytes(arrived.pixels()))) << time;
+        }
+    };
     "stroke paths use the same prepared geometry while width and endpoint pixels remain correct"_test = [] {
         const auto paint = render::Paint::solid(geom::Color::white());
         const auto a = scene(triangle(), paint, 2), b = scene(circle(), paint, 6);

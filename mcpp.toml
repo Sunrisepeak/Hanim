@@ -77,8 +77,8 @@ mlibs.xdef = { git = "https://github.com/meng-engine/mlibs", rev = "a41a60505eea
 
 # The kernel's requests read, its records written; the catalog's operations decided by openas.
 [feature-deps.agent]
-meng.agent = { git = "https://github.com/meng-engine/magent", rev = "87a12b3c17f15df9a97c2ac98c1f2ca47df75575" }
-"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "87a12b3c17f15df9a97c2ac98c1f2ca47df75575" }
+meng.agent = { git = "https://github.com/meng-engine/magent", rev = "3a944faf93075af1a4e3ce854159c7570a8d6a8b" }
+"meng.agent.control" = { git = "https://github.com/meng-engine/magent", rev = "3a944faf93075af1a4e3ce854159c7570a8d6a8b" }
 mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "a41a60505eea6bf278fd30af7b561f7cfa485452" }
 openlifa.openas     = "0.2.8"
 

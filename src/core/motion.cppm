@@ -191,6 +191,8 @@ public:
     [[nodiscard]] double position(double t) const noexcept;
     [[nodiscard]] double velocity(double t) const noexcept;
     [[nodiscard]] double settle_time() const noexcept { return settle_; }
+    // When it is first at its target: it may go past it from there, and come back. One that never passes it: when it settles.
+    [[nodiscard]] double arrival_time() const noexcept;
     [[nodiscard]] double target() const noexcept { return target_; }
     [[nodiscard]] double start() const noexcept { return x0_; }
     [[nodiscard]] double start_velocity() const noexcept { return v0_; }

@@ -113,6 +113,26 @@ double Oscillator::position(double t) const noexcept {
     return target_;
 }
 
+double Oscillator::arrival_time() const noexcept {
+    double at = settle_;
+    switch (regime_) {
+        case Regime::rest: break;
+        case Regime::under: {  // a cos θ + b sin θ = 0, the first θ after 0
+            const double angle = dm::atan2(-a_, b_);
+            at = (angle > 0 ? angle : angle + std::numbers::pi) / w_;
+            break;
+        }
+        case Regime::critical:  // a + b t = 0
+            if (b_ != 0 && -a_ / b_ > 0) at = -a_ / b_;
+            break;
+        case Regime::over:  // a e^(r1 t) + b e^(r2 t) = 0
+            if (a_ != 0 && -b_ / a_ > 0)
+                if (const double crosses = dm::log(-b_ / a_) / (k_ - w_); crosses > 0) at = crosses;
+            break;
+    }
+    return std::min(at, settle_);
+}
+
 double Oscillator::velocity(double t) const noexcept {
     if (t >= settle_) return 0.0;
     if (t < 0.0) return 0.0;

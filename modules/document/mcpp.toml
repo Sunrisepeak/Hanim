@@ -37,7 +37,7 @@ cxxflags = ["-ffp-contract=off", "-fno-fast-math"]
 [dependencies]
 sunrisepeak.hanim = { path = "../../." }
 "sunrisepeak.hanim.visual" = { path = "../visual" }  # hanim.render.vector: a program's frames recorded
-mrender = { git = "https://github.com/meng-engine/mrender", rev = "41e3aed923f55c2457119d08d7e07359292ada9f" }
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "9d15c93013ed8f3c2926e28b9f4944fe5c60e814" }
 mlibs.geom = { git = "https://github.com/meng-engine/mlibs", rev = "a41a60505eea6bf278fd30af7b561f7cfa485452" }  # a shape's path data; outlines combined
 mlibs.math = { git = "https://github.com/meng-engine/mlibs", rev = "a41a60505eea6bf278fd30af7b561f7cfa485452" }  # the display's curve
 mlibs.json = { git = "https://github.com/meng-engine/mlibs", rev = "a41a60505eea6bf278fd30af7b561f7cfa485452" }  # where a text that is not JSON breaks
@@ -48,5 +48,5 @@ mlibs.build = { git = "https://github.com/meng-engine/mlibs", rev = "a41a60505ee
 
 [dev-dependencies]
 mlibs.utils = { git = "https://github.com/meng-engine/mlibs", rev = "a41a60505eea6bf278fd30af7b561f7cfa485452" }  # mlibs.testing: a thread's stack
-mrender = { git = "https://github.com/meng-engine/mrender", rev = "41e3aed923f55c2457119d08d7e07359292ada9f", default-features = false }  # a combination's picture, its pixels
+mrender = { git = "https://github.com/meng-engine/mrender", rev = "9d15c93013ed8f3c2926e28b9f4944fe5c60e814", default-features = false }  # a combination's picture, its pixels
 mcpplibs.mtest = "0.11.7"
