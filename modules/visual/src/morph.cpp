@@ -151,6 +151,13 @@ std::expected<std::vector<hanim::PreparedShapeMorph>, ShapeInputFailure> prepare
 std::optional<RecordedPath> sampled_path(DisplayList& out, std::span<const hanim::PreparedShapeMorph> plans,
                                         const PathView& a, const PathView& b, double u, hanim::PointPath point_path,
                                         const std::optional<hanim::Turn>& turn = std::nullopt) {
+    if (!plans.empty() && u >= 1) {  // arrived: the second outline itself
+        const auto arrived = out.record_path(b.verbs.size(), b.points.size(), [&](MutablePathView buffer) {
+            std::ranges::copy(b.verbs, buffer.verbs.begin());
+            std::ranges::copy(b.points, buffer.points.begin());
+        });
+        return arrived ? std::optional{*arrived} : std::nullopt;
+    }
     const auto frame = turn ? std::optional{turn->frame(u)} : std::nullopt;
     std::size_t verbs = plans.empty() ? b.verbs.size() : 0, points = plans.empty() ? b.points.size() : 0;
     for (const auto& plan : plans) verbs += plan.segment_count() + 2, points += plan.segment_count() * 3 + 1;
@@ -1100,6 +1107,11 @@ double Curve::length() const noexcept {
     return hanim::Oscillator(0, velocity, 1, spring, morph_rest).settle_time();
 }
 
+double Curve::arrival() const noexcept {
+    return kind == Kind::tween ? length() : hanim::Oscillator(0, velocity, 1, spring, morph_rest).arrival_time();
+}
+double Curve::held(double t) const noexcept { return t > 0 && t >= arrival() ? 1.0 : clamp01(at(t)); }
+
 // ── transforms ──────────────────────────────────────────────────────────
 
 Affine turned(const Affine& a, const Affine& b, double u) noexcept {
@@ -1513,7 +1525,7 @@ Morph::Morph(Matter from, Matter to, Options options, double start)
 
 double Morph::travel(double t) const noexcept {
     if (!options_.travel || t <= start_) return 0;
-    const double progress = clamp01(options_.curve.at(t - start_));
+    const double progress = options_.curve.held(t - start_);
     return options_.travel->rises ? progress : det::sin(std::numbers::pi * progress);
 }
 
@@ -1763,7 +1775,7 @@ void Morph::draw(double t, DisplayList& out, const NestedDraw& nested, bool snap
         out.reference_box(to_.nodes()[reference.node].marker,reference.key,reference.allocation);
     if (wb.present) {
         const auto& lb = std::get<PushLayer>(to_.list().commands()[wb.command]);
-        const double u = clamp01(options_.curve.at(since));
+        const double u = options_.curve.held(since);
         std::vector<float>       params(lb.params.begin(), lb.params.end());
         std::vector<EffectShape> shapes(lb.shapes.begin(), lb.shapes.end());
         Rect                     bounds = lb.bounds;
@@ -1791,7 +1803,7 @@ void Morph::draw(double t, DisplayList& out, const NestedDraw& nested, bool snap
         e.base = wb.transform.inverse().value_or(Affine{});
     }
     // A press: pressed in about the finger at once, ringing out like rubber to nothing by the end.
-    const double pressed_course = options_.pulse_length > 0 ? clamp01(since / options_.pulse_length) : clamp01(options_.curve.at(since));
+    const double pressed_course = options_.pulse_length > 0 ? clamp01(since / options_.pulse_length) : options_.curve.held(since);
     const bool pressing = options_.pulse_at && options_.pulse != 0 && since > 0 && pressed_course < 1;
     if (pressing) {
         const Rect area = to_.empty() ? from_.bounds() : to_.bounds();
@@ -1804,10 +1816,12 @@ void Morph::draw(double t, DisplayList& out, const NestedDraw& nested, bool snap
 
     // Metadata follows the very same sampled curve/clip/transform as drawing,
     // but emits no paint and cannot influence the visual morph's cadence.
+    const double arrives = options_.curve.arrival();
+    const auto   held = [arrives](double since, double u) { return since > 0 && since >= arrives ? 1.0 : clamp01(u); };
     for (const FramePair& pair : frames_) {
         if (pair.b < 0 && !snapshot) continue; // vanished ink must not invent a current input owner
         const auto af = from_.frames(), bf = to_.frames();
-        const double u = options_.curve.at(since - pair.delay), k = clamp01(u);
+        const double u = options_.curve.at(since - pair.delay), k = held(since - pair.delay, u);
         const Frame& target = pair.b >= 0 ? bf[static_cast<std::size_t>(pair.b)] : af[static_cast<std::size_t>(pair.a)];
         const Matter& matter = pair.b >= 0 ? to_ : from_;
         const Matter* clipping = &matter;
@@ -1845,7 +1859,7 @@ void Morph::draw(double t, DisplayList& out, const NestedDraw& nested, bool snap
 
     for (const Pair& p : pairs_) {
         const double u = options_.curve.at(since - p.delay);
-        const double k = clamp01(u);
+        const double k = held(since - p.delay, u);
         const Piece* source_piece = p.a >= 0 ? &A[static_cast<std::size_t>(p.a)] : nullptr;
         const Piece* target_piece = p.b >= 0 ? &B[static_cast<std::size_t>(p.b)] : nullptr;
         e.part_a = source_piece && source_piece->part >= 0 ? &from_.parts()[static_cast<std::size_t>(source_piece->part)] : nullptr;
@@ -1871,12 +1885,12 @@ void Morph::draw(double t, DisplayList& out, const NestedDraw& nested, bool snap
             const double gone = fade_out(u, options_.vanish.fade_to);
             // Unwritten by its own course (a vanish that writes, or a gather), and posed by it as it goes.
             const bool unwritten = (options_.vanish.writes || options_.gather) && u > 0 && stroked(from_, pa);
-            const double left = unwritten ? 1 - clamp01(u) : gone;
+            const double left = unwritten ? 1 - k : gone;
             const float o = static_cast<float>(unwritten ? (left > 0 ? pa.opacity : 0) : pa.opacity * gone);
             if (o <= 0) continue;
             e.begin(marker_a(pa));
             if (unwritten) e.trim = std::array<float, 2>{0, static_cast<float>(left)};
-            e.piece(from_, pa, posed(options_.vanish, clamp01(u), pa.bounds) * pa.transform, o, false);
+            e.piece(from_, pa, posed(options_.vanish, k, pa.bounds) * pa.transform, o, false);
             e.trim.reset();
             e.end();
             continue;
@@ -1899,7 +1913,7 @@ void Morph::draw(double t, DisplayList& out, const NestedDraw& nested, bool snap
             }
             if (options_.appear.writes && k < 1 && filled(to_, pb)) {
                 // A fill written: its outline drawn along its length first, then the fill coming in over it.
-                const Affine arrival = shaped(1 - clamp01(u), pb.bounds) * pb.transform;
+                const Affine arrival = shaped(1 - k, pb.bounds) * pb.transform;
                 const double line = std::clamp(k / 0.6, 0.0, 1.0), fill = std::clamp((k - 0.45) / 0.55, 0.0, 1.0);
                 if (k > 0) {
                     e.trim = std::array<float, 2>{0, static_cast<float>(line)};
@@ -1914,7 +1928,7 @@ void Morph::draw(double t, DisplayList& out, const NestedDraw& nested, bool snap
             }
             const bool written = (options_.appear.writes || options_.gather) && k < 1 && stroked(to_, pb);  // settled: the stroke itself
             const bool falling = drop_of(options_) > 0;
-            const Affine arrival = falling ? dropped(k) : shaped(1 - clamp01(u), pb.bounds);
+            const Affine arrival = falling ? dropped(k) : shaped(1 - k, pb.bounds);
             const double present = written || falling ? (k > 0 ? 1 : 0) : fade_in(u, options_.appear.fade_from);
             if (written) e.trim = std::array<float, 2>{0, static_cast<float>(k)};
             e.piece(to_, pb, arrival * pb.transform, static_cast<float>(pb.opacity * present), true, !(k >= 1 && u == 1));
@@ -2022,7 +2036,7 @@ void Morph::draw(double t, DisplayList& out, const NestedDraw& nested, bool snap
                 const auto& fa = std::get<FillPath>(ca);
                 const auto& fb = std::get<FillPath>(cb);
                 if (p.paths.empty() && !p.path_compatible) { drawn = false; break; }
-                const auto path = sampled_path(out, p.paths, fa.path, fb.path, u, options_.vertex_path, p.turn);
+                const auto path = sampled_path(out, p.paths, fa.path, fb.path, p.paths.empty() ? u : k, options_.vertex_path, p.turn);
                 if (!path) { drawn = false; break; }
                 if (p.paint) {
                     if (auto paint = p.paint->record(k, out, std::clamp(op, 0.0f, 1.0f))) (void)out.fill_path(*path, fb.rule, *paint);
@@ -2043,7 +2057,7 @@ void Morph::draw(double t, DisplayList& out, const NestedDraw& nested, bool snap
                 const auto& fa = std::get<StrokePath>(ca);
                 const auto& fb = std::get<StrokePath>(cb);
                 if (p.paths.empty() && !p.path_compatible) { drawn = false; break; }
-                const auto path = sampled_path(out, p.paths, fa.path, fb.path, u, options_.vertex_path, p.turn);
+                const auto path = sampled_path(out, p.paths, fa.path, fb.path, p.paths.empty() ? u : k, options_.vertex_path, p.turn);
                 if (!path) { drawn = false; break; }
                 StrokeStyle style = fb.style;
                 style.width = std::max(0.0f, mixf(fa.style.width, fb.style.width, u));

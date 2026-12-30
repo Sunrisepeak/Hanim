@@ -280,6 +280,8 @@ namespace hanim::visual {
     [[nodiscard]] double at(double t) const noexcept;
     [[nodiscard]] double rate(double t) const noexcept;
     [[nodiscard]] double length() const noexcept;
+    [[nodiscard]] double arrival() const noexcept;
+    [[nodiscard]] double held(double t) const noexcept;
   };
   enum class Order : std::uint8_t { together, document, distance, reverse };
   enum class TextTransition : std::uint8_t { glyphs, replace, automatic };
@@ -367,6 +369,7 @@ namespace hanim::visual {
     [[nodiscard]] bool settled(double t) const noexcept;
     [[nodiscard]] double progress(double t) const noexcept;
     [[nodiscard]] double rate(double t) const noexcept;
+    [[nodiscard]] double held(double t) const noexcept;
     [[nodiscard]] const Matter& from() const noexcept;
     [[nodiscard]] const Matter& to() const noexcept;
     [[nodiscard]] const Options& options() const noexcept;

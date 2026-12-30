@@ -64,6 +64,20 @@ static UTest cases{"hanim.motion", [] {
         expect(tr.keys().size() == 6);
     };
 
+    "an oscillator arrives where it is first at its target: on its near side until then; one that never passes it, as it settles"_test = [] {
+        for (const auto& spring : {hanim::springs::wobbly, hanim::springs::standard, hanim::SpringParams{100, 20, 1}, hanim::SpringParams{100, 40, 1}, hanim::SpringParams::response(0.5, 0.3)})
+            for (const double speed : {-400.0, 0.0, 3.0, 400.0, 4000.0}) {
+                const hanim::Oscillator lane(0, speed, 100, spring);
+                const double arrives = lane.arrival_time();
+                expect(arrives > 0 && arrives <= lane.settle_time()) << arrives << lane.settle_time();
+                for (int step = 1; step < 200; ++step) expect(lane.position(arrives * step / 200) < 100) << speed << step;
+                const bool passes = arrives < lane.settle_time();
+                if (passes) expect(near(lane.position(arrives), 100.0, 1e-6) && lane.velocity(arrives) > 0) << lane.position(arrives);
+                if (spring.damping_ratio() < 0.9) expect(passes) << "one that rings goes past it";
+            }
+        expect(eq(hanim::Oscillator(5, 0, 5, hanim::springs::standard).arrival_time(), 0.0));
+    };
+
     "oscillator closed forms satisfy the spring equation"_test = [] {
         for (auto p : {hanim::springs::wobbly, hanim::springs::standard, hanim::springs::molasses,
                        hanim::SpringParams{100, 20, 1}, hanim::SpringParams::response(0.5, 0.3)}) {

@@ -386,6 +386,7 @@ namespace hanim {
     [[nodiscard]] double position(double t) const noexcept;
     [[nodiscard]] double velocity(double t) const noexcept;
     [[nodiscard]] double settle_time() const noexcept;
+    [[nodiscard]] double arrival_time() const noexcept;
     [[nodiscard]] double target() const noexcept;
     [[nodiscard]] double start() const noexcept;
     [[nodiscard]] double start_velocity() const noexcept;

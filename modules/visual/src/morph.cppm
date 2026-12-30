@@ -34,6 +34,10 @@ struct Curve {
     [[nodiscard]] double at(double t) const noexcept;
     [[nodiscard]] double rate(double t) const noexcept;
     [[nodiscard]] double length() const noexcept;  // until it rests at 1
+    // When it is first at 1. A spring goes past it from there and comes back; what has no beyond — an outline, a colour, how
+    // solid a thing is — is at its end from its arrival on: `held`, from 0 to 1.
+    [[nodiscard]] double arrival() const noexcept;
+    [[nodiscard]] double held(double t) const noexcept;
 };
 
 // In which order pieces start when they are staggered: all at once, in the
@@ -227,6 +231,8 @@ public:
     // The curve's progress at `t` (no piece's delay), and its rate.
     [[nodiscard]] double progress(double t) const noexcept { return options_.curve.at(std::max(0.0, t - start_)); }
     [[nodiscard]] double rate(double t) const noexcept { return t < start_ ? 0 : options_.curve.rate(t - start_); }
+    // The same for what cannot go past its end (Curve::held).
+    [[nodiscard]] double held(double t) const noexcept { return options_.curve.held(t - start_); }
     [[nodiscard]] const Matter& from() const noexcept { return from_; }
     [[nodiscard]] const Matter& to() const noexcept { return to_; }
     [[nodiscard]] const Options& options() const noexcept { return options_; }
